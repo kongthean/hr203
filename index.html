@@ -28819,7 +28819,7 @@ function ohBack() {
     else if (ohView === 'folders') ohView = 'menu';
     else if (ohView === 'elec') ohView = 'folders';
     else if (ohView === 'stock') ohView = 'folders';
-    else { switchTab('tab-home', document.getElementById('nav-home')); return; }
+    else { if (window.pgNavBack) window.pgNavBack(); else switchTab('tab-home', document.getElementById('nav-home')); return; }
     ohRender();
 }
 var OH_FOLDERS = [{ id: 'med', col: '#7c3a05', open: 'ohGoWiz()', grp: 'stock' }, { id: 'elec', col: '#0b4a47', open: 'elOpen()', grp: 'daily' }];
@@ -30847,6 +30847,7 @@ function elExport() {
     window.addEventListener('resize', function () { if (window.innerWidth >= 1024) drwClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drwClose(); });
   })();
+  window.frSync = function () { try { sync(); } catch (e) {} };
   var SCR = { pendingApprovalsModal: 'openPendingApprovalsModal', managementModal: 'openManagementModal', settingsModal: 'openSettingsModal' };
   function sync() {
     var act = ''; var p = document.querySelector('#adminApp .tab-panel.active'); if (p) act = p.id;
@@ -32132,8 +32133,10 @@ setInterval(fit,600);window.addEventListener('resize',fit);
     var cl = L();
     return boxK([['en', 'English'], ['km', 'ខ្មែរ'], ['zh', '中文']].map(function (x) {
       return '<div role="button" tabindex="0" onclick="sgLang(\'' + x[0] + '\')" style="display:flex;align-items:center;gap:12px;padding:14px;border-top:1px solid #eef2f7;cursor:pointer;font-weight:600;font-size:14px"><span style="flex:1">' + x[1] + '</span>' + (cl === x[0] ? '<span style="color:#15803d;font-size:18px">&#10003;</span>' : '') + '</div>';
-    }));
+    })) + '<div style="padding:6px 0 14px"><button type="button" onclick="sgCancelLang()" style="width:100%;padding:12px 18px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:inherit;font:inherit;font-weight:700;cursor:pointer">' + E(TX('cancel')) + '</button></div>';
   }
+  window.sgCancelLang = function () { sgPage(wide() ? 'security' : 'main'); };
+
   function sw(on, js) { return '<span role="switch" aria-checked="' + (on ? 'true' : 'false') + '" tabindex="0" onclick="' + js + '" style="flex:none;width:44px;height:26px;border-radius:13px;background:' + (on ? '#16a34a' : '#cbd5e1') + ';position:relative;cursor:pointer;transition:background-color .15s"><span style="position:absolute;top:3px;left:' + (on ? '21px' : '3px') + ';width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s"></span></span>'; }
   function srow(title, sub, on, js) { return '<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #eef2f7"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">' + E(title) + '</div>' + (sub ? '<div style="font-size:11px;color:#64748b">' + E(sub) + '</div>' : '') + '</div>' + sw(on, js) + '</div>'; }
   function notifPage() {
@@ -32175,10 +32178,12 @@ setInterval(fit,600);window.addEventListener('resize',fit);
     var p = curPage(), h;
     if (wide()) h = '<div style="display:flex;gap:22px;align-items:flex-start"><div style="width:340px;flex:none">' + menuHtml(p) + '</div><div style="flex:1;min-width:0;max-width:520px"><div style="font-weight:700;font-size:17px;padding:6px 4px 4px">' + E(p === 'security' ? TX('m_sec') : T(TT[p])) + '</div>' + pageHtml(p) + '</div></div>';
     else if (p === 'main') h = menuHtml('');
-    else h = '<div role="button" tabindex="0" onclick="sgPage(\'main\')" style="display:inline-flex;align-items:center;gap:6px;padding:6px 4px 10px;cursor:pointer;font-weight:700;font-size:16px"><span style="font-size:22px;line-height:1">&lsaquo;</span>' + E(p === 'security' ? TX('m_sec') : T(TT[p])) + '</div>' + pageHtml(p);
+    else h = (frOn() ? '' : '<div role="button" tabindex="0" onclick="sgPage(\'main\')" style="display:inline-flex;align-items:center;gap:6px;padding:6px 4px 10px;cursor:pointer;font-weight:700;font-size:16px"><span style="font-size:22px;line-height:1">&lsaquo;</span>' + E(p === 'security' ? TX('m_sec') : T(TT[p])) + '</div>') + pageHtml(p);
     b.innerHTML = h;
-    var hd = document.querySelector('#settingsModal .modal-header h4'); if (hd) hd.textContent = T('t');
+    var hd = document.querySelector('#settingsModal .modal-header h4'); if (hd) hd.textContent = (frOn() && !wide() && p !== 'main') ? (p === 'security' ? TX('m_sec') : T(TT[p])) : T('t');
   }
+  function frOn() { return document.documentElement.classList.contains('fresh'); }
+  window.sgBack = function () { if (!wide() && pgS !== 'main') sgPage('main'); else closeSettingsModal(); };
   window.sgPage = function (p) { pgS = p; render(); try { var m = $('settingsModal'); if (m) m.scrollTop = 0; } catch (e) {} };
   window.sgManual = function () { try { if (window.pgCloseAll) window.pgCloseAll(); setTimeout(function () { triggerNav('tab-fr-manual', 'nav-fr-manual'); }, 0); } catch (e) {} };
   window.addEventListener('resize', function () { var m = $('settingsModal'); if (m && m.style.display === 'flex') render(); });
@@ -32193,15 +32198,15 @@ setInterval(fit,600);window.addEventListener('resize',fit);
   window.sgOpenNotif = function () { try { window.closeSettingsModal(); if (typeof openManageNotifModal === 'function') openManageNotifModal(); } catch (e) {} };
   /* Password pop-up wizard (step by step). Owner: current password, 2nd password, new password, Telegram code (bot step 5). */
   var X = {
-    en: { owNoBot: 'The code could not be sent. Open the OTP bot in Telegram and press Start, then try again.', m_sec: 'Security', m_secS: 'Password, 2nd password, auto sign out', m_notS: 'Which alerts you receive', n_bell: 'ALERTS IN THE BELL', n_bellS: 'Switch off the kinds you do not want. They will not show or be counted on the bell.', n_style: 'HOW YOU ARE TOLD', n_sound: 'Sound for a new alert', n_pop: 'Pop-up on the screen', n_popS: 'Shows when the page is in the background. Your browser asks permission once.', n_tg: 'Telegram', n_tgS: 'Tap to open the HR203 bot in Telegram. It sends reminders to the shared chat.', n_tgN: 'The bot name is not known yet. It appears after the bot runs once.', n_send: 'Send notifications', n_sendS: 'Write to employees and review what was sent', n_dev: 'Saved in this browser only.', n_blk: 'The browser blocked pop-ups. Allow them in the browser settings.', m_acc: 'ACCOUNT', m_pref: 'PREFERENCES', m_help: 'HELP', m_appS: 'Theme and dark mode', m_look: 'LOOK', m_sign: 'SIGN-IN', m_prot: 'PROTECTION', m_pwS: '6 numbers', m_owS: 'Owner only, needs a Telegram code', m_man: 'User Manual', stepOf: 'Step {a} of {b}', next: 'Next', back: 'Back', cancel: 'Cancel', close: 'Close', save: 'Save', conf: 'Confirm', send: 'Send code to Telegram', resend: 'Send a new code', chgPw: 'Change my password', open: 'Open',
+    en: { cancel: 'Cancel', owNoBot: 'The code could not be sent. Open the OTP bot in Telegram and press Start, then try again.', m_sec: 'Security', m_secS: 'Password, 2nd password, auto sign out', m_notS: 'Which alerts you receive', n_bell: 'ALERTS IN THE BELL', n_bellS: 'Switch off the kinds you do not want. They will not show or be counted on the bell.', n_style: 'HOW YOU ARE TOLD', n_sound: 'Sound for a new alert', n_pop: 'Pop-up on the screen', n_popS: 'Shows when the page is in the background. Your browser asks permission once.', n_tg: 'Telegram', n_tgS: 'Tap to open the HR203 bot in Telegram. It sends reminders to the shared chat.', n_tgN: 'The bot name is not known yet. It appears after the bot runs once.', n_send: 'Send notifications', n_sendS: 'Write to employees and review what was sent', n_dev: 'Saved in this browser only.', n_blk: 'The browser blocked pop-ups. Allow them in the browser settings.', m_acc: 'ACCOUNT', m_pref: 'PREFERENCES', m_help: 'HELP', m_appS: 'Theme and dark mode', m_look: 'LOOK', m_sign: 'SIGN-IN', m_prot: 'PROTECTION', m_pwS: '6 numbers', m_owS: 'Owner only, needs a Telegram code', m_man: 'User Manual', stepOf: 'Step {a} of {b}', next: 'Next', back: 'Back', cancel: 'Cancel', close: 'Close', save: 'Save', conf: 'Confirm', send: 'Send code to Telegram', resend: 'Send a new code', chgPw: 'Change my password', open: 'Open',
       w1: 'Enter your current password', w2: 'Enter your 2nd password', w3: 'Choose a new password', w3b: 'Choose a new 2nd password', w4: 'Enter the code from Telegram',
       new2: 'New 2nd password (8+ characters, letters and numbers)', pwNum: 'The password must be exactly 6 numbers.', sec2Rule: 'The 2nd password needs at least 8 characters with both letters and numbers.', new2c: 'Confirm new 2nd password', set2: 'Set 2nd password', chg2: 'Change 2nd password', row2: '2nd password', row2s: 'Required with a Telegram code to change the Owner password.',
       done2: '2nd password changed.', need2: 'Set a 2nd password first. It is needed to change the Owner password.', w1n: 'This confirms it is really you.', w2n: 'The 2nd password you chose before.', w4n: 'Open Telegram. A 6-digit code was sent by the HR203 bot.' },
-    km: { owNoBot: 'មិនអាចផ្ញើលេខកូដបានទេ។ សូមបើក OTP bot ក្នុង Telegram ហើយចុច Start រួចព្យាយាមម្តងទៀត។', m_sec: 'សុវត្ថិភាព', m_secS: 'ពាក្យសម្ងាត់ ពាក្យសម្ងាត់ទី២ ចាកចេញស្វ័យប្រវត្តិ', m_notS: 'ការជូនដំណឹងដែលអ្នកទទួល', n_bell: 'ការជូនដំណឹងក្នុងកណ្ដឹង', n_bellS: 'បិទប្រភេទដែលមិនចង់បាន។ វានឹងមិនបង្ហាញ ឬរាប់លើកណ្ដឹងទេ។', n_style: 'របៀបដែលអ្នកត្រូវបានជូនដំណឹង', n_sound: 'សំឡេងពេលមានការជូនដំណឹងថ្មី', n_pop: 'បង្ហាញលើអេក្រង់', n_popS: 'បង្ហាញពេលទំព័រនៅផ្ទៃខាងក្រោយ។ កម្មវិធីរុករកនឹងសុំការអនុញ្ញាតម្តង។', n_tg: 'Telegram', n_tgS: 'ចុចដើម្បីបើក bot HR203 ក្នុង Telegram។ វាផ្ញើការរំលឹកទៅក្រុមរួម។', n_tgN: 'មិនទាន់ដឹងឈ្មោះ bot ទេ។ វានឹងបង្ហាញបន្ទាប់ពី bot ដំណើរការម្តង។', n_send: 'ផ្ញើការជូនដំណឹង', n_sendS: 'សរសេរទៅបុគ្គលិក និងមើលអ្វីដែលបានផ្ញើ', n_dev: 'រក្សាទុកតែក្នុងកម្មវិធីរុករកនេះ។', n_blk: 'កម្មវិធីរុករកបានរារាំងការបង្ហាញ។ សូមអនុញ្ញាតក្នុងការកំណត់កម្មវិធីរុករក។', m_acc: 'គណនី', m_pref: 'ចំណូលចិត្ត', m_help: 'ជំនួយ', m_appS: 'ស្បែក និងរបៀបងងឹត', m_look: 'រូបរាង', m_sign: 'ចូលប្រព័ន្ធ', m_prot: 'ការការពារ', m_pwS: 'លេខ ៦ ខ្ទង់', m_owS: 'សម្រាប់ម្ចាស់ ត្រូវការលេខកូដ Telegram', m_man: 'សៀវភៅណែនាំ', stepOf: 'ជំហាន {a} នៃ {b}', next: 'បន្ទាប់', back: 'ថយក្រោយ', cancel: 'បោះបង់', close: 'បិទ', save: 'រក្សាទុក', conf: 'បញ្ជាក់', send: 'ផ្ញើលេខកូដទៅ Telegram', resend: 'ផ្ញើលេខកូដថ្មី', chgPw: 'ប្តូរពាក្យសម្ងាត់របស់ខ្ញុំ', open: 'បើក',
+    km: { cancel: 'បោះបង់', owNoBot: 'មិនអាចផ្ញើលេខកូដបានទេ។ សូមបើក OTP bot ក្នុង Telegram ហើយចុច Start រួចព្យាយាមម្តងទៀត។', m_sec: 'សុវត្ថិភាព', m_secS: 'ពាក្យសម្ងាត់ ពាក្យសម្ងាត់ទី២ ចាកចេញស្វ័យប្រវត្តិ', m_notS: 'ការជូនដំណឹងដែលអ្នកទទួល', n_bell: 'ការជូនដំណឹងក្នុងកណ្ដឹង', n_bellS: 'បិទប្រភេទដែលមិនចង់បាន។ វានឹងមិនបង្ហាញ ឬរាប់លើកណ្ដឹងទេ។', n_style: 'របៀបដែលអ្នកត្រូវបានជូនដំណឹង', n_sound: 'សំឡេងពេលមានការជូនដំណឹងថ្មី', n_pop: 'បង្ហាញលើអេក្រង់', n_popS: 'បង្ហាញពេលទំព័រនៅផ្ទៃខាងក្រោយ។ កម្មវិធីរុករកនឹងសុំការអនុញ្ញាតម្តង។', n_tg: 'Telegram', n_tgS: 'ចុចដើម្បីបើក bot HR203 ក្នុង Telegram។ វាផ្ញើការរំលឹកទៅក្រុមរួម។', n_tgN: 'មិនទាន់ដឹងឈ្មោះ bot ទេ។ វានឹងបង្ហាញបន្ទាប់ពី bot ដំណើរការម្តង។', n_send: 'ផ្ញើការជូនដំណឹង', n_sendS: 'សរសេរទៅបុគ្គលិក និងមើលអ្វីដែលបានផ្ញើ', n_dev: 'រក្សាទុកតែក្នុងកម្មវិធីរុករកនេះ។', n_blk: 'កម្មវិធីរុករកបានរារាំងការបង្ហាញ។ សូមអនុញ្ញាតក្នុងការកំណត់កម្មវិធីរុករក។', m_acc: 'គណនី', m_pref: 'ចំណូលចិត្ត', m_help: 'ជំនួយ', m_appS: 'ស្បែក និងរបៀបងងឹត', m_look: 'រូបរាង', m_sign: 'ចូលប្រព័ន្ធ', m_prot: 'ការការពារ', m_pwS: 'លេខ ៦ ខ្ទង់', m_owS: 'សម្រាប់ម្ចាស់ ត្រូវការលេខកូដ Telegram', m_man: 'សៀវភៅណែនាំ', stepOf: 'ជំហាន {a} នៃ {b}', next: 'បន្ទាប់', back: 'ថយក្រោយ', cancel: 'បោះបង់', close: 'បិទ', save: 'រក្សាទុក', conf: 'បញ្ជាក់', send: 'ផ្ញើលេខកូដទៅ Telegram', resend: 'ផ្ញើលេខកូដថ្មី', chgPw: 'ប្តូរពាក្យសម្ងាត់របស់ខ្ញុំ', open: 'បើក',
       w1: 'បញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន', w2: 'បញ្ចូលពាក្យសម្ងាត់ទី២', w3: 'ជ្រើសរើសពាក្យសម្ងាត់ថ្មី', w3b: 'ជ្រើសរើសពាក្យសម្ងាត់ទី២ថ្មី', w4: 'បញ្ចូលលេខកូដពី Telegram',
       new2: 'ពាក្យសម្ងាត់ទី២ថ្មី (យ៉ាងតិច ៨ តួ មានអក្សរ និងលេខ)', pwNum: 'ពាក្យសម្ងាត់ត្រូវជាលេខ ៦ ខ្ទង់ពិតប្រាកដ។', sec2Rule: 'ពាក្យសម្ងាត់ទី២ត្រូវមានយ៉ាងតិច ៨ តួ ដោយមានទាំងអក្សរ និងលេខ។', new2c: 'បញ្ជាក់ពាក្យសម្ងាត់ទី២ថ្មី', set2: 'កំណត់ពាក្យសម្ងាត់ទី២', chg2: 'ប្តូរពាក្យសម្ងាត់ទី២', row2: 'ពាក្យសម្ងាត់ទី២', row2s: 'ត្រូវការជាមួយលេខកូដ Telegram ដើម្បីប្តូរពាក្យសម្ងាត់ម្ចាស់។',
       done2: 'បានប្តូរពាក្យសម្ងាត់ទី២។', need2: 'សូមកំណត់ពាក្យសម្ងាត់ទី២ជាមុន។ វាចាំបាច់សម្រាប់ប្តូរពាក្យសម្ងាត់ម្ចាស់។', w1n: 'ដើម្បីបញ្ជាក់ថាជាអ្នកពិតប្រាកដ។', w2n: 'ពាក្យសម្ងាត់ទី២ដែលអ្នកបានជ្រើសមុននេះ។', w4n: 'បើក Telegram។ bot HR203 បានផ្ញើលេខកូដ ៦ ខ្ទង់។' },
-    zh: { owNoBot: '验证码发送失败。请在 Telegram 中打开 OTP 机器人并点击 Start，然后重试。', m_sec: '安全', m_secS: '密码、第二密码、自动退出', m_notS: '您接收的提醒', n_bell: '铃铛中的提醒', n_bellS: '关闭不需要的类型，它们不会显示，也不会计入铃铛。', n_style: '通知方式', n_sound: '新提醒时发出声音', n_pop: '屏幕弹出通知', n_popS: '页面在后台时显示。浏览器会请求一次权限。', n_tg: 'Telegram', n_tgS: '点击在 Telegram 中打开 HR203 机器人。它把提醒发送到共用群。', n_tgN: '暂时不知道机器人名称，机器人运行一次后会显示。', n_send: '发送通知', n_sendS: '给员工写通知并查看已发送内容', n_dev: '仅保存在此浏览器。', n_blk: '浏览器已阻止弹出通知，请在浏览器设置中允许。', m_acc: '账户', m_pref: '偏好设置', m_help: '帮助', m_appS: '主题和深色模式', m_look: '外观', m_sign: '登录', m_prot: '保护', m_pwS: '6位数字', m_owS: '仅所有者，需要 Telegram 验证码', m_man: '用户手册', stepOf: '第 {a} 步，共 {b} 步', next: '下一步', back: '上一步', cancel: '取消', close: '关闭', save: '保存', conf: '确认', send: '发送验证码到 Telegram', resend: '重新发送验证码', chgPw: '修改我的密码', open: '打开',
+    zh: { cancel: '取消', owNoBot: '验证码发送失败。请在 Telegram 中打开 OTP 机器人并点击 Start，然后重试。', m_sec: '安全', m_secS: '密码、第二密码、自动退出', m_notS: '您接收的提醒', n_bell: '铃铛中的提醒', n_bellS: '关闭不需要的类型，它们不会显示，也不会计入铃铛。', n_style: '通知方式', n_sound: '新提醒时发出声音', n_pop: '屏幕弹出通知', n_popS: '页面在后台时显示。浏览器会请求一次权限。', n_tg: 'Telegram', n_tgS: '点击在 Telegram 中打开 HR203 机器人。它把提醒发送到共用群。', n_tgN: '暂时不知道机器人名称，机器人运行一次后会显示。', n_send: '发送通知', n_sendS: '给员工写通知并查看已发送内容', n_dev: '仅保存在此浏览器。', n_blk: '浏览器已阻止弹出通知，请在浏览器设置中允许。', m_acc: '账户', m_pref: '偏好设置', m_help: '帮助', m_appS: '主题和深色模式', m_look: '外观', m_sign: '登录', m_prot: '保护', m_pwS: '6位数字', m_owS: '仅所有者，需要 Telegram 验证码', m_man: '用户手册', stepOf: '第 {a} 步，共 {b} 步', next: '下一步', back: '上一步', cancel: '取消', close: '关闭', save: '保存', conf: '确认', send: '发送验证码到 Telegram', resend: '重新发送验证码', chgPw: '修改我的密码', open: '打开',
       w1: '输入当前密码', w2: '输入第二密码', w3: '设置新密码', w3b: '设置新的第二密码', w4: '输入 Telegram 验证码',
       new2: '新的第二密码（至少8个字符，含字母和数字）', pwNum: '密码必须是6位数字。', sec2Rule: '第二密码至少8个字符，且必须同时包含字母和数字。', new2c: '确认新的第二密码', set2: '设置第二密码', chg2: '修改第二密码', row2: '第二密码', row2s: '修改所有者密码时需要它和 Telegram 验证码。',
       done2: '第二密码已修改。', need2: '请先设置第二密码，修改所有者密码时需要它。', w1n: '用于确认是您本人。', w2n: '您之前设置的第二密码。', w4n: '请打开 Telegram，HR203 机器人已发送6位验证码。' }
@@ -32348,5 +32353,104 @@ setInterval(fit,600);window.addEventListener('resize',fit);
   document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('[data-lang],.lang-option')) setTimeout(function () { var m = $('settingsModal'); if (m && m.style.display === 'flex') render(); }, 120); }, true);
 })();
 </script>
+<style id="pgArCss">
+.pgArBtn{display:none}
+html.fresh .pgArBtn{display:flex;position:relative;flex:none;width:28px;margin:0 6px 0 -6px;padding:0;border:0;background:transparent;color:inherit;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit}
+html.fresh .pgArBtn::before{content:"";position:absolute;inset:-10px -4px}
+html.fresh .pgArBtn:active{opacity:.55}
+html.fresh .pgArBtn svg{display:block;width:22px;height:22px}
+html.fresh .pgArRow{display:flex;align-items:flex-start;gap:0;min-width:0}
+html.fresh .pgArRow > h1,html.fresh .pgArRow > h2,html.fresh .pgArRow > h3,html.fresh .pgArRow > h4{margin-top:0;margin-bottom:0}
+html.fresh .pgArSub{margin-left:28px!important}
+html.fresh .modal.pgScr .modal-header .pgArBtn{align-self:flex-start;margin-right:-6px}
+html.fresh .modal.pgScr > .modal-content > .pgBack{display:none!important}
+html.fresh .mhBack,html.fresh button[onclick="closeAttExtract()"],html.fresh #extractBackBtn{display:none!important}
+html.fresh .oh-back #ohBackTxt{display:none}
+</style>
+<script id="pgArJs">(function(){
+if(window.__pgAr)return;window.__pgAr=1;
+var SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+var hist=[],skip=false;
+function fresh(){return document.documentElement.classList.contains('fresh');}
+function activeTab(){var a=document.querySelector('#adminApp .tab-panel.active');return a?a.id:'';}
+function vis(e){return !!e&&e.offsetParent!==null;}
+function wrapSwitch(){
+ var st=window.switchTab;if(typeof st!=='function'||st.__ar)return;
+ var w=function(id){
+  var before=activeTab(),r=st.apply(this,arguments),after=activeTab()||id;
+  if(!skip&&before&&after&&before!==after){if(hist[hist.length-1]!==before)hist.push(before);if(hist.length>40)hist.shift();}
+  setTimeout(scan,30);return r;};
+ w.__ar=1;window.switchTab=w;
+}
+function goBack(){
+ var prev=null,cur=activeTab();
+ while(hist.length){var h=hist.pop();if(h!==cur&&document.getElementById(h)){prev=h;break;}}
+ if(!prev)prev='tab-home';
+ skip=true;
+ try{var nb=document.getElementById('nav-'+prev.replace(/^tab-/,''));if(typeof triggerNav==='function')triggerNav(prev,nb?nb.id:null);else window.switchTab(prev,nb);}finally{skip=false;}
+ try{if(window.frSync)window.frSync();}catch(e){}
+ try{window.scrollTo(0,0);}catch(e){}
+}
+window.pgNavBack=goBack;
+var TB={'tab-attextract':function(){var e=document.getElementById('extractBackBtn');if(vis(e)&&typeof window.showExtractPane==='function'){window.showExtractPane('menu');return true;}return false;}};
+function lineH(h){var cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight);if(!lh)lh=Math.round(parseFloat(cs.fontSize)*1.3*10)/10;return lh;}
+function mk(kind,ref){var b=document.createElement('button');b.type='button';b.className='pgArBtn';b.setAttribute('aria-label','Back');b.innerHTML=SVG;b.__k=kind;b.__r=ref;return b;}
+function sizeBtn(b,h){var lh=h?lineH(h):24;if(h){var hh=h.getBoundingClientRect().height;if(hh>0&&hh<lh*1.6)lh=hh;}var v=lh+'px';if(b.style.height!==v)b.style.height=v;}
+function titleOf(p){
+ var hs=p.querySelectorAll('h1,h2,h3,h4'),pr=p.getBoundingClientRect();
+ for(var i=0;i<hs.length;i++){var e=hs[i];if(e.closest('.modal,.stat-card,.fr-box,table,.pgArRow'))continue;var r=e.getBoundingClientRect();if(r.height>0&&r.top-pr.top<130)return e;}
+ return null;
+}
+function ensureTab(p){
+ var ex=p.querySelector('.pgArBtn');
+ if(ex){var h0=ex.parentNode&&ex.parentNode.querySelector('h1,h2,h3,h4');sizeBtn(ex,h0);return;}
+ var h=titleOf(p),row=document.createElement('div');row.className='pgArRow';var b=mk('tab',p.id);
+ if(h){
+  h.parentNode.insertBefore(row,h);row.appendChild(b);row.appendChild(h);
+  var nx=row.nextElementSibling;if(nx&&nx.tagName==='P')nx.classList.add('pgArSub');
+  sizeBtn(b,h);
+ }else{
+  var lb=document.querySelector('#frSide button[data-t="'+p.id+'"] span'),t=document.createElement('h3');
+  t.style.cssText='margin:0;font-size:17px;font-weight:700';t.textContent=lb?lb.textContent:'';
+  row.style.cssText='margin:6px 0 12px';row.appendChild(b);row.appendChild(t);p.insertBefore(row,p.firstChild);sizeBtn(b,t);
+ }
+}
+function closer(m){var c=m.querySelector(':scope > .modal-content > .modal-header .modal-close')||m.querySelector('.modal-close');if(c)c.click();else m.style.display='none';}
+function ensureScr(m){
+ var mc=m.querySelector(':scope > .modal-content');if(!mc)return;
+ var ex=mc.querySelector('.pgArBtn');
+ var hd=mc.querySelector(':scope > .modal-header'),h=hd?hd.querySelector('h1,h2,h3,h4'):null;
+ if(ex){sizeBtn(ex,h);return;}
+ var b=mk('scr',m.id);
+ if(hd){hd.insertBefore(b,hd.firstChild);}
+ else{var row=document.createElement('div');row.className='pgArRow';row.style.marginBottom='10px';row.appendChild(b);mc.insertBefore(row,mc.firstChild);}
+ sizeBtn(b,h);
+}
+function scan(){
+ if(!fresh())return;
+ try{
+  wrapSwitch();
+  var a=document.querySelector('#adminApp .tab-panel.active');
+  if(a&&a.id!=='tab-home'&&a.id!=='tab-opshub')ensureTab(a);
+  [].forEach.call(document.querySelectorAll('.modal.pgScr'),ensureScr);
+ }catch(e){}
+}
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest&&ev.target.closest('.pgArBtn');
+ if(!b){setTimeout(scan,60);return;}
+ ev.preventDefault();ev.stopPropagation();
+ if(b.__k==='scr'){
+  var m=document.getElementById(b.__r);if(!m)return;
+  if(m.id==='settingsModal'&&typeof window.sgBack==='function')window.sgBack();else closer(m);
+  return;}
+ var f=TB[b.__r];if(f&&f())return;
+ goBack();
+},true);
+window.addEventListener('resize',function(){setTimeout(scan,80);});
+setInterval(scan,500);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wrapSwitch();scan();},50);});else setTimeout(function(){wrapSwitch();scan();},50);
+})();
+</script>
+
 </body>
 </html>
