@@ -30524,7 +30524,7 @@ function elExport() {
     'html.fresh #chooserApp .header{background:#fff!important;color:#0f172a!important;border-bottom:1px solid #e5eaf2;box-shadow:0 4px 14px rgba(15,23,42,.05)!important}',
     'html.fresh #chooserApp .header h2,html.fresh #chooserApp .header span{color:#0f172a!important}',
     'html.fresh #chooserApp .header .lang-btn{background:#fff!important;color:#0f172a!important;border:1px solid #e2e8f0!important;border-radius:10px}',
-    '#frDash,#frSide,#frBot,#frSi{display:none}',
+    '#frDash,#frSide,#frBot,#frSi,#frDrw,#frDrwBg{display:none}',
     'html.fresh .fr-stk{position:sticky;top:calc(var(--frstk,70px) - 14px);margin-top:-14px;z-index:60;background:#f5f7fb;padding-top:20px}',
     'html.fresh .fr-mm{display:none!important}',
     '#frDash .fr-pins{padding:14px}#frDash .fr-pins .fr-qa{margin-top:0;grid-template-columns:repeat(6,1fr)}',
@@ -30692,6 +30692,20 @@ function elExport() {
     'html.fresh.fr-in #frBot{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #e5eaf2;box-shadow:0 -4px 14px rgba(15,23,42,.08);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}',
     '#frBot button{flex:1 1 0;min-width:0;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px;border:0;border-radius:10px;background:transparent;color:#64748b;font:inherit;font-size:10px;font-weight:700;cursor:pointer}',
     '#frBot button.on{color:#123a5c}',
+    'html.fr-drw-open,html.fr-drw-open body{overflow:hidden}',
+    'html.fresh.fr-in #frDrwBg{display:block;position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.5);opacity:0;pointer-events:none;transition:opacity .22s ease}',
+    'html.fresh.fr-in #frDrwBg.on{opacity:1;pointer-events:auto}',
+    'html.fresh.fr-in #frDrw{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:min(84vw,320px);z-index:9001;background:#fff;transform:translateX(-104%);transition:transform .25s ease;box-shadow:6px 0 28px rgba(15,23,42,.28);visibility:hidden}',
+    'html.fresh.fr-in #frDrw.on{transform:none;visibility:visible}',
+    '#frDrw .dh{flex:none;background:linear-gradient(160deg,#0b1d3a,#123a5c);color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) 16px 18px}',
+    '#frDrw button.me{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#fff;font:inherit;text-align:left;padding:0;cursor:pointer}',
+    '#frDrw .fr-av{width:54px;height:54px;border-radius:50%;flex:none;background:#c9d0da;border:2px solid #fff;overflow:hidden;display:flex;align-items:center;justify-content:center}',
+    '#frDrw .fr-av img{width:100%;height:100%;object-fit:cover;display:block}',
+    '#frDrw .dn{font-size:17px;font-weight:700;line-height:1.25;word-break:break-word}#frDrw .dr{font-size:12px;opacity:.85;margin-top:2px}',
+    '#frDrw .dl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 10px 24px}',
+    '#frDrw .fr-gl{font-size:11px;font-weight:800;letter-spacing:.8px;color:#94a3b8;padding:12px 10px 4px}',
+    '#frDrw .dl button{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#334155;font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}',
+    '#frDrw .dl button:active{background:#f1f5f9}#frDrw .dl button.on{background:#e8eef5;color:#123a5c}',
     '#frDash .fr-cards{grid-template-columns:repeat(2,1fr)}',
     '#frDash .fr-two{grid-template-columns:1fr}',
     '#frDash .fr-qa,#frDash .fr-pins .fr-qa{grid-template-columns:repeat(3,1fr)}#frAllMenu .mg{grid-template-columns:repeat(3,1fr)}#frAllMenu .mc{padding:14px 14px 20px}',
@@ -30707,7 +30721,7 @@ function elExport() {
       gm: 'Good Morning!', ga: 'Good Afternoon!', ge: 'Good Evening!', prT: 'My Profile', prUp: 'Upload new photo', prRm: 'Remove photo', prName: 'Display name', prShown: 'Shown on the card as', crT: 'Drag to move, slide to zoom', crOk: 'Use this photo', seeAll: 'See all', sta: 'Employee Status', num: 'All numbers', back: 'Back', prSave: 'Save', prCancel: 'Cancel', prErr: 'Could not save. Ask the administrator to publish the new Firebase rules.',
       ov: 'Overview', exp: 'Export', addB: '+ Add Employee', tStaff: 'Total staff', soon: 'Coming soon', tOff: 'On leave today', tOffY: 'On leave yesterday', tMiss: 'Missing records', tPend: 'Pending approvals', tRes: 'Resigned this year',
       chart: 'Leave taken, by month', unit: 'hours', qa: 'Quick actions', allNum: 'All numbers', allMenu: 'All menu',
-      bHome: 'Home', bPeople: 'People', bLeave: 'Leave', bRep: 'Reports', bMore: 'More',
+      bHome: 'Home', bPeople: 'People', bLeave: 'Leave', bRep: 'Reports', bMore: 'More', man: 'User Manual', dRoleA: 'Administration', dRoleH: 'HR',
       mo: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], loc: 'en-GB' },
     km: { classic: 'ធម្មតា', fresh: 'ថ្មី', attn: 'ត្រូវការការយកចិត្តទុកដាក់', pend: 'រង់ចាំការអនុម័ត', exc: 'លើសកម្រិតប្រចាំខែ', ren: 'ច្បាប់ឆ្នាំបន្តខែនេះ', open: 'បើក', none: 'គ្មានអ្វីត្រូវការយកចិត្តទុកដាក់ទេ។',
       gOv: 'ទិដ្ឋភាពទូទៅ', gPe: 'បុគ្គលិក', gTi: 'ពេលវេលា', gRe: 'របាយការណ៍', gAd: 'រដ្ឋបាល',
@@ -30715,7 +30729,7 @@ function elExport() {
       gm: 'អរុណសួស្តី!', ga: 'ទិវាសួស្តី!', ge: 'សាយណ្ហសួស្តី!', prT: 'ប្រវត្តិរូបរបស់ខ្ញុំ', prUp: 'ផ្ទុករូបថតថ្មី', prRm: 'លុបរូបថត', prName: 'ឈ្មោះបង្ហាញ', prShown: 'បង្ហាញលើកាតជា', crT: 'អូសដើម្បីផ្លាស់ទី រុញដើម្បីពង្រីក', crOk: 'ប្រើរូបថតនេះ', seeAll: 'មើលទាំងអស់', sta: 'ស្ថានភាពបុគ្គលិក', num: 'លេខទាំងអស់', back: 'ត្រឡប់ក្រោយ', prSave: 'រក្សាទុក', prCancel: 'បោះបង់', prErr: 'រក្សាទុកមិនបាន។ សូមឱ្យអ្នកគ្រប់គ្រងផ្សព្វផ្សាយច្បាប់ Firebase ថ្មី។',
       ov: 'ទិដ្ឋភាពទូទៅ', exp: 'នាំចេញ', addB: '+ បន្ថែមបុគ្គលិក', tStaff: 'បុគ្គលិកសរុប', soon: 'ឆាប់ៗនេះ', tOff: 'ឈប់សម្រាកថ្ងៃនេះ', tOffY: 'ឈប់សម្រាកម្សិលមិញ', tMiss: 'កំណត់ត្រាដែលខ្វះ', tPend: 'រង់ចាំការអនុម័ត', tRes: 'ឈប់ពីការងារឆ្នាំនេះ',
       chart: 'ច្បាប់ដែលបានឈប់ តាមខែ', unit: 'ម៉ោង', qa: 'ចូលរហ័ស', allNum: 'លេខទាំងអស់', allMenu: 'ម៉ឺនុយទាំងអស់',
-      bHome: 'ទំព័រដើម', bPeople: 'បុគ្គលិក', bLeave: 'ច្បាប់', bRep: 'របាយការណ៍', bMore: 'ផ្សេងៗ',
+      bHome: 'ទំព័រដើម', bPeople: 'បុគ្គលិក', bLeave: 'ច្បាប់', bRep: 'របាយការណ៍', bMore: 'ផ្សេងៗ', man: 'សៀវភៅណែនាំ', dRoleA: 'រដ្ឋបាល', dRoleH: 'HR',
       mo: ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'], loc: 'km-KH' },
     zh: { classic: '经典', fresh: '清新', attn: '需要您处理', pend: '待审批', exc: '超出本月额度', ren: '本月年假更新', open: '打开', none: '暂无需要处理的事项。',
       gOv: '概览', gPe: '人员', gTi: '考勤', gRe: '报表', gAd: '管理',
@@ -30723,7 +30737,7 @@ function elExport() {
       gm: '早上好！', ga: '下午好！', ge: '晚上好！', prT: '我的资料', prUp: '上传新照片', prRm: '删除照片', prName: '显示名称', prShown: '卡片上显示为', crT: '拖动移动，滑动缩放', crOk: '使用此照片', seeAll: '查看全部', sta: '员工状态', num: '全部数字', back: '返回', prSave: '保存', prCancel: '取消', prErr: '无法保存。请让管理员发布新的 Firebase 规则。',
       ov: '概览', exp: '导出', addB: '+ 添加员工', tStaff: '员工总数', soon: '即将推出', tOff: '今日请假', tOffY: '昨日请假', tMiss: '缺失记录', tPend: '待审批', tRes: '今年离职',
       chart: '每月请假时数', unit: '小时', qa: '快捷操作', allNum: '全部数字', allMenu: '全部菜单',
-      bHome: '首页', bPeople: '员工', bLeave: '请假', bRep: '报表', bMore: '更多',
+      bHome: '首页', bPeople: '员工', bLeave: '请假', bRep: '报表', bMore: '更多', man: '用户手册', dRoleA: '管理员', dRoleH: '人事',
       mo: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'], loc: 'zh-CN' }
   };
   function L() { var l = 'en'; try { if (typeof currentLang !== 'undefined' && TX[currentLang]) l = currentLang; } catch (e) {} return TX[l]; }
@@ -30780,18 +30794,65 @@ function elExport() {
     var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
     if (b.getAttribute('data-adm') === '1' && !isAdm()) return;
     var f = b.getAttribute('data-f');
-    if (f === 'more') { showMenu(); return; }
+    if (f === 'more') { drwOpen(); return; }
     if (f === 'collapse') { var d = document.documentElement; d.classList.toggle('fr-col'); try { localStorage.setItem('frCol', d.classList.contains('fr-col') ? '1' : '0'); } catch (e) {} return; }
     /* light the clicked button at once, do not wait for the screen to open */
     ['frSide', 'frBot'].forEach(function (id) { var r = document.getElementById(id); if (r) Array.prototype.forEach.call(r.querySelectorAll('button'), function (x) { x.classList.toggle('on', x.getAttribute('data-k') && b.getAttribute('data-k') ? x.getAttribute('data-k') === b.getAttribute('data-k') : x === b); }); });
     go(b.getAttribute('data-t'), b.getAttribute('data-n'), f || null);
   }
+
+  /* ---- phone side menu (slides in from the left; the More button and a swipe from the left edge open it) ---- */
+  function drwEl() {
+    var d = document.getElementById('frDrw');
+    if (!d) {
+      var bg = document.createElement('div'); bg.id = 'frDrwBg'; document.body.appendChild(bg); bg.addEventListener('click', drwClose);
+      d = document.createElement('div'); d.id = 'frDrw'; document.body.appendChild(d);
+      d.addEventListener('click', function (ev) {
+        if (ev.target.closest && ev.target.closest('[data-me]')) { drwClose(); setTimeout(goSet, 80); return; }
+        var b = ev.target.closest && ev.target.closest('button[data-k]'); if (!b) return;
+        if (b.getAttribute('data-adm') === '1' && !isAdm()) return;
+        var t = b.getAttribute('data-t'), n = b.getAttribute('data-n'), f = b.getAttribute('data-f') || null;
+        drwClose(); setTimeout(function () { go(t, n, f); }, 60);
+      });
+    }
+    return d;
+  }
+  function drwBuild() {
+    var x = L(), adm = isAdm(), d = drwEl(), nm = (prof && prof.name) || ''; if (!nm) { try { nm = sessionStorage.getItem('loggedInAccountName') || ''; } catch (e) {} }
+    var rl = ''; try { rl = sessionStorage.getItem('loggedInRole') === 'hr' ? x.dRoleH : x.dRoleA; } catch (e) { rl = x.dRoleA; }
+    var h = '<div class="dh"><button type="button" class="me" data-me="1"><span class="fr-av">' + avHtml() + '</span><span><div class="dn">' + esc(nm) + '</div><div class="dr">' + esc(rl) + '</div></span></button></div><div class="dl">';
+    GROUPS.forEach(function (g) {
+      var items = g[1].filter(function (i) { return !i[5] || adm; }); if (!items.length) return;
+      h += '<div class="fr-gl">' + esc(x[g[0]]) + '</div>';
+      items.forEach(function (i) { h += '<button type="button" data-k="' + i[0] + '" data-t="' + (i[2] || '') + '" data-n="' + (i[3] || '') + '" data-f="' + (i[4] || '') + '" data-adm="' + (i[5] ? 1 : 0) + '">' + sv(P[i[1]], 22) + '<span>' + esc(x[i[0]]) + '</span></button>'; });
+    });
+    h += '<div class="fr-gl">&nbsp;</div><button type="button" data-k="man" data-t="tab-fr-manual" data-n="nav-fr-manual" data-f="" data-adm="0">' + sv(P.stat, 22) + '<span>' + esc(x.man) + '</span></button></div>';
+    d.innerHTML = h; sync();
+  }
+  function drwOpen() { if (window.innerWidth >= 1024) return; drwBuild(); var d = drwEl(); void d.offsetWidth; document.getElementById('frDrwBg').classList.add('on'); d.classList.add('on'); document.documentElement.classList.add('fr-drw-open'); }
+  function drwClose() { var d = document.getElementById('frDrw'), bg = document.getElementById('frDrwBg'); if (d) d.classList.remove('on'); if (bg) bg.classList.remove('on'); document.documentElement.classList.remove('fr-drw-open'); }
+  (function () {
+    var sx = null, sy = 0, from = '';
+    document.addEventListener('touchstart', function (e) {
+      sx = null; if (e.touches.length !== 1 || window.innerWidth >= 1024) return;
+      var t = e.touches[0], d = document.getElementById('frDrw');
+      if (d && d.classList.contains('on')) { sx = t.clientX; sy = t.clientY; from = 'in'; return; }
+      if (t.clientX <= 18 && document.documentElement.classList.contains('fresh') && document.documentElement.classList.contains('fr-in') && !document.querySelector('.modal.pgScr:not(.pgUnder)')) { sx = t.clientX; sy = t.clientY; from = 'edge'; }
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (sx === null) return; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+      if (Math.abs(dy) > Math.abs(dx) * 0.7) return;
+      if (from === 'edge' && dx > 60) drwOpen(); else if (from === 'in' && dx < -60) drwClose();
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (window.innerWidth >= 1024) drwClose(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drwClose(); });
+  })();
   var SCR = { pendingApprovalsModal: 'openPendingApprovalsModal', managementModal: 'openManagementModal', settingsModal: 'openSettingsModal' };
   function sync() {
     var act = ''; var p = document.querySelector('#adminApp .tab-panel.active'); if (p) act = p.id;
     /* a full screen (Settings, Management, Pending) is open: the menu shows that one, not the page behind it */
     var fn = '', sc = document.querySelector('.modal.pgScr:not(.pgUnder)'); if (sc && SCR[sc.id]) fn = SCR[sc.id];
-    ['frSide', 'frBot'].forEach(function (id) {
+    ['frSide', 'frBot', 'frDrw'].forEach(function (id) {
       var r = document.getElementById(id); if (!r) return;
       Array.prototype.forEach.call(r.querySelectorAll('button'), function (b) { b.classList.toggle('on', fn ? b.getAttribute('data-f') === fn : (!!act && b.getAttribute('data-t') === act)); });
     });
