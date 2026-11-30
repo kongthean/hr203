@@ -31924,8 +31924,9 @@ window.__MAN_IMG={"add": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wB
 
   /* ---------- 2) red circle + Telegram ---------- */
   var st = document.createElement('style');
-  st.textContent = '.dl-bdg{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;border-radius:10px;background:#dc2626;color:#fff;font:700 11px/19px Arial,sans-serif;text-align:center;padding:0 5px;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:5}' +
+  st.textContent = '.dl-bdg{position:absolute;top:4px;right:4px;min-width:19px;height:19px;border-radius:10px;background:#dc2626;color:#fff;font:700 11px/19px Arial,sans-serif;text-align:center;padding:0 5px;box-shadow:0 0 0 1.5px rgba(255,255,255,.9);pointer-events:none;z-index:5}' +
     '.dl-bdgH{position:relative!important;overflow:visible!important}' +
+    'html.fresh .dl-bdg,nav button .dl-bdg{position:static;display:inline-block;flex:none;margin-left:8px;vertical-align:middle;box-shadow:none}' +
     '';
   document.head.appendChild(st);
   var SEL = '[onclick*="\'tab-att\'"],[onclick*="\'tab-missing\'"],[onclick*="\'tab-employee\'"]';
