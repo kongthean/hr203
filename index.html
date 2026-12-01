@@ -21389,6 +21389,18 @@ function dgDom(sel, col) {
         try { return f.apply(this, arguments); } finally { employees = all; }
     };
 });
+/* A closed (frozen) month chosen in the Month box: the Excel exports use that month's saved numbers and its dates, not the current month */
+['exportToExcel', 'exportMonthlyALReport', 'exportLeaveReport'].forEach(function (n) {
+    const f = window[n]; if (typeof f !== 'function') return;
+    window[n] = function () {
+        if (!hrViewLocked()) return f.apply(this, arguments);
+        const RD = Date, y = +hrView.slice(0, 4), m = +hrView.slice(5, 7), end = new RD(y, m, 0, 12, 0, 0).getTime(), real = employees;
+        function FD() { if (arguments.length === 0) return new RD(end); return new (Function.prototype.bind.apply(RD, [null].concat([].slice.call(arguments))))(); }
+        FD.prototype = RD.prototype; FD.UTC = RD.UTC; FD.parse = RD.parse; FD.now = function () { return end; };
+        employees = hrViewList(); window.Date = FD;
+        try { return f.apply(this, arguments); } finally { window.Date = RD; employees = real; }
+    };
+});
 /* Attendance record: the group picker only lists the groups of the chosen department */
 (function () {
     const f = window.populateDeptDropdowns; if (typeof f !== 'function') return;
