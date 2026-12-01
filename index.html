@@ -16683,6 +16683,74 @@ async function hrConfirm(btn) {
     });
 }
 
+/* ================= Edit a closed month in the Master Sheet: saved in that month's sheet, later months' Previous used corrected, reason required ================= */
+var HR_CE = null;
+var HR_CE_TX = {
+    en: { ban: 'You are editing a closed month: {m}. The change is saved in that month, and Previous used of the later months is corrected by the difference. A reason is required.', rs: 'Reason (required)', only: 'Only Administration can edit a closed month.', none: 'Nothing was changed.', diff: 'Change', pu: 'Previous used now', fail: 'Could not save. Try again.', mu: 'Month used' },
+    km: { ban: 'អ្នកកំពុងកែប្រែខែដែលបានបិទ៖ {m}។ ការផ្លាស់ប្តូរនឹងរក្សាទុកក្នុងខែនោះ ហើយ "ប្រើរួចមុន" នៃខែបន្ទាប់នឹងត្រូវកែតម្រូវតាមភាពខុសគ្នា។ ត្រូវសរសេរមូលហេតុ។', rs: 'មូលហេតុ (ចាំបាច់)', only: 'មានតែរដ្ឋបាលប៉ុណ្ណោះដែលអាចកែប្រែខែដែលបានបិទ។', none: 'មិនមានអ្វីផ្លាស់ប្តូរទេ។', diff: 'ការផ្លាស់ប្តូរ', pu: 'ប្រើរួចមុន ឥឡូវ', fail: 'មិនអាចរក្សាទុកបានទេ។ សូមព្យាយាមម្តងទៀត។', mu: 'ប្រើក្នុងខែ' },
+    zh: { ban: '您正在编辑已关闭的月份：{m}。更改会保存到该月，后续月份的“之前已用”将按差额调整。必须填写原因。', rs: '原因（必填）', only: '只有管理员可以编辑已关闭的月份。', none: '没有任何更改。', diff: '更改', pu: '当前之前已用', fail: '无法保存，请重试。', mu: '本月已用' }
+};
+function hrCeT(k) { return (HR_CE_TX[currentLang] || HR_CE_TX.en)[k] || HR_CE_TX.en[k]; }
+var HR_CE_IDS = { monthUsed: 'editMonthUsed', exceeded: 'editExceeded', workHours: 'editWorkHours', otHours: 'editOTHours', leaveAL: 'editLeaveAL', leaveSpecial: 'editLeaveSpecial', leaveMaternity: 'editLeaveMaternity', leaveTravel: 'editLeaveTravel', leavePersonal: 'editLeavePersonal', leaveSick: 'editLeaveSick', leaveOther: 'editLeaveOther' };
+function hrCeReset() {
+    HR_CE = null; var b = document.getElementById('hrCEBox'); if (b) b.remove();
+    [].forEach.call(document.querySelectorAll('#editForm input,#editForm select,#editForm textarea,#editForm button'), function (el) { if (el.dataset.ceOff) { el.disabled = false; delete el.dataset.ceOff; } });
+}
+function hrCeDiff() {
+    if (!HR_CE) return; var out = [], dMU = 0;
+    Object.keys(HR_CE_IDS).forEach(function (f) { var el = document.getElementById(HR_CE_IDS[f]), nv = parseFloat(el.value) || 0, ov = parseFloat(HR_CE.snap[f]) || 0; if (Math.abs(nv - ov) > 1e-9) { out.push(el.closest('.form-group') && el.closest('.form-group').querySelector('label') ? el.closest('.form-group').querySelector('label').textContent.trim() + ': ' + hrFmt(ov) + ' → ' + hrFmt(nv) : f + ': ' + ov + ' → ' + nv); if (f === 'monthUsed') dMU = nv - ov; } });
+    var d = document.getElementById('hrCEDiff'); if (!d) return;
+    d.textContent = out.length ? hrCeT('diff') + ' - ' + out.join(' | ') + (dMU ? ' | ' + hrCeT('pu') + ': ' + hrFmt(Math.max(0, (parseFloat(HR_CE.live.prevUsed) || 0) + dMU)) : '') : '';
+}
+(function () {
+    var f = window.openEditModal; if (typeof f !== 'function') return;
+    window.openEditModal = function (index, fromEmployee) {
+        hrCeReset();
+        var r = f.apply(this, arguments);
+        if (!hrViewLocked() || fromEmployee === true) return r;
+        var live = employees[index]; if (!live) return r;
+        if ((sessionStorage.getItem('loggedInRole') || 'admin') !== 'admin') { try { closeModal(); } catch (e) {} showToast(false, hrCeT('only')); return r; }
+        var ym = hrView, sh = (hrSheets[ym] || {})[live.firebaseKey]; if (!sh) { try { closeModal(); } catch (e) {} showToast(false, hrCeT('fail')); return r; }
+        var snap = {}; Object.keys(HR_CE_IDS).forEach(function (k) { snap[k] = parseFloat(sh[k]) || 0; document.getElementById(HR_CE_IDS[k]).value = snap[k]; });
+        document.getElementById('editPrevUsed').value = parseFloat(sh.prevUsed) || 0;
+        HR_CE = { ym: ym, key: live.firebaseKey, snap: snap, live: live, sheet: sh };
+        var keep = {}; Object.keys(HR_CE_IDS).forEach(function (k) { keep[HR_CE_IDS[k]] = 1; });
+        [].forEach.call(document.querySelectorAll('#editForm input,#editForm select,#editForm textarea,#editForm button'), function (el) { if (el.type === 'submit' || keep[el.id] || el.id === 'hrCEReason') return; if (el.type === 'button' && /close|cancel/i.test((el.getAttribute('onclick') || '') + el.className)) return; if (!el.disabled) { el.disabled = true; el.dataset.ceOff = '1'; } });
+        var box = document.createElement('div'); box.id = 'hrCEBox'; box.style.cssText = 'background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:10px;padding:10px;margin-bottom:12px;font-size:12px;';
+        box.innerHTML = '<div style="font-weight:700;margin-bottom:6px;">' + escapeHtmlText(fillTemplate(hrCeT('ban'), { m: hrYmName(ym) })) + '</div><div id="hrCEDiff" style="font-size:12px;margin:4px 0 8px;color:#b91c1c;"></div><label style="font-weight:600;font-size:12px;">' + escapeHtmlText(hrCeT('rs')) + '</label><textarea id="hrCEReason" rows="2" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;"></textarea>';
+        var form = document.getElementById('editForm'); form.insertBefore(box, form.firstChild);
+        var cs = document.getElementById('hrCEcss'); if (!cs) { cs = document.createElement('style'); cs.id = 'hrCEcss'; cs.textContent = '#editForm [data-ce-off]{background:#f1f5f9!important;color:#94a3b8!important;cursor:not-allowed}'; document.head.appendChild(cs); }
+        setTimeout(function () { try { document.getElementById('editMonthUsed').scrollIntoView({ block: 'center' }); } catch (er) {} }, 60);
+        box.addEventListener('input', hrCeDiff);
+        [].forEach.call(Object.keys(HR_CE_IDS), function (k) { document.getElementById(HR_CE_IDS[k]).addEventListener('input', hrCeDiff); });
+        return r;
+    };
+    var c = window.closeModal; if (typeof c === 'function') window.closeModal = function () { hrCeReset(); return c.apply(this, arguments); };
+})();
+document.addEventListener('submit', function (e) {
+    if (!HR_CE || !e.target || e.target.id !== 'editForm') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var btn = e.target.querySelector('[type=submit]'), ce = HR_CE, rs = (document.getElementById('hrCEReason').value || '').trim();
+    if (!rs) { document.getElementById('hrCEReason').style.borderColor = '#dc2626'; document.getElementById('hrCEReason').focus(); return; }
+    var chg = {}, any = false, dMU = 0;
+    Object.keys(HR_CE_IDS).forEach(function (f) { var nv = parseFloat(document.getElementById(HR_CE_IDS[f]).value) || 0, ov = ce.snap[f]; if (nv < 0) nv = 0; if (Math.abs(nv - ov) > 1e-9) { chg[f] = { o: ov, n: nv }; any = true; if (f === 'monthUsed') dMU = nv - ov; } });
+    if (!any) { showToast(false, hrCeT('none')); return; }
+    withBusyButton(btn, async function () {
+        try {
+            var ups = {}, base = 'monthSheets/' + ce.ym + '/' + ce.key + '/';
+            Object.keys(chg).forEach(function (f) { ups[base + f] = chg[f].n; });
+            if (dMU) {
+                var lv = (await db.ref('employees/' + ce.key + '/prevUsed').once('value')).val();
+                ups['employees/' + ce.key + '/prevUsed'] = Math.max(0, (parseFloat(lv) || 0) + dMU);
+                Object.keys(hrSheets).forEach(function (m) { if (m > ce.ym && hrSheets[m] && hrSheets[m][ce.key]) ups['monthSheets/' + m + '/' + ce.key + '/prevUsed'] = Math.max(0, (parseFloat(hrSheets[m][ce.key].prevUsed) || 0) + dMU); });
+            }
+            await db.ref().update(ups);
+            try { logActivity('Closed month edit', 'Month', ce.ym, hrYmName(ce.ym), ce.live.id + ' ' + (ce.live.name || '') + ' | ' + JSON.stringify(chg) + ' | ' + rs); } catch (er) {}
+            closeModal(); showToast(true);
+        } catch (er) { console.error(er); showToast(false, hrCeT('fail')); }
+    });
+}, true);
+
 /* ================= Monthly Report checks: shift-based Attendance suggestion, work <= Attendance, red rows ================= */
 function mrYm() { if (hrOpen) return hrOpen; var d = new Date(Date.now() + 7 * 3600000); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2); }
 function mrSuggest(emp) {
