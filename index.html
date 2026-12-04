@@ -16856,7 +16856,7 @@ var ATT_FS = {
 function attFsShow() {
     var wrap = document.getElementById('attDeptTableWrap'), tab = document.getElementById('tab-att'); if (!wrap || !tab) return;
     var b = document.getElementById('attFillShiftBtn'), on = wrap.style.display !== 'none';
-    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; padding:8px 18px; margin:0; flex:none; white-space:nowrap;'; b.onclick = attFillFromShift; }
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; height:36px; padding:0 14px; font-size:12.5px; margin:0; flex:none; white-space:nowrap; align-self:flex-end;'; b.onclick = attFillFromShift; }
     b.textContent = attFsT().b; b.style.display = on ? '' : 'none';
     if (!on) return;
     /* 1) next to the visible Clear filter button, in the same box */
@@ -28130,7 +28130,7 @@ th.srt[data-srt="desc"]::after { content: " \25BC"; font-size: 9px; color: #2563
 table.master-tbl.tbl-wide.tbl-one { min-width: 0; width: auto; }
 table.master-tbl.tbl-one th, table.master-tbl.tbl-one td { padding-left: 22px; padding-right: 22px; }
 /* attendance page: Department, Group, Date and Show Employees on one line */
-#tab-att > form { max-width: 1000px !important; }
+#tab-att > form { max-width: 1180px !important; }
 #tab-att > form .dg-bar { display: contents !important; }
 #tab-att > form .dg-bar > span { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; text-align: left; }
 #tab-att > form .dg-bar > span label { font-size: 12px !important; font-weight: 600 !important; text-transform: none; color: inherit; }
