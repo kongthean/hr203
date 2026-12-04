@@ -16857,7 +16857,9 @@ function attFsShow() {
     var wrap = document.getElementById('attDeptTableWrap'), fm = document.querySelector('#tab-att > form'); if (!wrap || !fm) return;
     var b = document.getElementById('attFillShiftBtn'), on = wrap.style.display !== 'none';
     if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; padding:8px 18px; margin-top:0;'; b.onclick = attFillFromShift; }
-    if (b.parentNode !== fm) fm.appendChild(b);
+    var bar = fm.querySelector('.dg-bar') || fm, clr = bar.querySelector('.dg-clear');
+    if (b.parentNode !== bar || (clr && b.previousElementSibling !== clr)) { if (clr && clr.parentNode === bar) clr.insertAdjacentElement('afterend', b); else bar.appendChild(b); }
+    b.style.order = '10'; b.style.whiteSpace = 'nowrap';
     b.textContent = attFsT().b; b.style.display = on ? '' : 'none';
 }
 (function () {
@@ -16885,11 +16887,7 @@ function attFillFromShift() {
     var f = window.loadAttendanceDeptTable; if (typeof f !== 'function') return;
     window.loadAttendanceDeptTable = function () {
         var r = f.apply(this, arguments);
-        var b = document.getElementById('attFillShiftBtn'), m = document.getElementById('attFillShiftMsg'), fm = document.querySelector('#tab-att > form');
-        if (!b && fm) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; padding:8px 18px; margin-top:0;'; b.onclick = attFillFromShift; }
-        if (b && fm && b.parentNode !== fm) fm.appendChild(b);
-        if (b) { b.textContent = attFsT().b; b.style.display = ''; }
-        if (m) m.textContent = '';
+        attFsShow(); var m = document.getElementById('attFillShiftMsg'); if (m) m.textContent = '';
         return r;
     };
 })();
