@@ -16864,6 +16864,8 @@ function attFsShow() {
     for (var k = 0; k < clrs.length; k++) { if (clrs[k].offsetParent !== null && clrs[k].getBoundingClientRect().width > 0) { clr = clrs[k]; break; } }
     var sub = tab.querySelector('form button[type=submit]'), anc = clr || sub;
     if (anc && !b.__fb && anc.nextElementSibling !== b) { b.style.order = String((parseInt(getComputedStyle(anc).order, 10) || 0) + 1); anc.insertAdjacentElement('afterend', b); }
+    /* make the box that holds the buttons wide enough for one line */
+    if (b.parentNode && !b.__fb) { for (var el = b.parentNode; el && el.id !== 'tab-att' && el !== document.body; el = el.parentNode) { var dsp = getComputedStyle(el).display; if (dsp === 'flex' || dsp === 'inline-flex') { el.style.setProperty('flex-wrap', 'nowrap', 'important'); el.style.setProperty('max-width', 'none', 'important'); el.style.setProperty('width', 'max-content', 'important'); } } }
     /* 2) safety: if it is not visible there, put it above the table so it is never lost */
     var r = b.getBoundingClientRect(), vis = b.offsetParent !== null && r.width > 0 && r.right <= (window.innerWidth || 9999) + 1 && r.left >= -1;
     if (!anc || !vis) { b.__fb = 1; if (b.parentNode !== wrap.firstElementChild || wrap.firstElementChild !== b) { b.style.order = ''; b.style.margin = '0 auto 10px'; b.style.display = 'block'; wrap.insertBefore(b, wrap.firstChild); } }
