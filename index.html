@@ -16855,10 +16855,11 @@ var ATT_FS = {
 };
 function attFsShow() {
     var wrap = document.getElementById('attDeptTableWrap'), tab = document.getElementById('tab-att'); if (!wrap || !tab) return;
+    if (tab.offsetParent === null) return; /* page not on screen: do not measure */
     var b = document.getElementById('attFillShiftBtn'), on = wrap.style.display !== 'none';
     if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; height:36px; padding:0 10px; font-size:12px; margin:0; flex:none; white-space:nowrap; align-self:flex-end;'; b.onclick = attFillFromShift; }
     b.textContent = attFsT().b; b.style.display = on ? '' : 'none';
-    if (!on) return;
+    if (!on) { b.__fb = 0; return; }
     /* 1) next to the visible Clear filter button, in the same box */
     var clrs = tab.querySelectorAll('.dg-clear'), clr = null;
     for (var k = 0; k < clrs.length; k++) { if (clrs[k].offsetParent !== null && clrs[k].getBoundingClientRect().width > 0) { clr = clrs[k]; break; } }
