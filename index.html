@@ -32547,6 +32547,7 @@ function titleOf(p){
  return null;
 }
 function ensureTab(p){
+ if(p.id==='tab-query')return;
  var ex=p.querySelector('.pgArBtn');
  if(ex){var h0=ex.parentNode&&ex.parentNode.querySelector('h1,h2,h3,h4');sizeBtn(ex,h0);return;}
  var h=titleOf(p),row=document.createElement('div');row.className='pgArRow';var b=mk('tab',p.id);
