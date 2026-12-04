@@ -2090,7 +2090,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
      </form>
 
      <div id="attDeptTableWrap" style="display:none; margin-top:16px; max-width:700px; margin-left:auto; margin-right:auto;">
-         <div style="text-align:center; margin-bottom:10px;"><button type="button" id="attFillShiftBtn" class="btn-submit" style="background:#0f766e; width:auto; padding:10px 18px;" onclick="attFillFromShift()">Fill working hours from shift</button><div id="attFillShiftMsg" style="font-size:12px; color:#475569; margin-top:6px;"></div></div>
+         <div id="attFillShiftMsg" style="font-size:12px; color:#475569; margin-bottom:8px; text-align:center;"></div>
          <div class="table-responsive">
              <table class="master-tbl" id="attDeptTable" style="width:auto; margin:0 auto;">
                  <thead>
@@ -16869,8 +16869,11 @@ function attFillFromShift() {
     var f = window.loadAttendanceDeptTable; if (typeof f !== 'function') return;
     window.loadAttendanceDeptTable = function () {
         var r = f.apply(this, arguments);
-        var b = document.getElementById('attFillShiftBtn'), m = document.getElementById('attFillShiftMsg');
-        if (b) b.textContent = attFsT().b; if (m) m.textContent = '';
+        var b = document.getElementById('attFillShiftBtn'), m = document.getElementById('attFillShiftMsg'), fm = document.querySelector('#tab-att > form');
+        if (!b && fm) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; padding:8px 18px; margin-top:0;'; b.onclick = attFillFromShift; }
+        if (b && fm && b.parentNode !== fm) fm.appendChild(b);
+        if (b) { b.textContent = attFsT().b; b.style.display = ''; }
+        if (m) m.textContent = '';
         return r;
     };
 })();
@@ -32485,6 +32488,8 @@ html.fresh .pgArBtn:active{opacity:.55}
 html.fresh .pgArBtn svg{display:block;width:22px;height:22px}
 html.fresh .pgArRow{display:flex;align-items:flex-start;gap:0;min-width:0}
 html.fresh .pgArRow > h1,html.fresh .pgArRow > h2,html.fresh .pgArRow > h3,html.fresh .pgArRow > h4{margin-top:0;margin-bottom:0}
+html.fresh #tab-att{margin-top:-18px}
+html.fresh #tab-att > form{margin-top:4px!important}
 html.fresh .pgArSub{margin-left:28px!important}
 html.fresh .modal.pgScr .modal-header .pgArBtn{align-self:flex-start;margin-right:-6px}
 html.fresh .modal.pgScr > .modal-content > .pgBack{display:none!important}
