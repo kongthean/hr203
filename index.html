@@ -16854,13 +16854,18 @@ var ATT_FS = {
     km: { b: 'បំពេញម៉ោងធ្វើការតាមវេន', m: 'បានបំពេញ {n} នាក់។ បញ្ចូលម៉ោង OT ខ្លួនឯង រួចចុចបញ្ជូន។', z: 'គ្មានអ្នកត្រូវបំពេញ៖ គ្មានវេន ថ្ងៃសម្រាក ឈប់ពេញមួយថ្ងៃ ឬបានកត់ត្រារួច។' }
 };
 function attFsShow() {
-    var wrap = document.getElementById('attDeptTableWrap'), fm = document.querySelector('#tab-att > form'); if (!wrap || !fm) return;
+    var wrap = document.getElementById('attDeptTableWrap'), tab = document.getElementById('tab-att'); if (!wrap || !tab) return;
     var b = document.getElementById('attFillShiftBtn'), on = wrap.style.display !== 'none';
-    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; padding:8px 18px; margin-top:0;'; b.onclick = attFillFromShift; }
-    var bar = fm.querySelector('.dg-bar') || fm, clr = bar.querySelector('.dg-clear');
-    if (b.parentNode !== bar || (clr && b.previousElementSibling !== clr)) { if (clr && clr.parentNode === bar) clr.insertAdjacentElement('afterend', b); else bar.appendChild(b); }
-    b.style.order = '10'; b.style.whiteSpace = 'nowrap';
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; padding:8px 18px; margin:0; flex:none; white-space:nowrap;'; b.onclick = attFillFromShift; }
     b.textContent = attFsT().b; b.style.display = on ? '' : 'none';
+    if (!on) return;
+    /* 1) next to the visible Clear filter button, in the same box */
+    var clrs = tab.querySelectorAll('.dg-clear'), clr = null;
+    for (var k = 0; k < clrs.length; k++) { if (clrs[k].offsetParent !== null && clrs[k].getBoundingClientRect().width > 0) { clr = clrs[k]; break; } }
+    if (clr && !b.__fb && clr.nextElementSibling !== b) { b.style.order = String((parseInt(getComputedStyle(clr).order, 10) || 0) + 1); clr.insertAdjacentElement('afterend', b); }
+    /* 2) safety: if it is not visible there, put it above the table so it is never lost */
+    var r = b.getBoundingClientRect(), vis = b.offsetParent !== null && r.width > 0 && r.right <= (window.innerWidth || 9999) + 1 && r.left >= -1;
+    if (!clr || !vis) { b.__fb = 1; if (b.parentNode !== wrap.firstElementChild || wrap.firstElementChild !== b) { b.style.order = ''; b.style.margin = '0 auto 10px'; b.style.display = 'block'; wrap.insertBefore(b, wrap.firstChild); } }
 }
 (function () {
     function start() {
@@ -16871,7 +16876,7 @@ function attFsShow() {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
     setTimeout(start, 1500);
     /* the filter bar is rebuilt by other code now and then, which removes the button: put it back */
-    setInterval(function () { var w = document.getElementById('attDeptTableWrap'); if (w && w.style.display !== 'none') { var b = document.getElementById('attFillShiftBtn'), bar = document.querySelector('#tab-att > form .dg-bar'); if (!b || (bar && b.parentNode !== bar) || !b.isConnected) attFsShow(); } }, 300);
+    setInterval(function () { var w = document.getElementById('attDeptTableWrap'); if (w && w.style.display !== 'none') { attFsShow(); } }, 300);
 })();
 function attFsT() { return ATT_FS[currentLang] || ATT_FS.en; }
 function attFillFromShift() {
