@@ -28133,6 +28133,9 @@ table.master-tbl.tbl-one th, table.master-tbl.tbl-one td { padding-left: 22px; p
 #tab-att > form { max-width: 1180px !important; }
 /* Daily Attendance: keep the whole filter row on one line */
 #tab-att > form { gap: 6px !important; }
+#tab-att > form { flex-wrap: nowrap !important; width: max-content !important; max-width: 100% !important; }
+#tab-att > form .dg-bar { flex-wrap: nowrap !important; width: max-content !important; max-width: 100% !important; }
+#tab-att > form .dg-bar > *, #tab-att > form > * { flex: none; }
 #tab-att > form .dg-bar select, #tab-att > form .form-group select, #tab-att > form .form-group input { font-size: 12.5px !important; padding-left: 8px !important; }
 #tab-att > form .dg-bar > span label, #tab-att > form .form-group label { font-size: 11.5px !important; }
 #tab-att > form .dg-bar select { min-width: 0 !important; }
@@ -32520,6 +32523,13 @@ html.fresh .pgArRow{display:flex;align-items:flex-start;gap:0;min-width:0}
 html.fresh .pgArRow > h1,html.fresh .pgArRow > h2,html.fresh .pgArRow > h3,html.fresh .pgArRow > h4{margin-top:0;margin-bottom:0}
 html.fresh #tab-att{margin-top:-18px}
 html.fresh #tab-att > form{margin-top:4px!important}
+/* v8: pages start higher, and Employee Status shows its title once (arrow icon instead of the word Back) */
+html.fresh .tab-panel{padding-top:4px!important}
+html.fresh #tab-shift > .dash-card:first-child,html.fresh #tab-attcal > .dash-card:first-child{margin-top:0!important}
+html.fresh #tab-att .pgArRow{margin-top:-30px;position:relative;z-index:1}
+html.fresh #tab-fr-emps .fr-bk,html.fresh #tab-fr-nums .fr-bk{font-size:0!important;width:34px;min-width:34px;height:34px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+html.fresh #tab-fr-emps .fr-bk::before,html.fresh #tab-fr-nums .fr-bk::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+html.fresh #frEmpsBody > .dash-card > h4:first-child,html.fresh #frNumsBody > .dash-card > h4:first-child{display:none}
 html.fresh .pgArSub{margin-left:28px!important}
 html.fresh .modal.pgScr .modal-header .pgArBtn{align-self:flex-start;margin-right:-6px}
 html.fresh .modal.pgScr > .modal-content > .pgBack{display:none!important}
@@ -32561,7 +32571,7 @@ function titleOf(p){
  return null;
 }
 function ensureTab(p){
- if(p.id==='tab-query')return;
+ if(p.id==='tab-query'||p.id==='tab-fr-emps'||p.id==='tab-fr-nums')return;
  var ex=p.querySelector('.pgArBtn');
  if(ex){var h0=ex.parentNode&&ex.parentNode.querySelector('h1,h2,h3,h4');sizeBtn(ex,h0);return;}
  var h=titleOf(p),row=document.createElement('div');row.className='pgArRow';var b=mk('tab',p.id);
