@@ -2090,6 +2090,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
      </form>
 
      <div id="attDeptTableWrap" style="display:none; margin-top:16px; max-width:700px; margin-left:auto; margin-right:auto;">
+         <div style="text-align:center; margin-bottom:10px;"><button type="button" id="attFillShiftBtn" class="btn-submit" style="background:#0f766e; width:auto; padding:10px 18px;" onclick="attFillFromShift()">Fill working hours from shift</button><div id="attFillShiftMsg" style="font-size:12px; color:#475569; margin-top:6px;"></div></div>
          <div class="table-responsive">
              <table class="master-tbl" id="attDeptTable" style="width:auto; margin:0 auto;">
                  <thead>
@@ -16845,6 +16846,34 @@ function hrAttInput(el) { var mx = parseFloat(el.getAttribute('data-max')); var 
      }
      document.getElementById('attDeptTableWrap').style.display = 'block';
  }
+
+/* Daily Attendance: fill Working Hours from the shift (shift hours - leave - hours already recorded). OT is never touched. Nothing is saved until Submit. */
+var ATT_FS = {
+    en: { b: 'Fill working hours from shift', m: 'Filled {n} people. Type OT yourself, then press Submit.', z: 'Nobody to fill: no shift, rest day, full-day leave, or already recorded.' },
+    zh: { b: '按排班填写工时', m: '已填写 {n} 人。请自己填写加班,然后按提交。', z: '没有可填写的人:无排班、休息日、全天请假或已记录。' },
+    km: { b: 'បំពេញម៉ោងធ្វើការតាមវេន', m: 'បានបំពេញ {n} នាក់។ បញ្ចូលម៉ោង OT ខ្លួនឯង រួចចុចបញ្ជូន។', z: 'គ្មានអ្នកត្រូវបំពេញ៖ គ្មានវេន ថ្ងៃសម្រាក ឈប់ពេញមួយថ្ងៃ ឬបានកត់ត្រារួច។' }
+};
+function attFsT() { return ATT_FS[currentLang] || ATT_FS.en; }
+function attFillFromShift() {
+    var date = document.getElementById('attDate').value; if (!date) return;
+    var n = 0;
+    document.querySelectorAll('#attDeptTable tbody tr').forEach(function (tr) {
+        var w = tr.querySelector('.att-batch-input[data-field="work"]'); if (!w || w.disabled) return;
+        var key = w.getAttribute('data-emp-key'), emp = (employees || []).find(function (e) { return e.firebaseKey === key; }); if (!emp) return;
+        var mx = parseFloat(w.getAttribute('data-max')); if (!(mx > 0)) return;
+        w.value = hrFmt(mx); n++;
+    });
+    var m = document.getElementById('attFillShiftMsg'); if (m) m.textContent = n ? attFsT().m.replace('{n}', n) : attFsT().z;
+}
+(function () {
+    var f = window.loadAttendanceDeptTable; if (typeof f !== 'function') return;
+    window.loadAttendanceDeptTable = function () {
+        var r = f.apply(this, arguments);
+        var b = document.getElementById('attFillShiftBtn'), m = document.getElementById('attFillShiftMsg');
+        if (b) b.textContent = attFsT().b; if (m) m.textContent = '';
+        return r;
+    };
+})();
 
  function saveAttendanceDeptBatch(btnEl) {
      const date = document.getElementById('attDate').value;
