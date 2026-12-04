@@ -16862,10 +16862,11 @@ function attFsShow() {
     /* 1) next to the visible Clear filter button, in the same box */
     var clrs = tab.querySelectorAll('.dg-clear'), clr = null;
     for (var k = 0; k < clrs.length; k++) { if (clrs[k].offsetParent !== null && clrs[k].getBoundingClientRect().width > 0) { clr = clrs[k]; break; } }
-    if (clr && !b.__fb && clr.nextElementSibling !== b) { b.style.order = String((parseInt(getComputedStyle(clr).order, 10) || 0) + 1); clr.insertAdjacentElement('afterend', b); }
+    var sub = tab.querySelector('form button[type=submit]'), anc = clr || sub;
+    if (anc && !b.__fb && anc.nextElementSibling !== b) { b.style.order = String((parseInt(getComputedStyle(anc).order, 10) || 0) + 1); anc.insertAdjacentElement('afterend', b); }
     /* 2) safety: if it is not visible there, put it above the table so it is never lost */
     var r = b.getBoundingClientRect(), vis = b.offsetParent !== null && r.width > 0 && r.right <= (window.innerWidth || 9999) + 1 && r.left >= -1;
-    if (!clr || !vis) { b.__fb = 1; if (b.parentNode !== wrap.firstElementChild || wrap.firstElementChild !== b) { b.style.order = ''; b.style.margin = '0 auto 10px'; b.style.display = 'block'; wrap.insertBefore(b, wrap.firstChild); } }
+    if (!anc || !vis) { b.__fb = 1; if (b.parentNode !== wrap.firstElementChild || wrap.firstElementChild !== b) { b.style.order = ''; b.style.margin = '0 auto 10px'; b.style.display = 'block'; wrap.insertBefore(b, wrap.firstChild); } }
 }
 (function () {
     function start() {
