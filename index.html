@@ -16853,6 +16853,22 @@ var ATT_FS = {
     zh: { b: '按排班填写工时', m: '已填写 {n} 人。请自己填写加班,然后按提交。', z: '没有可填写的人:无排班、休息日、全天请假或已记录。' },
     km: { b: 'បំពេញម៉ោងធ្វើការតាមវេន', m: 'បានបំពេញ {n} នាក់។ បញ្ចូលម៉ោង OT ខ្លួនឯង រួចចុចបញ្ជូន។', z: 'គ្មានអ្នកត្រូវបំពេញ៖ គ្មានវេន ថ្ងៃសម្រាក ឈប់ពេញមួយថ្ងៃ ឬបានកត់ត្រារួច។' }
 };
+function attFsShow() {
+    var wrap = document.getElementById('attDeptTableWrap'), fm = document.querySelector('#tab-att > form'); if (!wrap || !fm) return;
+    var b = document.getElementById('attFillShiftBtn'), on = wrap.style.display !== 'none';
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; padding:8px 18px; margin-top:0;'; b.onclick = attFillFromShift; }
+    if (b.parentNode !== fm) fm.appendChild(b);
+    b.textContent = attFsT().b; b.style.display = on ? '' : 'none';
+}
+(function () {
+    function start() {
+        var wrap = document.getElementById('attDeptTableWrap'); if (!wrap || wrap.__fs) return; wrap.__fs = 1;
+        new MutationObserver(function () { attFsShow(); var m = document.getElementById('attFillShiftMsg'); if (m && wrap.style.display === 'none') m.textContent = ''; }).observe(wrap, { attributes: true, attributeFilter: ['style'] });
+        attFsShow();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    setTimeout(start, 1500);
+})();
 function attFsT() { return ATT_FS[currentLang] || ATT_FS.en; }
 function attFillFromShift() {
     var date = document.getElementById('attDate').value; if (!date) return;
