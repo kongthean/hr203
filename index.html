@@ -16849,14 +16849,14 @@ function hrAttInput(el) { var mx = parseFloat(el.getAttribute('data-max')); var 
 
 /* Daily Attendance: fill Working Hours from the shift (shift hours - leave - hours already recorded). OT is never touched. Nothing is saved until Submit. */
 var ATT_FS = {
-    en: { b: 'Fill working hours from shift', m: 'Filled {n} people. Type OT yourself, then press Submit.', z: 'Nobody to fill: no shift, rest day, full-day leave, or already recorded.' },
-    zh: { b: '按排班填写工时', m: '已填写 {n} 人。请自己填写加班,然后按提交。', z: '没有可填写的人:无排班、休息日、全天请假或已记录。' },
-    km: { b: 'បំពេញម៉ោងធ្វើការតាមវេន', m: 'បានបំពេញ {n} នាក់។ បញ្ចូលម៉ោង OT ខ្លួនឯង រួចចុចបញ្ជូន។', z: 'គ្មានអ្នកត្រូវបំពេញ៖ គ្មានវេន ថ្ងៃសម្រាក ឈប់ពេញមួយថ្ងៃ ឬបានកត់ត្រារួច។' }
+    en: { b: 'Fill hours from shift', m: 'Filled {n} people. Type OT yourself, then press Submit.', z: 'Nobody to fill: no shift, rest day, full-day leave, or already recorded.' },
+    zh: { b: '按排班填工时', m: '已填写 {n} 人。请自己填写加班,然后按提交。', z: '没有可填写的人:无排班、休息日、全天请假或已记录。' },
+    km: { b: 'បំពេញម៉ោងតាមវេន', m: 'បានបំពេញ {n} នាក់។ បញ្ចូលម៉ោង OT ខ្លួនឯង រួចចុចបញ្ជូន។', z: 'គ្មានអ្នកត្រូវបំពេញ៖ គ្មានវេន ថ្ងៃសម្រាក ឈប់ពេញមួយថ្ងៃ ឬបានកត់ត្រារួច។' }
 };
 function attFsShow() {
     var wrap = document.getElementById('attDeptTableWrap'), tab = document.getElementById('tab-att'); if (!wrap || !tab) return;
     var b = document.getElementById('attFillShiftBtn'), on = wrap.style.display !== 'none';
-    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; height:36px; padding:0 14px; font-size:12.5px; margin:0; flex:none; white-space:nowrap; align-self:flex-end;'; b.onclick = attFillFromShift; }
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'attFillShiftBtn'; b.className = 'btn-submit'; b.style.cssText = 'background:#0f766e; width:auto; height:36px; padding:0 10px; font-size:12px; margin:0; flex:none; white-space:nowrap; align-self:flex-end;'; b.onclick = attFillFromShift; }
     b.textContent = attFsT().b; b.style.display = on ? '' : 'none';
     if (!on) return;
     /* 1) next to the visible Clear filter button, in the same box */
@@ -28131,6 +28131,15 @@ table.master-tbl.tbl-wide.tbl-one { min-width: 0; width: auto; }
 table.master-tbl.tbl-one th, table.master-tbl.tbl-one td { padding-left: 22px; padding-right: 22px; }
 /* attendance page: Department, Group, Date and Show Employees on one line */
 #tab-att > form { max-width: 1180px !important; }
+/* Daily Attendance: keep the whole filter row on one line */
+#tab-att > form { gap: 6px !important; }
+#tab-att > form .dg-bar select, #tab-att > form .form-group select, #tab-att > form .form-group input { font-size: 12.5px !important; padding-left: 8px !important; }
+#tab-att > form .dg-bar > span label, #tab-att > form .form-group label { font-size: 11.5px !important; }
+#tab-att > form .dg-bar select { min-width: 0 !important; }
+#tab-att > form .form-group { min-width: 0 !important; }
+#tab-att > form button[type=submit] { padding: 0 12px !important; font-size: 12.5px !important; height: 36px !important; }
+#tab-att > form .dg-clear { padding: 0 12px !important; font-size: 12.5px !important; height: 36px !important; }
+
 #tab-att > form .dg-bar { display: contents !important; }
 #tab-att > form .dg-bar > span { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; text-align: left; }
 #tab-att > form .dg-bar > span label { font-size: 12px !important; font-weight: 600 !important; text-transform: none; color: inherit; }
