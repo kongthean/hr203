@@ -16870,6 +16870,8 @@ function attFsShow() {
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
     setTimeout(start, 1500);
+    /* the filter bar is rebuilt by other code now and then, which removes the button: put it back */
+    setInterval(function () { var w = document.getElementById('attDeptTableWrap'); if (w && w.style.display !== 'none') { var b = document.getElementById('attFillShiftBtn'), bar = document.querySelector('#tab-att > form .dg-bar'); if (!b || (bar && b.parentNode !== bar) || !b.isConnected) attFsShow(); } }, 300);
 })();
 function attFsT() { return ATT_FS[currentLang] || ATT_FS.en; }
 function attFillFromShift() {
