@@ -28312,7 +28312,7 @@ table.master-tbl.tbl-one th, table.master-tbl.tbl-one td { padding-left: 22px; p
     document.getElementById('hcSelCount').textContent = Object.keys(hSel).filter(function (k) { return hSel[k]; }).length;
     var C = document.getElementById('hcCart'), cg = groupBy(cart.map(function (e) { return { e: e }; }), function (x) { return gLabel(x.e) + '||' + x.e.healthPlan; });
     window._hcCart = cg;
-    C.innerHTML = cg.map(function (g, i) { var p = g.k.split('||'); return '<div class="hcCartG"><b>' + E(p[0]) + '</b> &mdash; ' + g.items.length + ' ' + E(L('people')) + ' &mdash; ' + E(L('planned')) + ' ' + E(p[1]) + '<div class="ids">' + g.items.map(function (x) { return E(x.e.id) + ' ' + E(nmFull(x.e)); }).join(', ') + '</div><button type="button" class="quick-btn purple mhSm" onclick="hcDone(' + i + ')"><span>' + E(L('done')) + '</span></button> <button type="button" class="quick-btn green mhSm" onclick="hcPrint(' + i + ')"><span>' + E(L('print')) + '</span></button> <button type="button" class="quick-btn green mhSm" onclick="hcPdf(' + i + ')"><span>PDF</span></button> <button type="button" class="quick-btn slate mhSm" onclick="hcRemove(' + i + ')"><span>' + E(L('rem')) + '</span></button></div>'; }).join('') || '<div style="color:#94a3b8;padding:8px">' + E(L('cartEmpty')) + '</div>';
+    C.innerHTML = cg.map(function (g, i) { var p = g.k.split('||'); return '<div class="hcCartG"><b>' + E(p[0]) + '</b> &mdash; ' + g.items.length + ' ' + E(L('people')) + ' &mdash; ' + E(L('planned')) + ' ' + E(p[1]) + '<div class="ids">' + g.items.map(function (x) { return E(x.e.id) + ' ' + E(nmFull(x.e)); }).join(', ') + '</div><button type="button" class="quick-btn purple mhSm" onclick="hcDone(' + i + ')"><span>' + E(L('done')) + '</span></button> <button type="button" class="quick-btn green mhSm" onclick="hcPrint(' + i + ')"><span>' + E(L('print')) + '</span></button> <button type="button" class="quick-btn slate mhSm" onclick="hcRemove(' + i + ')"><span>' + E(L('rem')) + '</span></button></div>'; }).join('') || '<div style="color:#94a3b8;padding:8px">' + E(L('cartEmpty')) + '</div>';
   }
   window.hcRender = hcRender;
   window.hcTick = function (cb) { hSel[cb.getAttribute('data-k')] = cb.checked; document.getElementById('hcSelCount').textContent = Object.keys(hSel).filter(function (k) { return hSel[k]; }).length; };
@@ -28337,60 +28337,18 @@ table.master-tbl.tbl-one th, table.master-tbl.tbl-one td { padding-left: 22px; p
     var g = window._hcCart[i]; if (!g) return null; var l = g.items; if (!l.length) { showToast(false, L('none')); return null; }
     var d = g.k.split('||')[1], p = d.split('-'), y = p[0], m = parseInt(p[1], 10), dd = parseInt(p[2], 10);
     var o = pOpts('tab-health'), two = o.lang !== 'km' && o.lay === 'two';
-    var rows = l.map(function (x, n) { return '<tr style="height:12mm"><td style="width:8%">' + (n + 1) + '</td><td style="width:16%">' + E(x.e.id) + '</td><td style="width:26%">' + NM.nameHtml(x.e, o.lay, o.lang) + '</td>' + (two ? '<td>' + E(NM.other(x.e, o.lang)) + '</td>' : '') + '<td style="width:16%">' + E(x.e.department || '-') + '</td><td style="width:20%"></td><td></td></tr>'; });
+    function hh(km, zh, en) { return o.lang === 'zh' ? km + '<br>' + zh : o.lang === 'en' ? km + '<br>' + en : km; }
+    var rows = l.map(function (x, n) { return '<tr style="height:12mm"><td style="width:7%">' + (n + 1) + '</td><td style="width:13%">' + E(x.e.id) + '</td><td style="width:24%">' + NM.nameHtml(x.e, o.lay, o.lang) + '</td>' + (two ? '<td>' + E(NM.other(x.e, o.lang)) + '</td>' : '') + '<td style="width:15%">' + E(deptTxt(x.e, o.lang) || '-') + '</td><td style="width:26%"></td><td></td></tr>'; });
     return {
       d: d,
-      title: '<h1>តារាងទទួលឯកសារសម្រាប់ពិនិត្យសុខភាពថ្ងៃទី ' + kh(dd) + ' ខែ ' + ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'][m - 1] + ' ឆ្នាំ ' + kh(y) + '</h1><h2>' + y + '年' + m + '月' + dd + '日健康体检资料接收登记表</h2>',
-      head: '<style>th{font-weight:400!important}</style><table><thead><tr><th>ល.រ<br>序号</th><th>អត្តលេខ<br>员工ID</th><th>ឈ្មោះ<br>姓名</th>' + (two ? '<th>' + otherHdr(o.lang) + '</th>' : '') + '<th>ផ្នែក<br>部门</th><th>ឯកសារត្រូវបានទទួល<br>已收资料</th><th>សម្គាល់<br>备注</th></tr></thead><tbody>',
+      title: '<h1>តារាងទទួលឯកសារសម្រាប់ពិនិត្យសុខភាពថ្ងៃទី ' + kh(dd) + ' ខែ ' + ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'][m - 1] + ' ឆ្នាំ ' + kh(y) + '</h1>' + (o.lang === 'zh' ? '<h2>' + y + '年' + m + '月' + dd + '日健康体检资料接收登记表</h2>' : o.lang === 'en' ? '<h2>Health check document receiving register - ' + dd + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + y + '</h2>' : ''),
+      head: '<style>th{font-weight:400!important}</style><table><thead><tr><th>' + hh('ល.រ', '序号', 'No') + '</th><th>' + hh('អត្តលេខ', '员工ID', 'ID') + '</th><th>' + hh('ឈ្មោះ', '姓名', 'Name') + '</th>' + (two ? '<th>' + otherHdr(o.lang) + '</th>' : '') + '<th>' + hh('ផ្នែក', '部门', 'Department') + '</th><th style="white-space:nowrap">' + hh('ឯកសារត្រូវបានទទួល', '已收资料', 'Documents received') + '</th><th>' + hh('សម្គាល់', '备注', 'Remark') + '</th></tr></thead><tbody>',
       rows: rows
     };
   }
   window.hcPrint = function (i) {
     var b = hcBuild(i); if (!b) return;
     openPrint('Health check', b.title + b.head + b.rows.join('') + '</tbody></table>');
-  };
-  /* Save as PDF: every page is drawn as a picture (A4) and the pictures are written into a small PDF file - no extra library. */
-  function hcPdfBytes(pages) {
-    var enc = new TextEncoder(), parts = [], off = [], len = 0;
-    function add(x) { var u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; }
-    function obj(n, body) { off[n] = len; add(n + ' 0 obj\n'); add(body); add('\nendobj\n'); }
-    add('%PDF-1.4\n'); var kids = [], n = pages.length;
-    for (var k = 0; k < n; k++) kids.push((3 + 3 * k) + ' 0 R');
-    obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
-    pages.forEach(function (pg, k) {
-      var a = 3 + 3 * k, c = a + 1, im = a + 2, cs = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
-      obj(a, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + c + ' 0 R >>');
-      obj(c, '<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
-      off[im] = len; add(im + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + pg.bytes.length + ' >>\nstream\n'); add(pg.bytes); add('\nendstream\nendobj\n');
-    });
-    var total = 3 + 3 * n, xr = len; add('xref\n0 ' + total + '\n0000000000 65535 f \n');
-    for (var q = 1; q < total; q++) add(('0000000000' + off[q]).slice(-10) + ' 00000 n \n');
-    add('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
-    return new Blob(parts, { type: 'application/pdf' });
-  }
-  window.hcPdf = function (i) {
-    var b = hcBuild(i); if (!b) return;
-    if (typeof html2canvas !== 'function') { showToast(false, L('noPop')); return; }
-    var per = 17, chunks = []; for (var k = 0; k < b.rows.length; k += per) chunks.push(b.rows.slice(k, k + per));
-    var pages = [], chain = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-    showToast(true, '...');
-    chunks.forEach(function (ch, idx) {
-      chain = chain.then(function () {
-        var c = document.createElement('div');
-        c.style.cssText = 'position:fixed;left:-99999px;top:0;width:794px;height:1123px;background:#fff;box-sizing:border-box;padding:45px 45px 0;overflow:hidden';
-        c.innerHTML = '<style>' + CSSP.replace(/@page\{[^}]*\}/, '') + '</style>' + (idx === 0 ? b.title : '') + b.head + ch.join('') + '</tbody></table>';
-        document.body.appendChild(c);
-        return html2canvas(c, { backgroundColor: '#ffffff', scale: 2, width: 794, height: 1123 }).then(function (cv) {
-          document.body.removeChild(c);
-          var u = cv.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(u), arr = new Uint8Array(bin.length);
-          for (var z = 0; z < bin.length; z++) arr[z] = bin.charCodeAt(z);
-          pages.push({ w: cv.width, h: cv.height, bytes: arr });
-        }, function (e) { document.body.removeChild(c); throw e; });
-      });
-    });
-    chain.then(function () {
-      var url = URL.createObjectURL(hcPdfBytes(pages)), a = document.createElement('a'); a.href = url; a.download = 'Health_check_' + b.d + '.pdf'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    }).catch(function () { showToast(false); });
   };
 
   /* buttons on the Employee page */
