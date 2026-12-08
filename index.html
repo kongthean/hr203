@@ -27705,7 +27705,8 @@ function hrQRsvg(text, px) {
 <script>
 /* Document Handover: a sheet of documents given to other people, for printing and signing */
 (function () {
-  var DT = { km: 'តារាងប្រគល់-ទទួលឯកសារ', zh: '文件交接登记表', en: 'Document Handover Register' };
+  var KT = 'តារាងប្រគល់-ទទួលឯកសារ';
+  var DT = { km: KT, zh: KT + '\n文件交接登记表', en: KT + '\nDocument Handover Register' };
   var UI = {
     en: { h: 'Document Handover', tt: 'Type of table', ta: 'A: with attached documents', tb: 'B: simple list', pl: 'Print language', ti: 'Title (press Enter for a new line)', dp: 'Department', dt: 'Date', rows: 'Rows', no: 'No', ty: 'Type of document', at: 'Attached documents (name + number + unit)', dh: 'Date of handover', rd: 'Return date', rm: 'Remark', nm: 'Name', qt: 'Number', un: 'Unit', cp: 'copies', sh: 'sheets', add: '+ Add row', adda: '+ Add attached document', del: 'Remove', pr: 'Print / Save as PDF', clr: 'Clear', bl: 'Extra blank rows', note: 'The Signature column stays empty in the print, so people sign by pen.', np: 'Please allow pop-ups to print.', cf: 'Clear all rows?' },
     zh: { h: '文件交接', tt: '表格类型', ta: 'A：含附件', tb: 'B：简单清单', pl: '打印语言', ti: '标题（按回车换行）', dp: '部门', dt: '日期', rows: '内容', no: '序号', ty: '文件类型', at: '附件（名称 + 数量 + 单位）', dh: '交付日期', rd: '归还日期', rm: '备注', nm: '名称', qt: '数量', un: '单位', cp: '份', sh: '张', add: '+ 添加一行', adda: '+ 添加附件', del: '删除', pr: '打印 / 另存为 PDF', clr: '清空', bl: '额外空白行', note: '打印时签名栏为空，由对方手写签名。', np: '请允许弹出窗口以便打印。', cf: '清空所有行？' },
@@ -27731,7 +27732,7 @@ function hrQRsvg(text, px) {
     var l = ul(); if (l === 'en') l = 'en';
     S = { type: 'A', lang: l, title: DT[l], dept: '', date: today(), blank: 0, rows: [newRow()] };
   }
-  function isDefTitle(t) { t = (t || '').trim(); return !t || t === DT.km || t === DT.zh || t === DT.en; }
+  function isDefTitle(t) { t = (t || '').trim(); return !t || t === DT.km || t === DT.zh || t === DT.en || t === '文件交接登记表' || t === 'Document Handover Register'; }
 
   function sel(id, val, opts) { return '<select data-f="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join('') + '</select>'; }
   function unitSel(attr, val) { var u = U(); return '<select ' + attr + ' style="width:92px;">' + [['copies', u.cp], ['sheets', u.sh]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join('') + '</select>'; }
@@ -27806,8 +27807,8 @@ function hrQRsvg(text, px) {
   function cell(t) { return '<td class="l">' + t + '</td>'; }
   function cnt(q, u, L) { if (q === '' || q == null) return ''; return '(' + E(q) + ' ' + PU[L][u] + ')'; }
   function line(name, q, u, L) { return '<div class="al"><span>' + EB(name) + '</span><span class="c">' + cnt(q, u, L) + '</span></div>'; }
-  function hh(key, L) { var w = PW[key]; return L === 'km' ? w[0] + '<br>' + w[2] : L === 'zh' ? w[1] + '<br>' + w[2] : w[2]; }
-  function lab(key, L) { var w = PW[key]; return (L === 'km' ? w[0] + ' ' : L === 'zh' ? w[1] + ' ' : '') + w[2]; }
+  function hh(key, L) { var w = PW[key]; return L === 'km' ? w[0] : L === 'zh' ? w[0] + '<br>' + w[1] : w[0] + '<br>' + w[2]; }
+  function lab(key, L) { var w = PW[key]; return L === 'km' ? w[0] : L === 'zh' ? w[0] + ' / ' + w[1] : w[0] + ' / ' + w[2]; }
 
   function build() {
     var L = S.lang, A = S.type === 'A', rows = [];
@@ -27835,7 +27836,7 @@ function hrQRsvg(text, px) {
     'h2{font-size:17px;text-align:center;margin:0 0 8px;line-height:1.5;font-weight:700}.meta{font-size:14px;line-height:1.7;margin-bottom:8px;text-align:left}' +
     'table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1.2px solid #2d2a55;padding:6px 8px;text-align:center;font-size:13.5px;line-height:1.45;vertical-align:middle;word-wrap:break-word}' +
     'th{font-weight:400}td.l{text-align:left}tr{page-break-inside:avoid}thead{display:table-header-group}tr.ra td,tr.rb td{height:44px}tr.bl td{height:40px}' +
-    '.al{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.al .c{white-space:nowrap}';
+    '.al{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin:0 0 6px}.al:last-child{margin-bottom:0}.al .c{white-space:nowrap}';
 
   function print() {
     var w = window.open('', '_blank');
