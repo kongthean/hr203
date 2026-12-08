@@ -27708,9 +27708,9 @@ function hrQRsvg(text, px) {
   var KT = 'តារាងប្រគល់-ទទួលឯកសារ';
   var DT = { km: KT, zh: KT + '\n文件交接登记表', en: KT + '\nDocument Handover Register' };
   var UI = {
-    en: { h: 'Document Handover', tt: 'Type of table', ta: 'A: with attached documents', tb: 'B: simple list', pl: 'Print language', ul: 'Unit words in the print', ti: 'Title (press Enter for a new line)', dp: 'Department', dt: 'Date', rows: 'Rows', no: 'No', ty: 'Type of document', at: 'Attached documents (name + number + unit)', dh: 'Date of handover', rd: 'Return date', rm: 'Remark', nm: 'Name', qt: 'Number', un: 'Unit', cp: 'copies', sh: 'sheets', add: '+ Add row', adda: '+ Add attached document', del: 'Remove', pr: 'Print / Save as PDF', clr: 'Clear', bl: 'Extra blank rows', note: 'The Signature column stays empty in the print, so people sign by pen.', np: 'Please allow pop-ups to print.', cf: 'Clear all rows?' },
-    zh: { h: '文件交接', tt: '表格类型', ta: 'A：含附件', tb: 'B：简单清单', pl: '打印语言', ul: '打印中的单位文字', ti: '标题（按回车换行）', dp: '部门', dt: '日期', rows: '内容', no: '序号', ty: '文件类型', at: '附件（名称 + 数量 + 单位）', dh: '交付日期', rd: '归还日期', rm: '备注', nm: '名称', qt: '数量', un: '单位', cp: '份', sh: '张', add: '+ 添加一行', adda: '+ 添加附件', del: '删除', pr: '打印 / 另存为 PDF', clr: '清空', bl: '额外空白行', note: '打印时签名栏为空，由对方手写签名。', np: '请允许弹出窗口以便打印。', cf: '清空所有行？' },
-    km: { h: 'ប្រគល់-ទទួលឯកសារ', tt: 'ប្រភេទតារាង', ta: 'A៖ មានឯកសារភ្ជាប់', tb: 'B៖ បញ្ជីសាមញ្ញ', pl: 'ភាសាបោះពុម្ព', ul: 'ពាក្យឯកតាក្នុងការបោះពុម្ព', ti: 'ចំណងជើង (ចុច Enter ដើម្បីចុះបន្ទាត់)', dp: 'ផ្នែក', dt: 'កាលបរិច្ឆេទ', rows: 'ជួរ', no: 'ល.រ', ty: 'ប្រភេទឯកសារ', at: 'ឯកសារភ្ជាប់ (ឈ្មោះ + ចំនួន + ឯកតា)', dh: 'ថ្ងៃប្រគល់ជូន', rd: 'ថ្ងៃប្រគល់មកវិញ', rm: 'ផ្សេងៗ', nm: 'ឈ្មោះ', qt: 'ចំនួន', un: 'ឯកតា', cp: 'ច្បាប់', sh: 'សន្លឹក', add: '+ បន្ថែមជួរ', adda: '+ បន្ថែមឯកសារភ្ជាប់', del: 'លុប', pr: 'បោះពុម្ព / រក្សាទុកជា PDF', clr: 'សម្អាត', bl: 'ជួរទទេបន្ថែម', note: 'ជួរហត្ថលេខាទុកទទេក្នុងការបោះពុម្ព ដើម្បីឱ្យគេចុះហត្ថលេខាដោយដៃ។', np: 'សូមអនុញ្ញាត pop-up ដើម្បីបោះពុម្ព។', cf: 'សម្អាតគ្រប់ជួរ?' }
+    en: { h: 'Document Handover', tt: 'Type of table', ta: 'A: with attached documents', tb: 'B: simple list', pl: 'Print language', ul: 'Unit words in the print', or: 'Paper direction', ol: 'Landscape (wide)', op: 'Portrait (tall)', ti: 'Title (press Enter for a new line)', dp: 'Department', dt: 'Date', rows: 'Rows', no: 'No', ty: 'Type of document', at: 'Attached documents (name + number + unit)', dh: 'Date of handover', rd: 'Return date', rm: 'Remark', nm: 'Name', qt: 'Number', un: 'Unit', cp: 'copies', sh: 'sheets', add: '+ Add row', adda: '+ Add attached document', del: 'Remove', pr: 'Print / Save as PDF', clr: 'Clear', bl: 'Extra blank rows', note: 'The Signature column stays empty in the print, so people sign by pen.', np: 'Please allow pop-ups to print.', cf: 'Clear all rows?' },
+    zh: { h: '文件交接', tt: '表格类型', ta: 'A：含附件', tb: 'B：简单清单', pl: '打印语言', ul: '打印中的单位文字', or: '纸张方向', ol: '横向', op: '纵向', ti: '标题（按回车换行）', dp: '部门', dt: '日期', rows: '内容', no: '序号', ty: '文件类型', at: '附件（名称 + 数量 + 单位）', dh: '交付日期', rd: '归还日期', rm: '备注', nm: '名称', qt: '数量', un: '单位', cp: '份', sh: '张', add: '+ 添加一行', adda: '+ 添加附件', del: '删除', pr: '打印 / 另存为 PDF', clr: '清空', bl: '额外空白行', note: '打印时签名栏为空，由对方手写签名。', np: '请允许弹出窗口以便打印。', cf: '清空所有行？' },
+    km: { h: 'ប្រគល់-ទទួលឯកសារ', tt: 'ប្រភេទតារាង', ta: 'A៖ មានឯកសារភ្ជាប់', tb: 'B៖ បញ្ជីសាមញ្ញ', pl: 'ភាសាបោះពុម្ព', ul: 'ពាក្យឯកតាក្នុងការបោះពុម្ព', or: 'ទិសដៅក្រដាស', ol: 'ផ្ដេក (Landscape)', op: 'ឈរ (Portrait)', ti: 'ចំណងជើង (ចុច Enter ដើម្បីចុះបន្ទាត់)', dp: 'ផ្នែក', dt: 'កាលបរិច្ឆេទ', rows: 'ជួរ', no: 'ល.រ', ty: 'ប្រភេទឯកសារ', at: 'ឯកសារភ្ជាប់ (ឈ្មោះ + ចំនួន + ឯកតា)', dh: 'ថ្ងៃប្រគល់ជូន', rd: 'ថ្ងៃប្រគល់មកវិញ', rm: 'ផ្សេងៗ', nm: 'ឈ្មោះ', qt: 'ចំនួន', un: 'ឯកតា', cp: 'ច្បាប់', sh: 'សន្លឹក', add: '+ បន្ថែមជួរ', adda: '+ បន្ថែមឯកសារភ្ជាប់', del: 'លុប', pr: 'បោះពុម្ព / រក្សាទុកជា PDF', clr: 'សម្អាត', bl: 'ជួរទទេបន្ថែម', note: 'ជួរហត្ថលេខាទុកទទេក្នុងការបោះពុម្ព ដើម្បីឱ្យគេចុះហត្ថលេខាដោយដៃ។', np: 'សូមអនុញ្ញាត pop-up ដើម្បីបោះពុម្ព។', cf: 'សម្អាតគ្រប់ជួរ?' }
   };
   /* printed words: [khmer, chinese, english] */
   var PW = {
@@ -27730,7 +27730,7 @@ function hrQRsvg(text, px) {
   function newRow() { return { type: '', att: [newAtt()], q: '', u: 'copies', dh: today(), rd: '', rm: '' }; }
   function reset() {
     var l = ul(); if (l === 'en') l = 'en';
-    S = { type: 'A', lang: l, ulang: 'km', title: DT[l], dept: '', date: today(), blank: 0, rows: [newRow()] };
+    S = { type: 'A', lang: l, ulang: 'km', orient: 'landscape', title: DT[l], dept: '', date: today(), blank: 0, rows: [newRow()] };
   }
   function isDefTitle(t) { t = (t || '').trim(); return !t || t === DT.km || t === DT.zh || t === DT.en || t === '文件交接登记表' || t === 'Document Handover Register'; }
 
@@ -27744,6 +27744,7 @@ function hrQRsvg(text, px) {
     h += '<div class="form-group"><label>' + E(u.tt) + '</label>' + sel('type', S.type, [['A', u.ta], ['B', u.tb]]) + '</div>';
     h += '<div class="form-group"><label>' + E(u.pl) + '</label>' + sel('lang', S.lang, [['km', 'ខ្មែរ'], ['zh', '中文'], ['en', 'English']]) + '</div>';
     h += '<div class="form-group"><label>' + E(u.ul) + '</label>' + sel('ulang', S.ulang, [['km', 'ខ្មែរ (ច្បាប់ / សន្លឹក)'], ['zh', '中文 (份 / 张)'], ['en', 'English (copies / sheets)']]) + '</div>';
+    h += '<div class="form-group"><label>' + E(u.or) + '</label>' + sel('orient', S.orient, [['landscape', u.ol], ['portrait', u.op]]) + '</div>';
     h += '<div class="form-group"><label>' + E(u.ti) + '</label><textarea data-f="title" rows="2" style="width:100%;box-sizing:border-box;">' + E(S.title) + '</textarea></div>';
     h += '<div style="display:flex;gap:12px;flex-wrap:wrap;"><div class="form-group" style="flex:1;min-width:200px;"><label>' + E(u.dp) + '</label><input type="text" data-f="dept" value="' + E(S.dept) + '"></div>';
     h += '<div class="form-group" style="min-width:150px;"><label>' + E(u.dt) + '</label><input type="date" data-f="date" value="' + E(S.date) + '"></div></div></div>';
@@ -27801,7 +27802,7 @@ function hrQRsvg(text, px) {
     else if (t.hasAttribute('data-delrow')) { S.rows.splice(+t.getAttribute('data-delrow'), 1); if (!S.rows.length) S.rows.push(newRow()); render(); }
     else if (t.hasAttribute('data-adda')) { S.rows[+t.getAttribute('data-adda')].att.push(newAtt()); render(); }
     else if (t.hasAttribute('data-del')) { var p = t.getAttribute('data-del').split(','), rw = S.rows[+p[0]]; rw.att.splice(+p[1], 1); if (!rw.att.length) rw.att.push(newAtt()); render(); }
-    else if (t.hasAttribute('data-clear')) { if (confirm(U().cf)) { var ty = S.type, lg = S.lang, ug = S.ulang, tt = S.title, dp = S.dept; reset(); S.type = ty; S.lang = lg; S.ulang = ug; S.title = tt; S.dept = dp; render(); } }
+    else if (t.hasAttribute('data-clear')) { if (confirm(U().cf)) { var ty = S.type, lg = S.lang, ug = S.ulang, og = S.orient, tt = S.title, dp = S.dept; reset(); S.type = ty; S.lang = lg; S.ulang = ug; S.orient = og; S.title = tt; S.dept = dp; render(); } }
     else if (t.hasAttribute('data-print')) print();
   }
 
@@ -27842,7 +27843,7 @@ function hrQRsvg(text, px) {
   function print() {
     var w = window.open('', '_blank');
     if (!w) { try { showToast(false, U().np); } catch (e) {} return; }
-    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + E((S.title || DT[S.lang]).split(/\r?\n/)[0]) + '</title><style>' + CSS + '</style></head><body>' + build() + '</body></html>');
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + E((S.title || DT[S.lang]).split(/\r?\n/)[0]) + '</title><style>' + CSS.replace('A4 landscape', 'A4 ' + (S.orient === 'portrait' ? 'portrait' : 'landscape')) + '</style></head><body>' + build() + '</body></html>');
     w.document.close(); w.focus(); setTimeout(function () { try { w.print(); } catch (e) {} }, 500);
   }
 
