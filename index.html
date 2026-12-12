@@ -3284,6 +3284,12 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          </div>
 
          <div class="ml-box">
+             <label class="ml-switch"><input type="checkbox" id="mlAutoCarry"><b id="cySwT">Carry over hours when AL renews</b></label>
+             <div class="ml-desc" id="cySwD"></div>
+             <div class="ml-indent"><button type="button" class="quick-btn slate" id="cyBtn" style="width:auto; min-width:auto; min-height:auto; padding:6px 12px;" onclick="cyOpen()">Carry over hours now</button></div>
+         </div>
+
+         <div class="ml-box">
              <label class="ml-switch"><input type="checkbox" id="mlAutoEntitled" onchange="mlRefreshPreview()"><b data-i18n="mlAutoEntitled">Set entitled hours by years of work</b></label>
              <div class="ml-desc" data-i18n="mlAutoEntitledDesc">Fills the Entitled Hours from the table below when a new AL year starts, and suggests it when you add or edit an employee. Existing hours are only changed when a new AL year starts or when you press the button further down. Your manual edits are never overwritten in between.</div>
              <div class="ml-indent">
@@ -19881,7 +19887,7 @@ function mlNormalizeSettings(v) {
     });
     /* rules saved by v7.15 counted "year 1" as the first year; they are now counted from 0 like the Years of Work column */
     if (v.yearBase !== 0) rules = rules.map(function (r) { return { from: Math.max(0, r.from - 1), to: r.to === null ? null : Math.max(0, r.to - 1), hours: r.hours }; });
-    return { autoRenew: v.autoRenew === true, autoEntitled: v.autoEntitled === true, rules: rules, yearBase: 0 };
+    return { autoRenew: v.autoRenew === true, autoEntitled: v.autoEntitled === true, autoCarry: v.autoCarry === true, rules: rules, yearBase: 0 };
 }
 
 /* v7.19: status of every employee for the "AL Check" window (read only - nothing is written).
@@ -19973,7 +19979,7 @@ function mlCheckRecord(rec, st, todayT) {
    2. Entitled hours by years of work (counted like the Years of Work column, from 0): the admin's own table.
    Only the AL Start Date, AL End Date, Year Range and (if switched on) Entitled Hours are written.
    Used hours, carried forward and every other figure are never touched. Dates and hours can still be edited by hand. */
-let mlSettings = { autoRenew: false, autoEntitled: false, rules: [] };
+let mlSettings = { autoRenew: false, autoEntitled: false, autoCarry: false, rules: [] };
 let mlLoaded = false, mlRunning = false, mlRetryAt = 0, mlFormRules = [];
 
 db.ref('masterSettings').on('value', function (snap) {
@@ -20004,6 +20010,7 @@ function mlApplyRenew(plan, action) {
     return Promise.all(plan.map(function (p) {
         const upd = { startDate: p.newStart, endDate: p.newEnd, yearRange: p.newRange };
         if (p.hoursChanged) upd.entitled = p.newHours;
+        if (mlSettings.autoCarry) { const emp0 = employees.find(function (x) { return x.firebaseKey === p.key; }); if (emp0) { Object.assign(upd, cyFields(emp0)); upd.carryStart = p.newStart; } }
         return db.ref('employees/' + p.key).update(upd).then(function () {
             logActivity(action, 'employee', p.id || p.key, p.name || '',
                 'AL ' + p.oldStart + ' - ' + p.oldEnd + ' -> ' + p.newStart + ' - ' + p.newEnd + (p.hoursChanged ? '; entitled ' + p.oldHours + ' -> ' + p.newHours : ''));
@@ -20011,11 +20018,68 @@ function mlApplyRenew(plan, action) {
     })).then(function () { showToast(true, fillTemplate(t('mlDone'), { n: plan.length })); });
 }
 
+
+/* ===== Carry over hours at AL renewal =====
+   Uses the same numbers as the Check Record: Remaining = Entitled - (Prev used + Month used - Exceeded) + Carried.
+   Remaining above 0 -> Carried Forward. Remaining below 0 -> Exceeded Hours (negative). Used hours go back to 0.
+   carryStart remembers which AL year was already carried, so the same year is never carried twice. */
+var CY = {
+  en: { sw: 'Carry over hours when AL renews', d: 'When the AL dates renew, the remaining hours of the old year become Carried Forward. If the employee is over his hours, the negative number goes to Exceeded Hours. Prev Month Used and Current Month Used go back to 0. Entitled Hours are not changed by this.', btn: 'Carry over hours now', t: 'Carry over hours', sub: 'Employees whose AL year started in the last 60 days and whose hours were not carried yet. Tick the ones to change.', id: 'ID', nm: 'Name', st: 'AL Start', rem: 'Remaining now', cf: 'Carried Forward', ex: 'Exceeded', none: 'Nobody needs it.', go: 'Carry over selected', cl: 'Close', ok: 'Done: {n} employee(s).', fail: 'Could not save.', cfm: 'Change {n} employee(s)? Used hours go to 0.' },
+  zh: { sw: '年假续期时自动结转工时', d: '年假日期续期时，旧一年的剩余工时转为“结转工时”。如果员工超出工时，负数记入“超出工时”。上月已用和本月已用归 0。此操作不会改变应有工时。', btn: '立即结转工时', t: '结转工时', sub: '年假年度在最近 60 天内开始、且尚未结转的员工。请勾选要处理的员工。', id: '工号', nm: '姓名', st: '年假开始', rem: '当前剩余', cf: '结转工时', ex: '超出工时', none: '没有需要处理的员工。', go: '结转所选', cl: '关闭', ok: '完成：{n} 名员工。', fail: '保存失败。', cfm: '修改 {n} 名员工？已用工时将归 0。' },
+  km: { sw: 'ផ្ទេរម៉ោងនៅពេលបន្តច្បាប់ប្រចាំឆ្នាំ', d: 'នៅពេលកាលបរិច្ឆេទច្បាប់បន្ត ម៉ោងនៅសល់នៃឆ្នាំចាស់ក្លាយជាម៉ោងយកមកពីមុន។ បើបុគ្គលិកប្រើលើសម៉ោង លេខអវិជ្ជមានចូលក្នុងម៉ោងលើស។ ម៉ោងបានប្រើខែមុន និងខែនេះ ត្រឡប់ទៅ 0។ ម៉ោងសិទ្ធិមិនប្រែប្រួលទេ។', btn: 'ផ្ទេរម៉ោងឥឡូវនេះ', t: 'ផ្ទេរម៉ោង', sub: 'បុគ្គលិកដែលឆ្នាំច្បាប់ចាប់ផ្តើមក្នុងរយៈពេល 60 ថ្ងៃចុងក្រោយ ហើយមិនទាន់ផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ប្តូរ។', id: 'អត្តលេខ', nm: 'ឈ្មោះ', st: 'ចាប់ផ្តើម', rem: 'នៅសល់ឥឡូវ', cf: 'ម៉ោងយកមកពីមុន', ex: 'ម៉ោងលើស', none: 'គ្មានអ្នកត្រូវការទេ។', go: 'ផ្ទេរអ្នកដែលបានជ្រើស', cl: 'បិទ', ok: 'រួចរាល់៖ {n} នាក់។', fail: 'រក្សាទុកមិនបាន។', cfm: 'ប្តូរ {n} នាក់? ម៉ោងបានប្រើត្រឡប់ទៅ 0។' }
+};
+function cyT(k) { var l = 'en'; try { if (CY[currentLang]) l = currentLang; } catch (e) {} return CY[l][k]; }
+function cyLang() { var a = mlEl('cySwT'), b = mlEl('cySwD'), c = mlEl('cyBtn'); if (a) a.textContent = cyT('sw'); if (b) b.textContent = cyT('d'); if (c) c.textContent = cyT('btn'); }
+function cyFields(e) {
+    var rem = Math.round(alSplit(e).total * 100) / 100;
+    return { carried: rem > 0 ? rem : 0, exceeded: rem < 0 ? rem : 0, prevUsed: 0, monthUsed: 0 };
+}
+function cyList() {
+    var today = mlTodayT(), out = [];
+    employees.forEach(function (e) {
+        if (!e || e.status === 'Resigned' || !e.firebaseKey) return;
+        var s = mlParse(e.startDate); if (!s || s.t > today || today - s.t > 60 * ML_DAY) return;
+        if (e.carryStart === e.startDate) return;
+        out.push({ e: e, rem: Math.round(alSplit(e).total * 100) / 100, f: cyFields(e) });
+    });
+    return out;
+}
+function cyOpen() {
+    if (!mlIsAdminLoggedIn()) return;
+    var old = document.getElementById('cyModal'); if (old) old.remove();
+    var list = cyList(), m = document.createElement('div');
+    m.className = 'modal'; m.id = 'cyModal'; m.style.display = 'flex'; m.style.zIndex = '100050';
+    var th = 'style="border:1px solid #cbd5e1;padding:4px 6px;background:#e2e8f0;text-align:left;"', td = 'style="border:1px solid #cbd5e1;padding:4px 6px;"';
+    var body = list.length ? '<div style="max-height:360px;overflow:auto;"><table style="border-collapse:collapse;width:100%;font-size:12px;"><thead><tr><th ' + th + '></th><th ' + th + '>' + cyT('id') + '</th><th ' + th + '>' + cyT('nm') + '</th><th ' + th + '>' + cyT('st') + '</th><th ' + th + '>' + cyT('rem') + '</th><th ' + th + '>' + cyT('cf') + '</th><th ' + th + '>' + cyT('ex') + '</th></tr></thead><tbody>' +
+        list.map(function (x, i) { return '<tr><td ' + td + '><input type="checkbox" class="cyChk" data-i="' + i + '" checked></td><td ' + td + '>' + mlEsc(x.e.id) + '</td><td ' + td + '>' + mlEsc(x.e.name) + '</td><td ' + td + '>' + mlEsc(x.e.startDate) + '</td><td ' + td + '>' + x.rem.toFixed(2) + '</td><td ' + td + '>' + x.f.carried.toFixed(2) + '</td><td ' + td + '>' + x.f.exceeded.toFixed(2) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+        : '<div style="font-size:13px;color:#64748b;padding:10px 0;">' + mlEsc(cyT('none')) + '</div>';
+    m.innerHTML = '<div class="modal-content" style="max-width:760px;"><div class="modal-header"><h4>' + mlEsc(cyT('t')) + '</h4><button class="modal-close" id="cyX">&times;</button></div><div style="font-size:12px;color:#64748b;margin-bottom:8px;">' + mlEsc(cyT('sub')) + '</div>' + body +
+        '<div style="margin-top:10px;display:flex;gap:8px;">' + (list.length ? '<button type="button" class="btn-submit" id="cyGo" style="width:auto;padding:0 16px;">' + mlEsc(cyT('go')) + '</button>' : '') + '<button type="button" class="quick-btn slate" id="cyCl" style="width:auto;min-width:auto;min-height:auto;padding:6px 14px;">' + mlEsc(cyT('cl')) + '</button></div></div>';
+    document.body.appendChild(m);
+    function close() { m.remove(); }
+    m.querySelector('#cyX').onclick = close; m.querySelector('#cyCl').onclick = close;
+    var go = m.querySelector('#cyGo');
+    if (go) go.onclick = async function () {
+        var pick = Array.prototype.map.call(m.querySelectorAll('.cyChk:checked'), function (c) { return list[+c.getAttribute('data-i')]; });
+        if (!pick.length) return;
+        if (!(await showConfirm(fillTemplate(cyT('cfm'), { n: pick.length })))) return;
+        go.disabled = true;
+        Promise.all(pick.map(function (x) {
+            var upd = Object.assign({}, x.f, { carryStart: x.e.startDate });
+            return db.ref('employees/' + x.e.firebaseKey).update(upd).then(function () {
+                logActivity('al_carry', 'employee', x.e.id || x.e.firebaseKey, x.e.name || '', 'remaining ' + x.rem.toFixed(2) + ' -> carried ' + x.f.carried + ', exceeded ' + x.f.exceeded + '; used set to 0');
+            });
+        })).then(function () { showToast(true, fillTemplate(cyT('ok'), { n: pick.length })); close(); }).catch(function () { go.disabled = false; showToast(false, cyT('fail')); });
+    };
+}
+
 /* ---------- the window ---------- */
 function mlOpen() {
     if (!mlIsAdminLoggedIn()) return;
     mlEl('mlAutoRenew').checked = mlSettings.autoRenew;
     mlEl('mlAutoEntitled').checked = mlSettings.autoEntitled;
+    mlEl('mlAutoCarry').checked = mlSettings.autoCarry;
+    cyLang();
     mlFormRules = mlSettings.rules.map(function (r) { return { from: r.from, to: r.to === null ? '' : r.to, hours: r.hours }; });
     if (!mlFormRules.length) mlFormRules.push({ from: '', to: '', hours: '' });
     mlRenderRules();
@@ -20068,7 +20132,7 @@ function mlRemoveRule(i) { mlFormRules.splice(i, 1); if (!mlFormRules.length) ml
 function mlReadForm() {
     const rules = mlFormRules.filter(function (r) { return String(r.from) !== '' || String(r.to) !== '' || String(r.hours) !== ''; })
         .map(function (r) { return { from: Number(r.from), to: String(r.to) === '' ? null : Number(r.to), hours: Number(r.hours) }; });
-    return { autoRenew: mlEl('mlAutoRenew').checked, autoEntitled: mlEl('mlAutoEntitled').checked, rules: rules, yearBase: 0 };
+    return { autoRenew: mlEl('mlAutoRenew').checked, autoEntitled: mlEl('mlAutoEntitled').checked, autoCarry: mlEl('mlAutoCarry').checked, rules: rules, yearBase: 0 };
 }
 
 function mlPreviewTable(head, rows, more) {
