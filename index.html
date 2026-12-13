@@ -15845,6 +15845,7 @@ function dvLeaveSec(emp) {
         [dvItem(t('thMasterPersonalLeave'), dvF(emp.leavePersonal)), dvItem(t('thMasterSickLeave'), dvF(emp.leaveSick)), dvItem(t('thMasterOtherLeave'), dvF(emp.leaveOther))]);
 }
 function dvOpen(titleKey, emp, html, isEmployee) {
+    var oy = document.getElementById('mdYrSel'); if (oy) oy.remove();
     document.getElementById('viewModalTitle').innerText = t(titleKey) + ': ' + nmFull(emp) + ' (' + emp.id + ')';
     document.getElementById('viewModalBody').innerHTML = html;
     if (typeof cfShowSeeBtn === 'function') cfShowSeeBtn(!!isEmployee);
@@ -15856,8 +15857,9 @@ function dvTotals(emp) {
     var a = alSplit(emp); return { used: used, remaining: a.neu, total: a.total, old: a.old };
 }
 function dvDept(emp) { return dvE(typeof dgParentOf === 'function' ? dgParentOf(emp.department) : ''); }
-function openMasterDetailModal(index) {
-    const emp = employees[index], now = new Date(), parts = emp.joinDate.split('.'), join = new Date(parts[0], parts[1] - 1, parts[2]);
+function openMasterDetailModal(index, viewKey) {
+    const emp0 = employees[index], mdOld = (viewKey && emp0.alYears && emp0.alYears[viewKey]) || null;
+    const emp = mdOld ? Object.assign({}, emp0, { entitled: mdOld.entitled, carried: mdOld.carried, prevUsed: mdOld.prevUsed, monthUsed: mdOld.monthUsed, exceeded: mdOld.exceeded, startDate: mdOld.start, endDate: mdOld.end, yearRange: mdOld.range }) : emp0, now = new Date(), parts = emp.joinDate.split('.'), join = new Date(parts[0], parts[1] - 1, parts[2]);
     const workYears = Math.floor(((now.getFullYear() - join.getFullYear()) * 12 + (now.getMonth() - join.getMonth())) / 12);
     const cyc = computeLeaveCycle(emp.joinDate, now), startStr = emp.startDate || cyc.startStr, endStr = emp.endDate || cyc.endStr, yr = emp.yearRange || cyc.yearRangeStr;
     const rem = getRemainingCycleMonths(startStr, endStr, now), tt = dvTotals(emp);
@@ -15865,10 +15867,28 @@ function openMasterDetailModal(index) {
         dvSec('secEmployee', [dvItem(t('tblId'), dvE(emp.id)), dvItem(t('cfDepartment'), dvDept(emp)), dvItem(t('tblJoin'), dvE(emp.joinDate))],
             [dvItem(t('tblName'), dvE(nmFull(emp))), dvItem(t('cfGroup'), dvE(emp.department)), dvItem(t('tblYears'), workYears)]) +
         dvSec('secLeaveCycle', [dvItem(t('tblStart'), dvE(startStr)), dvItem(t('tblYearRange'), dvE(yr)), dvItem(t('tblEntitled'), dvF(emp.entitled))],
-            [dvItem(t('tblEnd'), dvE(endStr)), dvItem(t('tblRenewed'), rem)]) +
+            [dvItem(t('tblEnd'), dvE(endStr)), dvItem(t('tblRenewed'), mdOld ? '-' : rem)]) +
         dvSec('secBalance', [dvItem(t('tblTotalAL'), dvF(emp.entitled)), dvItem(t('tblCarried'), dvF(tt.old)), dvItem(t('tblPrevUsed'), dvF(emp.prevUsed)), dvItem(t('tblMonthUsed'), dvF(emp.monthUsed))],
             [dvItem(t('tblTotalUsed'), tt.used.toFixed(2)), dvItem(t('tblExceeded'), dvF(emp.exceeded)), dvItem(t('tblRemaining'), tt.remaining.toFixed(2)), dvItem(t('thMasterWorkingHours'), dvF(emp.workHours)), dvItem(t('thMasterMonthlyOT'), dvF(emp.otHours))]) +
-        dvLeaveSec(emp) + dvRemarks(emp), false);
+        (mdOld ? '' : dvLeaveSec(emp)) + dvRemarks(emp), false);
+    mdYearBar(emp0, index, viewKey);
+}
+var MD_YR = { en: { cur: 'Current', ban: 'Saved copy of an old AL year. Read only.' }, zh: { cur: '当前', ban: '往年年假的已保存副本，只读。' }, km: { cur: 'បច្ចុប្បន្ន', ban: 'ច្បាប់ចម្លងដែលបានរក្សាទុកនៃឆ្នាំច្បាប់ចាស់ (អានតែប៉ុណ្ណោះ)។' } };
+function mdYearBar(emp0, index, viewKey) {
+    var ys = emp0.alYears ? Object.keys(emp0.alYears).sort().reverse() : [];
+    if (!ys.length) return;
+    var L = MD_YR[currentLang] || MD_YR.en, tt = document.getElementById('viewModalTitle'); if (!tt) return;
+    var cyc = computeLeaveCycle(emp0.joinDate, new Date()), cur = emp0.yearRange || cyc.yearRangeStr;
+    var sel = document.createElement('select'); sel.id = 'mdYrSel';
+    sel.style.cssText = 'margin-left:10px;font-size:12px;border:1px solid #94a3b8;border-radius:8px;padding:4px 6px;background:#fff;font-weight:600;max-width:200px;';
+    sel.innerHTML = '<option value="">' + escapeHtmlText(t('tblYearRange') + ': ' + cur + ' (' + L.cur + ')') + '</option>' + ys.map(function (k) { return '<option value="' + escapeHtmlText(k) + '"' + (k === viewKey ? ' selected' : '') + '>' + escapeHtmlText(t('tblYearRange') + ': ' + k) + '</option>'; }).join('');
+    sel.onchange = function () { openMasterDetailModal(index, sel.value || undefined); };
+    tt.parentNode.insertBefore(sel, tt.nextSibling);
+    if (viewKey) {
+        var ban = document.createElement('div'); ban.style.cssText = 'grid-column:1/-1;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:6px;';
+        var sv = emp0.alYears[viewKey]; ban.textContent = L.ban + ' ' + (sv.start || '') + ' - ' + (sv.end || '');
+        var bd = document.getElementById('viewModalBody'); bd.insertBefore(ban, bd.firstChild);
+    }
 }
 function openMonthlyDetailModal(index) {
     const emp = employees[index], tt = dvTotals(emp);
@@ -20018,7 +20038,7 @@ function mlApplyRenew(plan, action) {
     return Promise.all(plan.map(function (p) {
         const upd = { startDate: p.newStart, endDate: p.newEnd, yearRange: p.newRange };
         if (p.hoursChanged) upd.entitled = p.newHours;
-        if (mlSettings.autoCarry) { const emp0 = employees.find(function (x) { return x.firebaseKey === p.key; }); if (emp0) { Object.assign(upd, cyFields(emp0)); upd.carryStart = p.newStart; upd.carryUndo = cyBackup(emp0); } }
+        if (mlSettings.autoCarry) { const emp0 = employees.find(function (x) { return x.firebaseKey === p.key; }); if (emp0) { var cc0 = cyCalc(emp0, p.newStart); Object.assign(upd, cc0.f); upd.carryStart = p.newStart; upd.carryUndo = cyBackup(Object.assign({}, emp0, { startDate: p.newStart })); if (cc0.snap) upd['alYears/' + cc0.snap.range] = cc0.snap; } }
         return db.ref('employees/' + p.key).update(upd).then(function () {
             logActivity(action, 'employee', p.id || p.key, p.name || '',
                 'AL ' + p.oldStart + ' - ' + p.oldEnd + ' -> ' + p.newStart + ' - ' + p.newEnd + (p.hoursChanged ? '; entitled ' + p.oldHours + ' -> ' + p.newHours : ''));
@@ -20053,7 +20073,12 @@ function cyNewUse(e) {
 /* Rule 1: the new AL year starts clean: only hours used from the AL start date count as new.
    The old AL hours of the open month are kept in oldMonthUsed, only to show old + new in that month's saved sheet.
    Rule 2: a real debt (used more than Entitled) stays in Exceeded Hours as a minus number (the month start no longer clears a minus number). */
-function cyCalc(e) {
+function cyYr(startDate) {
+    var sd = mlParse(startDate); if (!sd) return null;
+    return { key: (sd.y - 1) + '-' + sd.y, start: mlFmt(Date.UTC(sd.y - 1, sd.m - 1, sd.d)), end: mlFmt(Date.UTC(sd.y, sd.m - 1, sd.d) - ML_DAY) };
+}
+function cyCalc(e, newStart) {
+    if (newStart) e = Object.assign({}, e, { startDate: newStart });
     var n = cyNewUse(e), prev = parseFloat(e.prevUsed) || 0, mon = parseFloat(e.monthUsed) || 0;
     var prevOld = Math.max(0, prev - n.before), monOld = Math.max(0, mon - n.inm);
     var rem = Math.round(alSplit({ entitled: e.entitled, carried: e.carried, prevUsed: prevOld, monthUsed: monOld, exceeded: e.exceeded }).total * 100) / 100;
@@ -20061,11 +20086,12 @@ function cyCalc(e) {
        Using hours ahead of the monthly allowance (the Exceeded list) is not a debt and is not deducted from the new year. */
     var car = rem > 0 ? rem : 0, exc = rem < 0 ? rem : 0;
     if (exc === 0) exc = 0;
-    return { rem: rem, f: { carried: car, exceeded: exc, prevUsed: Math.round(n.before * 100) / 100, monthUsed: Math.round(n.inm * 100) / 100, oldMonthUsed: monOld > 0 ? Math.round(monOld * 100) / 100 : null } };
+    var yr = cyYr(e.startDate), snap = yr ? { range: yr.key, start: yr.start, end: yr.end, entitled: parseFloat(e.entitled) || 0, carried: parseFloat(e.carried) || 0, prevUsed: prevOld, monthUsed: monOld, exceeded: parseFloat(e.exceeded) || 0, savedAt: Date.now() } : null;
+    return { rem: rem, yr: yr, snap: snap, f: { carried: car, exceeded: exc, prevUsed: Math.round(n.before * 100) / 100, monthUsed: Math.round(n.inm * 100) / 100, oldMonthUsed: monOld > 0 ? Math.round(monOld * 100) / 100 : null } };
 }
 function cyFields(e) { return cyCalc(e).f; }
 function cyBackup(e) {
-    return { prevUsed: parseFloat(e.prevUsed) || 0, monthUsed: parseFloat(e.monthUsed) || 0, exceeded: parseFloat(e.exceeded) || 0, carried: parseFloat(e.carried) || 0, oldMonthUsed: parseFloat(e.oldMonthUsed) || 0, from: e.startDate || '', at: Date.now() };
+    return { prevUsed: parseFloat(e.prevUsed) || 0, monthUsed: parseFloat(e.monthUsed) || 0, exceeded: parseFloat(e.exceeded) || 0, carried: parseFloat(e.carried) || 0, oldMonthUsed: parseFloat(e.oldMonthUsed) || 0, from: e.startDate || '', yr: (cyYr(e.startDate) || {}).key || '', at: Date.now() };
 }
 function cyList() {
     var today = mlTodayT(), out = [];
@@ -20100,7 +20126,7 @@ function cyUndoOpen() {
         go.disabled = true;
         Promise.all(pick.map(function (e) {
             var u = e.carryUndo;
-            return db.ref('employees/' + e.firebaseKey).update({ prevUsed: u.prevUsed, monthUsed: u.monthUsed, exceeded: u.exceeded, carried: u.carried, oldMonthUsed: null, carryStart: null, carryUndo: null }).then(function () {
+            return db.ref('employees/' + e.firebaseKey).update({ prevUsed: u.prevUsed, monthUsed: u.monthUsed, exceeded: u.exceeded, carried: u.carried, oldMonthUsed: null, carryStart: null, carryUndo: null, ['alYears/' + (u.yr || '_none')]: null }).then(function () {
                 logActivity('al_carry', 'employee', e.id || e.firebaseKey, e.name || '', 'carry-over undone: prev ' + u.prevUsed + ', month ' + u.monthUsed + ', exceeded ' + u.exceeded + ', carried ' + u.carried);
             });
         })).then(function () { showToast(true, fillTemplate(cyT('uok'), { n: pick.length })); close(); }).catch(function () { go.disabled = false; showToast(false, cyT('fail')); });
@@ -20137,6 +20163,7 @@ function cyOpen() {
         go.disabled = true;
         Promise.all(pick.map(function (x) {
             var upd = Object.assign({}, x.f, { carryStart: x.e.startDate, carryUndo: cyBackup(x.e) });
+            var sn = cyCalc(x.e).snap; if (sn) upd['alYears/' + sn.range] = sn;
             return db.ref('employees/' + x.e.firebaseKey).update(upd).then(function () {
                 logActivity('al_carry', 'employee', x.e.id || x.e.firebaseKey, x.e.name || '', 'remaining ' + x.rem.toFixed(2) + ' -> carried ' + x.f.carried + ', exceeded ' + x.f.exceeded + ', prev used ' + x.f.prevUsed + ', month used ' + x.f.monthUsed);
             });
