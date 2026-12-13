@@ -16691,8 +16691,11 @@ async function hrRollCore(ym, silent) {
         Object.keys(emps).forEach(function (key) {
             var e = emps[key]; if (!e) return;
             var snap = {}; HR_MFIELDS.forEach(function (f) { snap[f] = parseFloat(e[f]) || 0; }); snap.id = e.id; snap.name = e.name || '';
+            snap.monthUsed = (snap.monthUsed || 0) + (parseFloat(e.oldMonthUsed) || 0); /* renewal month: old AL hours + new AL hours */
             ups['monthSheets/' + ym + '/' + key] = snap;
             var nx = { prevUsed: (parseFloat(e.prevUsed) || 0) + (parseFloat(e.monthUsed) || 0) }; HR_ZERO.forEach(function (f) { nx[f] = 0; });
+            if ((parseFloat(e.exceeded) || 0) < 0) nx.exceeded = parseFloat(e.exceeded); /* a minus Exceeded Hours (hours to pay back) stays until the next AL renewal */
+            nx.oldMonthUsed = null;
             (attBy[String(e.id)] || []).forEach(function (h) { nx.workHours += parseFloat(h.workHours) || 0; nx.otHours += parseFloat(h.otHours) || 0; });
             (lvBy[String(e.id)] || []).forEach(function (h) { var fld = LEAVE_TYPE_FIELD_MAP[h.leaveType]; if (fld) { nx[fld] += parseFloat(h.hours) || 0; if (fld !== 'leavePersonal') nx.monthUsed += parseFloat(h.hours) || 0; } });
             Object.keys(nx).forEach(function (f) { ups['employees/' + key + '/' + f] = nx[f]; });
@@ -20029,22 +20032,40 @@ function mlApplyRenew(plan, action) {
    Remaining above 0 -> Carried Forward. Remaining below 0 -> Exceeded Hours (negative). Used hours go back to 0.
    carryStart remembers which AL year was already carried, so the same year is never carried twice. */
 var CY = {
-  en: { sw: 'Carry over hours when AL renews', d: 'When the AL dates renew, the remaining hours of the old year become Carried Forward. If the employee is over his hours, the negative number goes to Exceeded Hours. Prev Month Used and Current Month Used go back to 0. Entitled Hours are not changed by this.', btn: 'Carry over hours now', t: 'Carry over hours', sub: 'Employees whose AL year started in the last 60 days and whose hours were not carried yet. Tick the ones to change.', id: 'ID', nm: 'Name', st: 'AL Start', rem: 'Remaining now', cf: 'Carried Forward', ex: 'Exceeded', none: 'Nobody needs it.', dashT: 'AL renewed, hours not carried over yet', dashD: 'These employees have a new AL year, but their old hours are not carried over yet.', ub: 'Undo carry over', ut: 'Undo carry over', us: 'Employees whose hours were carried over. Tick the ones to put back to the numbers before the carry-over. Any change made after the carry-over on these fields will be replaced.', uo: 'Old', un: 'Now', ug: 'Put back selected', ucf: 'Put back {n} employee(s) to the old numbers?', uok: 'Put back: {n} employee(s).', un0: 'No carry-over can be undone.', go: 'Carry over selected', md: 'Mark selected as already done', cl: 'Close', ok: 'Done: {n} employee(s).', fail: 'Could not save.', cfm: 'Change {n} employee(s)? Used hours go to 0.' },
-  zh: { sw: '年假续期时自动结转工时', d: '年假日期续期时，旧一年的剩余工时转为“结转工时”。如果员工超出工时，负数记入“超出工时”。上月已用和本月已用归 0。此操作不会改变应有工时。', btn: '立即结转工时', t: '结转工时', sub: '年假年度在最近 60 天内开始、且尚未结转的员工。请勾选要处理的员工。', id: '工号', nm: '姓名', st: '年假开始', rem: '当前剩余', cf: '结转工时', ex: '超出工时', none: '没有需要处理的员工。', dashT: '年假已续期，工时尚未结转', dashD: '这些员工已进入新的年假年度，但旧工时还没有结转。', ub: '撤销结转', ut: '撤销结转', us: '已结转工时的员工。勾选要恢复到结转前数字的员工。结转之后在这些栏位所做的修改会被覆盖。', uo: '旧', un: '现在', ug: '恢复所选', ucf: '将 {n} 名员工恢复为旧数字？', uok: '已恢复：{n} 名员工。', un0: '没有可撤销的结转。', go: '结转所选', md: '将所选标记为已处理', cl: '关闭', ok: '完成：{n} 名员工。', fail: '保存失败。', cfm: '修改 {n} 名员工？已用工时将归 0。' },
-  km: { sw: 'ផ្ទេរម៉ោងនៅពេលបន្តច្បាប់ប្រចាំឆ្នាំ', d: 'នៅពេលកាលបរិច្ឆេទច្បាប់បន្ត ម៉ោងនៅសល់នៃឆ្នាំចាស់ក្លាយជាម៉ោងយកមកពីមុន។ បើបុគ្គលិកប្រើលើសម៉ោង លេខអវិជ្ជមានចូលក្នុងម៉ោងលើស។ ម៉ោងបានប្រើខែមុន និងខែនេះ ត្រឡប់ទៅ 0។ ម៉ោងសិទ្ធិមិនប្រែប្រួលទេ។', btn: 'ផ្ទេរម៉ោងឥឡូវនេះ', t: 'ផ្ទេរម៉ោង', sub: 'បុគ្គលិកដែលឆ្នាំច្បាប់ចាប់ផ្តើមក្នុងរយៈពេល 60 ថ្ងៃចុងក្រោយ ហើយមិនទាន់ផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ប្តូរ។', id: 'អត្តលេខ', nm: 'ឈ្មោះ', st: 'ចាប់ផ្តើម', rem: 'នៅសល់ឥឡូវ', cf: 'ម៉ោងយកមកពីមុន', ex: 'ម៉ោងលើស', none: 'គ្មានអ្នកត្រូវការទេ។', dashT: 'ច្បាប់បានបន្តហើយ តែម៉ោងមិនទាន់ផ្ទេរ', dashD: 'បុគ្គលិកទាំងនេះមានឆ្នាំច្បាប់ថ្មី ប៉ុន្តែម៉ោងចាស់មិនទាន់ផ្ទេរ។', ub: 'ត្រឡប់ការផ្ទេរម៉ោង', ut: 'ត្រឡប់ការផ្ទេរម៉ោង', us: 'បុគ្គលិកដែលបានផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ត្រឡប់ទៅលេខមុនពេលផ្ទេរ។ ការកែក្រោយពេលផ្ទេរក្នុងប្រអប់ទាំងនេះនឹងត្រូវជំនួស។', uo: 'ចាស់', un: 'ឥឡូវ', ug: 'ត្រឡប់អ្នកដែលបានជ្រើស', ucf: 'ត្រឡប់ {n} នាក់ទៅលេខចាស់?', uok: 'បានត្រឡប់៖ {n} នាក់។', un0: 'គ្មានការផ្ទេរណាអាចត្រឡប់បានទេ។', go: 'ផ្ទេរអ្នកដែលបានជ្រើស', md: 'សម្គាល់អ្នកដែលបានជ្រើសថារួចហើយ', cl: 'បិទ', ok: 'រួចរាល់៖ {n} នាក់។', fail: 'រក្សាទុកមិនបាន។', cfm: 'ប្តូរ {n} នាក់? ម៉ោងបានប្រើត្រឡប់ទៅ 0។' }
+  en: { sw: 'Carry over hours when AL renews', d: 'When the AL dates renew, the remaining hours of the old year become Carried Forward. The remaining hours of the old year become Carried Forward. Hours the employee must pay back stay in Exceeded Hours as a minus number, and a minus number is kept at every month start. Prev Month Used and Current Month Used count only the hours from the new AL start date. Entitled Hours are not changed by this.', btn: 'Carry over hours now', t: 'Carry over hours', sub: 'Employees whose AL year started in the last 60 days and whose hours were not carried yet. Tick the ones to change.', id: 'ID', nm: 'Name', st: 'AL Start', rem: 'Remaining now', cf: 'Carried Forward', ex: 'Exceeded', pu: 'New Prev Month Used', none: 'Nobody needs it.', dashT: 'AL renewed, hours not carried over yet', dashD: 'These employees have a new AL year, but their old hours are not carried over yet.', ub: 'Undo carry over', ut: 'Undo carry over', us: 'Employees whose hours were carried over. Tick the ones to put back to the numbers before the carry-over. Any change made after the carry-over on these fields will be replaced.', uo: 'Old', un: 'Now', ug: 'Put back selected', ucf: 'Put back {n} employee(s) to the old numbers?', uok: 'Put back: {n} employee(s).', un0: 'No carry-over can be undone.', go: 'Carry over selected', md: 'Mark selected as already done', cl: 'Close', ok: 'Done: {n} employee(s).', fail: 'Could not save.', cfm: 'Change {n} employee(s)? Used hours go to 0.' },
+  zh: { sw: '年假续期时自动结转工时', d: '年假日期续期时，旧一年的剩余工时转为“结转工时”。旧一年的剩余工时转为“结转工时”。员工需要偿还的工时以负数留在“超出工时”，每月初负数会保留。“上月已用”和“本月已用”只计算新年假开始日期之后的工时。此操作不会改变应有工时。', btn: '立即结转工时', t: '结转工时', sub: '年假年度在最近 60 天内开始、且尚未结转的员工。请勾选要处理的员工。', id: '工号', nm: '姓名', st: '年假开始', rem: '当前剩余', cf: '结转工时', ex: '超出工时', pu: '新的上月已用', none: '没有需要处理的员工。', dashT: '年假已续期，工时尚未结转', dashD: '这些员工已进入新的年假年度，但旧工时还没有结转。', ub: '撤销结转', ut: '撤销结转', us: '已结转工时的员工。勾选要恢复到结转前数字的员工。结转之后在这些栏位所做的修改会被覆盖。', uo: '旧', un: '现在', ug: '恢复所选', ucf: '将 {n} 名员工恢复为旧数字？', uok: '已恢复：{n} 名员工。', un0: '没有可撤销的结转。', go: '结转所选', md: '将所选标记为已处理', cl: '关闭', ok: '完成：{n} 名员工。', fail: '保存失败。', cfm: '修改 {n} 名员工？已用工时将归 0。' },
+  km: { sw: 'ផ្ទេរម៉ោងនៅពេលបន្តច្បាប់ប្រចាំឆ្នាំ', d: 'នៅពេលកាលបរិច្ឆេទច្បាប់បន្ត ម៉ោងនៅសល់នៃឆ្នាំចាស់ក្លាយជាម៉ោងយកមកពីមុន។ ម៉ោងនៅសល់នៃឆ្នាំចាស់ក្លាយជាម៉ោងយកមកពីមុន។ ម៉ោងដែលបុគ្គលិកត្រូវសងនៅតែក្នុងម៉ោងលើសជាលេខអវិជ្ជមាន ហើយលេខអវិជ្ជមានត្រូវបានរក្សាទុកនៅដើមខែ។ ម៉ោងបានប្រើខែមុន និងខែនេះ រាប់តែម៉ោងចាប់ពីថ្ងៃចាប់ផ្តើមច្បាប់ថ្មី។ ម៉ោងសិទ្ធិមិនប្រែប្រួលទេ។', btn: 'ផ្ទេរម៉ោងឥឡូវនេះ', t: 'ផ្ទេរម៉ោង', sub: 'បុគ្គលិកដែលឆ្នាំច្បាប់ចាប់ផ្តើមក្នុងរយៈពេល 60 ថ្ងៃចុងក្រោយ ហើយមិនទាន់ផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ប្តូរ។', id: 'អត្តលេខ', nm: 'ឈ្មោះ', st: 'ចាប់ផ្តើម', rem: 'នៅសល់ឥឡូវ', cf: 'ម៉ោងយកមកពីមុន', ex: 'ម៉ោងលើស', pu: 'ម៉ោងបានប្រើខែមុនថ្មី', none: 'គ្មានអ្នកត្រូវការទេ។', dashT: 'ច្បាប់បានបន្តហើយ តែម៉ោងមិនទាន់ផ្ទេរ', dashD: 'បុគ្គលិកទាំងនេះមានឆ្នាំច្បាប់ថ្មី ប៉ុន្តែម៉ោងចាស់មិនទាន់ផ្ទេរ។', ub: 'ត្រឡប់ការផ្ទេរម៉ោង', ut: 'ត្រឡប់ការផ្ទេរម៉ោង', us: 'បុគ្គលិកដែលបានផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ត្រឡប់ទៅលេខមុនពេលផ្ទេរ។ ការកែក្រោយពេលផ្ទេរក្នុងប្រអប់ទាំងនេះនឹងត្រូវជំនួស។', uo: 'ចាស់', un: 'ឥឡូវ', ug: 'ត្រឡប់អ្នកដែលបានជ្រើស', ucf: 'ត្រឡប់ {n} នាក់ទៅលេខចាស់?', uok: 'បានត្រឡប់៖ {n} នាក់។', un0: 'គ្មានការផ្ទេរណាអាចត្រឡប់បានទេ។', go: 'ផ្ទេរអ្នកដែលបានជ្រើស', md: 'សម្គាល់អ្នកដែលបានជ្រើសថារួចហើយ', cl: 'បិទ', ok: 'រួចរាល់៖ {n} នាក់។', fail: 'រក្សាទុកមិនបាន។', cfm: 'ប្តូរ {n} នាក់? ម៉ោងបានប្រើត្រឡប់ទៅ 0។' }
 };
 function cyT(k) { var l = 'en'; try { if (CY[currentLang]) l = currentLang; } catch (e) {} return CY[l][k]; }
 function cyLang() { var a = mlEl('cySwT'), b = mlEl('cySwD'), c = mlEl('cyBtn'), u0 = mlEl('cyUBtn'); if (u0) u0.textContent = cyT('ub'); if (a) a.textContent = cyT('sw'); if (b) b.textContent = cyT('d'); if (c) c.textContent = cyT('btn'); }
-function cyFields(e) {
-    /* a plus number in Exceeded Hours is hours the employee must pay back: it goes to the new year as a minus number.
-       The employee's total (Remaining - plus Exceeded) is the same as before; only the display is split. */
-    var rem = Math.round(alSplit(e).total * 100) / 100, exPos = Math.max(0, parseFloat(e.exceeded) || 0), car, exc;
+/* hours the employee used from his AL start date onward, split into: months before the open month, and the open month */
+function cyNewUse(e) {
+    var sd = String(e.startDate || '').replace(/\./g, '-'), om = (typeof hrOpen !== 'undefined' && String(hrOpen).length === 7) ? hrOpen : new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 7), before = 0, inm = 0;
+    (leaveHistory || []).forEach(function (h) {
+        if (!h || String(h.empId) !== String(e.id)) return;
+        var d = String(h.date || ''); if (!d || d < sd) return;
+        var f = LEAVE_TYPE_FIELD_MAP[h.leaveType]; if (!f || f === 'leavePersonal') return;
+        var hrs = parseFloat(h.hours) || 0, m = d.slice(0, 7);
+        if (m < om) before += hrs; else if (m === om) inm += hrs;
+    });
+    return { before: before, inm: inm };
+}
+/* Rule 1: the new AL year starts clean: only hours used from the AL start date count as new.
+   The old AL hours of the open month are kept in oldMonthUsed, only to show old + new in that month's saved sheet.
+   Rule 2: hours to pay back stay in Exceeded Hours as a minus number (the month start no longer clears a minus number).
+   A plus number in the old Exceeded Hours is hours to pay back. The employee's total is not changed by the split. */
+function cyCalc(e) {
+    var n = cyNewUse(e), prev = parseFloat(e.prevUsed) || 0, mon = parseFloat(e.monthUsed) || 0;
+    var prevOld = Math.max(0, prev - n.before), monOld = Math.max(0, mon - n.inm);
+    var rem = Math.round(alSplit({ entitled: e.entitled, carried: e.carried, prevUsed: prevOld, monthUsed: monOld, exceeded: e.exceeded }).total * 100) / 100;
+    var exPos = Math.max(0, parseFloat(e.exceeded) || 0), car, exc;
     if (rem > 0) { car = rem; exc = -exPos; } else { car = 0; exc = rem - exPos; }
     exc = Math.round(exc * 100) / 100; if (exc === 0) exc = 0;
-    return { carried: car, exceeded: exc, prevUsed: 0, monthUsed: 0 };
+    return { rem: rem, f: { carried: car, exceeded: exc, prevUsed: Math.round(n.before * 100) / 100, monthUsed: Math.round(n.inm * 100) / 100, oldMonthUsed: monOld > 0 ? Math.round(monOld * 100) / 100 : null } };
 }
+function cyFields(e) { return cyCalc(e).f; }
 function cyBackup(e) {
-    return { prevUsed: parseFloat(e.prevUsed) || 0, monthUsed: parseFloat(e.monthUsed) || 0, exceeded: parseFloat(e.exceeded) || 0, carried: parseFloat(e.carried) || 0, from: e.startDate || '', at: Date.now() };
+    return { prevUsed: parseFloat(e.prevUsed) || 0, monthUsed: parseFloat(e.monthUsed) || 0, exceeded: parseFloat(e.exceeded) || 0, carried: parseFloat(e.carried) || 0, oldMonthUsed: parseFloat(e.oldMonthUsed) || 0, from: e.startDate || '', at: Date.now() };
 }
 function cyList() {
     var today = mlTodayT(), out = [];
@@ -20052,7 +20073,7 @@ function cyList() {
         if (!e || e.status === 'Resigned' || !e.firebaseKey) return;
         var s = mlParse(e.startDate); if (!s || s.t > today || today - s.t > 60 * ML_DAY) return;
         if (e.carryStart === e.startDate) return;
-        out.push({ e: e, rem: Math.round(alSplit(e).total * 100) / 100, f: cyFields(e) });
+        var c0 = cyCalc(e); out.push({ e: e, rem: c0.rem, f: c0.f });
     });
     return out;
 }
@@ -20079,7 +20100,7 @@ function cyUndoOpen() {
         go.disabled = true;
         Promise.all(pick.map(function (e) {
             var u = e.carryUndo;
-            return db.ref('employees/' + e.firebaseKey).update({ prevUsed: u.prevUsed, monthUsed: u.monthUsed, exceeded: u.exceeded, carried: u.carried, carryStart: null, carryUndo: null }).then(function () {
+            return db.ref('employees/' + e.firebaseKey).update({ prevUsed: u.prevUsed, monthUsed: u.monthUsed, exceeded: u.exceeded, carried: u.carried, oldMonthUsed: null, carryStart: null, carryUndo: null }).then(function () {
                 logActivity('al_carry', 'employee', e.id || e.firebaseKey, e.name || '', 'carry-over undone: prev ' + u.prevUsed + ', month ' + u.monthUsed + ', exceeded ' + u.exceeded + ', carried ' + u.carried);
             });
         })).then(function () { showToast(true, fillTemplate(cyT('uok'), { n: pick.length })); close(); }).catch(function () { go.disabled = false; showToast(false, cyT('fail')); });
@@ -20117,7 +20138,7 @@ function cyOpen() {
         Promise.all(pick.map(function (x) {
             var upd = Object.assign({}, x.f, { carryStart: x.e.startDate, carryUndo: cyBackup(x.e) });
             return db.ref('employees/' + x.e.firebaseKey).update(upd).then(function () {
-                logActivity('al_carry', 'employee', x.e.id || x.e.firebaseKey, x.e.name || '', 'remaining ' + x.rem.toFixed(2) + ' -> carried ' + x.f.carried + ', exceeded ' + x.f.exceeded + '; used set to 0');
+                logActivity('al_carry', 'employee', x.e.id || x.e.firebaseKey, x.e.name || '', 'remaining ' + x.rem.toFixed(2) + ' -> carried ' + x.f.carried + ', exceeded ' + x.f.exceeded + ', prev used ' + x.f.prevUsed + ', month used ' + x.f.monthUsed);
             });
         })).then(function () { showToast(true, fillTemplate(cyT('ok'), { n: pick.length })); close(); }).catch(function () { go.disabled = false; showToast(false, cyT('fail')); });
     };
