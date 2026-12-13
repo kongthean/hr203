@@ -15837,7 +15837,7 @@ function dvSec(title, left, right) {
     for (var i = 0; i < n; i++) { if (i < left.length) all.push(left[i]); if (i < right.length) all.push(right[i]); }
     return '<div class="dvHead">' + escapeHtmlText(t(title)) + '</div>' + all.join('');
 }
-function dvF(n) { return (parseFloat(n) || 0).toFixed(2); }
+function dvF(n) { if (n === '-') return '-'; return (parseFloat(n) || 0).toFixed(2); }
 function dvE(v) { return escapeHtmlText(String(v === undefined || v === null || v === '' ? '-' : v)); }
 function dvRemarks(emp) { return '<div class="detail-item" style="grid-column: 1 / -1;"><span class="lbl">' + t('tblRemarks') + ':</span><span class="val" style="text-align:right;">' + dvE(emp.remarks) + '</span></div>'; }
 function dvLeaveSec(emp) {
@@ -15845,7 +15845,7 @@ function dvLeaveSec(emp) {
         [dvItem(t('thMasterPersonalLeave'), dvF(emp.leavePersonal)), dvItem(t('thMasterSickLeave'), dvF(emp.leaveSick)), dvItem(t('thMasterOtherLeave'), dvF(emp.leaveOther))]);
 }
 function dvOpen(titleKey, emp, html, isEmployee) {
-    var oy = document.getElementById('mdYrSel'); if (oy) oy.remove();
+    var oy = document.getElementById('mdYrSel'); if (oy) oy.remove(); var ob = document.getElementById('mdEdBtn'); if (ob) ob.remove();
     document.getElementById('viewModalTitle').innerText = t(titleKey) + ': ' + nmFull(emp) + ' (' + emp.id + ')';
     document.getElementById('viewModalBody').innerHTML = html;
     if (typeof cfShowSeeBtn === 'function') cfShowSeeBtn(!!isEmployee);
@@ -15859,7 +15859,7 @@ function dvTotals(emp) {
 function dvDept(emp) { return dvE(typeof dgParentOf === 'function' ? dgParentOf(emp.department) : ''); }
 function openMasterDetailModal(index, viewKey) {
     const emp0 = employees[index], mdOld = (viewKey && emp0.alYears && emp0.alYears[viewKey]) || null;
-    const emp = mdOld ? Object.assign({}, emp0, { entitled: mdOld.entitled, carried: mdOld.carried, prevUsed: mdOld.prevUsed, monthUsed: mdOld.monthUsed, exceeded: mdOld.exceeded, startDate: mdOld.start, endDate: mdOld.end, yearRange: mdOld.range }) : emp0, now = new Date(), parts = emp.joinDate.split('.'), join = new Date(parts[0], parts[1] - 1, parts[2]);
+    const emp = mdOld ? Object.assign({}, emp0, { entitled: mdOld.entitled, carried: mdOld.carried, prevUsed: mdOld.prevUsed, monthUsed: mdOld.monthUsed, exceeded: mdOld.exceeded, startDate: mdOld.start, endDate: mdOld.end, yearRange: mdOld.range, workHours: '-', otHours: '-', leaveAL: '-', leaveSpecial: '-', leaveMaternity: '-', leaveTravel: '-', leavePersonal: '-', leaveSick: '-', leaveOther: '-' }) : emp0, now = new Date(), parts = emp.joinDate.split('.'), join = new Date(parts[0], parts[1] - 1, parts[2]);
     const workYears = Math.floor(((now.getFullYear() - join.getFullYear()) * 12 + (now.getMonth() - join.getMonth())) / 12);
     const cyc = computeLeaveCycle(emp.joinDate, now), startStr = emp.startDate || cyc.startStr, endStr = emp.endDate || cyc.endStr, yr = emp.yearRange || cyc.yearRangeStr;
     const rem = getRemainingCycleMonths(startStr, endStr, now), tt = dvTotals(emp);
@@ -15868,12 +15868,41 @@ function openMasterDetailModal(index, viewKey) {
             [dvItem(t('tblName'), dvE(nmFull(emp))), dvItem(t('cfGroup'), dvE(emp.department)), dvItem(t('tblYears'), workYears)]) +
         dvSec('secLeaveCycle', [dvItem(t('tblStart'), dvE(startStr)), dvItem(t('tblYearRange'), dvE(yr)), dvItem(t('tblEntitled'), dvF(emp.entitled))],
             [dvItem(t('tblEnd'), dvE(endStr)), dvItem(t('tblRenewed'), mdOld ? '-' : rem)]) +
-        dvSec('secBalance', [dvItem(t('tblTotalAL'), dvF(emp.entitled)), dvItem(t('tblCarried'), dvF(tt.old)), dvItem(t('tblPrevUsed'), dvF(emp.prevUsed)), dvItem(t('tblMonthUsed'), dvF(emp.monthUsed))],
+        dvSec('secBalance', [dvItem(t('tblTotalAL'), dvF(emp.entitled)), dvItem(t('tblCarried'), dvF(tt.old)), dvItem(t('tblPrevUsed'), dvF(emp.prevUsed)), dvItem(t('tblMonthUsed'), dvF(emp.monthUsed))].concat(mdOldMonthItems(emp0, mdOld)),
             [dvItem(t('tblTotalUsed'), tt.used.toFixed(2)), dvItem(t('tblExceeded'), dvF(emp.exceeded)), dvItem(t('tblRemaining'), tt.remaining.toFixed(2)), dvItem(t('thMasterWorkingHours'), dvF(emp.workHours)), dvItem(t('thMasterMonthlyOT'), dvF(emp.otHours))]) +
-        (mdOld ? '' : dvLeaveSec(emp)) + dvRemarks(emp), false);
+        dvLeaveSec(emp) + dvRemarks(emp), false);
     mdYearBar(emp0, index, viewKey);
 }
-var MD_YR = { en: { cur: 'Current', ban: 'Saved copy of an old AL year. Read only.' }, zh: { cur: '当前', ban: '往年年假的已保存副本，只读。' }, km: { cur: 'បច្ចុប្បន្ន', ban: 'ច្បាប់ចម្លងដែលបានរក្សាទុកនៃឆ្នាំច្បាប់ចាស់ (អានតែប៉ុណ្ណោះ)។' } };
+function mdOldMonthCopy(emp0) {
+    var ym = (typeof hrOpen !== 'undefined' && String(hrOpen).length === 7) ? hrOpen : new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 7), r = null;
+    if (emp0.alYears) Object.keys(emp0.alYears).forEach(function (k) { var v = emp0.alYears[k]; if (v && String(v.end || '').replace(/\./g, '-').slice(0, 7) === ym) r = v; });
+    return r;
+}
+function mdOldMonthItems(emp0, mdOld) {
+    if (mdOld) return [];
+    var c = mdOldMonthCopy(emp0); if (!c) return [];
+    var L = MD_YR[currentLang] || MD_YR.en, o = parseFloat(c.monthUsed) || 0, n = parseFloat(emp0.monthUsed) || 0;
+    return [dvItem(L.oldm, o.toFixed(2)), dvItem(L.tot, (o + n).toFixed(2))];
+}
+function mdEditYear(emp0, index, key) {
+    var sv = emp0.alYears[key], old = document.getElementById('mdEdBox'); if (old) old.remove();
+    var f = [['entitled', 'Entitled'], ['carried', 'Carried Forward'], ['prevUsed', 'Prev Month Used'], ['monthUsed', 'Month Used'], ['exceeded', 'Exceeded']];
+    var m = document.createElement('div'); m.id = 'mdEdBox'; m.className = 'modal'; m.style.display = 'flex'; m.style.zIndex = '100060';
+    m.innerHTML = '<div class="modal-content" style="max-width:380px;"><div class="modal-header"><h4>' + escapeHtmlText(key) + '</h4><button class="modal-close" id="mdEdX">&times;</button></div>' +
+        f.map(function (x) { return '<div class="form-group"><label>' + x[1] + '</label><input type="number" step="0.01" id="mdEd_' + x[0] + '" value="' + (parseFloat(sv[x[0]]) || 0) + '"></div>'; }).join('') +
+        '<div style="display:flex;gap:8px;margin-top:8px;"><button type="button" class="btn-submit" id="mdEdGo" style="width:auto;padding:0 16px;">Save</button><button type="button" class="quick-btn slate" id="mdEdCl" style="width:auto;min-width:auto;min-height:auto;padding:6px 14px;">Cancel</button></div></div>';
+    document.body.appendChild(m);
+    function close() { m.remove(); }
+    m.querySelector('#mdEdX').onclick = close; m.querySelector('#mdEdCl').onclick = close;
+    m.querySelector('#mdEdGo').onclick = function () {
+        var upd = { editedAt: Date.now() }; f.forEach(function (x) { upd[x[0]] = parseFloat(document.getElementById('mdEd_' + x[0]).value) || 0; });
+        db.ref('employees/' + emp0.firebaseKey + '/alYears/' + key).update(upd).then(function () {
+            logActivity('al_carry', 'employee', emp0.id || emp0.firebaseKey, emp0.name || '', 'saved old year ' + key + ' edited: ' + JSON.stringify(upd));
+            showToast(true); close(); setTimeout(function () { openMasterDetailModal(index, key); }, 500);
+        }).catch(function () { showToast(false); });
+    };
+}
+var MD_YR = { en: { oldm: 'Old AL used this month', tot: 'This month total (old + new)', ed: 'Edit', cur: 'Current', ban: 'Saved copy of an old AL year. Read only.' }, zh: { oldm: '本月旧年假已用', tot: '本月合计（旧 + 新）', ed: '编辑', cur: '当前', ban: '往年年假的已保存副本，只读。' }, km: { oldm: 'ច្បាប់ចាស់ប្រើក្នុងខែនេះ', tot: 'សរុបខែនេះ (ចាស់ + ថ្មី)', ed: 'កែ', cur: 'បច្ចុប្បន្ន', ban: 'ច្បាប់ចម្លងដែលបានរក្សាទុកនៃឆ្នាំច្បាប់ចាស់ (អានតែប៉ុណ្ណោះ)។' } };
 function mdYearBar(emp0, index, viewKey) {
     var ys = emp0.alYears ? Object.keys(emp0.alYears).sort().reverse() : [];
     if (!ys.length) return;
@@ -15888,6 +15917,11 @@ function mdYearBar(emp0, index, viewKey) {
         var ban = document.createElement('div'); ban.style.cssText = 'grid-column:1/-1;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:6px;';
         var sv = emp0.alYears[viewKey]; ban.textContent = L.ban + ' ' + (sv.start || '') + ' - ' + (sv.end || '');
         var bd = document.getElementById('viewModalBody'); bd.insertBefore(ban, bd.firstChild);
+        if (mlIsAdminLoggedIn()) {
+            var eb = document.createElement('button'); eb.id = 'mdEdBtn'; eb.type = 'button'; eb.textContent = L.ed; eb.style.cssText = 'margin-left:8px;font-size:12px;border:1px solid #94a3b8;border-radius:8px;padding:4px 10px;background:#fff;cursor:pointer;font-weight:600;';
+            eb.onclick = function () { mdEditYear(emp0, index, viewKey); };
+            sel.parentNode.insertBefore(eb, sel.nextSibling);
+        }
     }
 }
 function openMonthlyDetailModal(index) {
@@ -16711,7 +16745,8 @@ async function hrRollCore(ym, silent) {
         Object.keys(emps).forEach(function (key) {
             var e = emps[key]; if (!e) return;
             var snap = {}; HR_MFIELDS.forEach(function (f) { snap[f] = parseFloat(e[f]) || 0; }); snap.id = e.id; snap.name = e.name || '';
-            snap.monthUsed = (snap.monthUsed || 0) + (parseFloat(e.oldMonthUsed) || 0); /* renewal month: old AL hours + new AL hours */
+            var oc = null; if (e.alYears) Object.keys(e.alYears).forEach(function (k) { var v = e.alYears[k]; if (v && String(v.end || '').replace(/\./g, '-').slice(0, 7) === ym) oc = v; });
+            snap.monthUsed = (snap.monthUsed || 0) + (oc ? (parseFloat(oc.monthUsed) || 0) : (parseFloat(e.oldMonthUsed) || 0)); /* renewal month: old AL hours + new AL hours */
             ups['monthSheets/' + ym + '/' + key] = snap;
             var nx = { prevUsed: (parseFloat(e.prevUsed) || 0) + (parseFloat(e.monthUsed) || 0) }; HR_ZERO.forEach(function (f) { nx[f] = 0; });
             if ((parseFloat(e.exceeded) || 0) < 0) nx.exceeded = parseFloat(e.exceeded); /* a minus Exceeded Hours (hours to pay back) stays until the next AL renewal */
@@ -20038,7 +20073,7 @@ function mlApplyRenew(plan, action) {
     return Promise.all(plan.map(function (p) {
         const upd = { startDate: p.newStart, endDate: p.newEnd, yearRange: p.newRange };
         if (p.hoursChanged) upd.entitled = p.newHours;
-        if (mlSettings.autoCarry) { const emp0 = employees.find(function (x) { return x.firebaseKey === p.key; }); if (emp0) { var cc0 = cyCalc(emp0, p.newStart); Object.assign(upd, cc0.f); upd.carryStart = p.newStart; upd.carryUndo = cyBackup(Object.assign({}, emp0, { startDate: p.newStart })); if (cc0.snap) upd['alYears/' + cc0.snap.range] = cc0.snap; } }
+        if (mlSettings.autoCarry) { const emp0 = employees.find(function (x) { return x.firebaseKey === p.key; }); if (emp0) { var cc0 = cyCalc(emp0, p.newStart); Object.assign(upd, cc0.f); upd.carryStart = p.newStart; upd.carryUndo = cyBackup(Object.assign({}, emp0, { startDate: p.newStart })); if (cc0.snap && !(emp0.alYears && emp0.alYears[cc0.snap.range])) upd['alYears/' + cc0.snap.range] = cc0.snap; } }
         return db.ref('employees/' + p.key).update(upd).then(function () {
             logActivity(action, 'employee', p.id || p.key, p.name || '',
                 'AL ' + p.oldStart + ' - ' + p.oldEnd + ' -> ' + p.newStart + ' - ' + p.newEnd + (p.hoursChanged ? '; entitled ' + p.oldHours + ' -> ' + p.newHours : ''));
@@ -20052,9 +20087,9 @@ function mlApplyRenew(plan, action) {
    Remaining above 0 -> Carried Forward. Remaining below 0 -> Exceeded Hours (negative). Used hours go back to 0.
    carryStart remembers which AL year was already carried, so the same year is never carried twice. */
 var CY = {
-  en: { sw: 'Carry over hours when AL renews', d: 'When the AL dates renew, the remaining hours of the old year become Carried Forward. The remaining hours of the old year become Carried Forward. If the employee used more than his Entitled hours, the debt stays in Exceeded Hours as a minus number, and it is kept at every month start. Using hours ahead of the monthly allowance is not a debt. Prev Month Used and Current Month Used count only the hours from the new AL start date. Entitled Hours are not changed by this.', btn: 'Carry over hours now', t: 'Carry over hours', sub: 'Employees whose AL year started in the last 60 days and whose hours were not carried yet. Tick the ones to change.', id: 'ID', nm: 'Name', st: 'AL Start', rem: 'Remaining now', cf: 'Carried Forward', ex: 'Exceeded', pu: 'New Prev Month Used', none: 'Nobody needs it.', dashT: 'AL renewed, hours not carried over yet', dashD: 'These employees have a new AL year, but their old hours are not carried over yet.', ub: 'Undo carry over', ut: 'Undo carry over', us: 'Employees whose hours were carried over. Tick the ones to put back to the numbers before the carry-over. Any change made after the carry-over on these fields will be replaced.', uo: 'Old', un: 'Now', ug: 'Put back selected', ucf: 'Put back {n} employee(s) to the old numbers?', uok: 'Put back: {n} employee(s).', un0: 'No carry-over can be undone.', go: 'Carry over selected', md: 'Mark selected as already done', cl: 'Close', ok: 'Done: {n} employee(s).', fail: 'Could not save.', cfm: 'Change {n} employee(s)? Used hours go to 0.' },
-  zh: { sw: '年假续期时自动结转工时', d: '年假日期续期时，旧一年的剩余工时转为“结转工时”。旧一年的剩余工时转为“结转工时”。如果员工用的工时超过应有工时，欠的工时以负数留在“超出工时”，每月初负数会保留。提前使用月度额度不算欠款。“上月已用”和“本月已用”只计算新年假开始日期之后的工时。此操作不会改变应有工时。', btn: '立即结转工时', t: '结转工时', sub: '年假年度在最近 60 天内开始、且尚未结转的员工。请勾选要处理的员工。', id: '工号', nm: '姓名', st: '年假开始', rem: '当前剩余', cf: '结转工时', ex: '超出工时', pu: '新的上月已用', none: '没有需要处理的员工。', dashT: '年假已续期，工时尚未结转', dashD: '这些员工已进入新的年假年度，但旧工时还没有结转。', ub: '撤销结转', ut: '撤销结转', us: '已结转工时的员工。勾选要恢复到结转前数字的员工。结转之后在这些栏位所做的修改会被覆盖。', uo: '旧', un: '现在', ug: '恢复所选', ucf: '将 {n} 名员工恢复为旧数字？', uok: '已恢复：{n} 名员工。', un0: '没有可撤销的结转。', go: '结转所选', md: '将所选标记为已处理', cl: '关闭', ok: '完成：{n} 名员工。', fail: '保存失败。', cfm: '修改 {n} 名员工？已用工时将归 0。' },
-  km: { sw: 'ផ្ទេរម៉ោងនៅពេលបន្តច្បាប់ប្រចាំឆ្នាំ', d: 'នៅពេលកាលបរិច្ឆេទច្បាប់បន្ត ម៉ោងនៅសល់នៃឆ្នាំចាស់ក្លាយជាម៉ោងយកមកពីមុន។ ម៉ោងនៅសល់នៃឆ្នាំចាស់ក្លាយជាម៉ោងយកមកពីមុន។ បើបុគ្គលិកប្រើលើសម៉ោងសិទ្ធិ បំណុលនៅតែក្នុងម៉ោងលើសជាលេខអវិជ្ជមាន ហើយការប្រើមុនកំណត់ប្រចាំខែមិនមែនជាបំណុលទេ។  ហើយលេខអវិជ្ជមានត្រូវបានរក្សាទុកនៅដើមខែ។ ម៉ោងបានប្រើខែមុន និងខែនេះ រាប់តែម៉ោងចាប់ពីថ្ងៃចាប់ផ្តើមច្បាប់ថ្មី។ ម៉ោងសិទ្ធិមិនប្រែប្រួលទេ។', btn: 'ផ្ទេរម៉ោងឥឡូវនេះ', t: 'ផ្ទេរម៉ោង', sub: 'បុគ្គលិកដែលឆ្នាំច្បាប់ចាប់ផ្តើមក្នុងរយៈពេល 60 ថ្ងៃចុងក្រោយ ហើយមិនទាន់ផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ប្តូរ។', id: 'អត្តលេខ', nm: 'ឈ្មោះ', st: 'ចាប់ផ្តើម', rem: 'នៅសល់ឥឡូវ', cf: 'ម៉ោងយកមកពីមុន', ex: 'ម៉ោងលើស', pu: 'ម៉ោងបានប្រើខែមុនថ្មី', none: 'គ្មានអ្នកត្រូវការទេ។', dashT: 'ច្បាប់បានបន្តហើយ តែម៉ោងមិនទាន់ផ្ទេរ', dashD: 'បុគ្គលិកទាំងនេះមានឆ្នាំច្បាប់ថ្មី ប៉ុន្តែម៉ោងចាស់មិនទាន់ផ្ទេរ។', ub: 'ត្រឡប់ការផ្ទេរម៉ោង', ut: 'ត្រឡប់ការផ្ទេរម៉ោង', us: 'បុគ្គលិកដែលបានផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ត្រឡប់ទៅលេខមុនពេលផ្ទេរ។ ការកែក្រោយពេលផ្ទេរក្នុងប្រអប់ទាំងនេះនឹងត្រូវជំនួស។', uo: 'ចាស់', un: 'ឥឡូវ', ug: 'ត្រឡប់អ្នកដែលបានជ្រើស', ucf: 'ត្រឡប់ {n} នាក់ទៅលេខចាស់?', uok: 'បានត្រឡប់៖ {n} នាក់។', un0: 'គ្មានការផ្ទេរណាអាចត្រឡប់បានទេ។', go: 'ផ្ទេរអ្នកដែលបានជ្រើស', md: 'សម្គាល់អ្នកដែលបានជ្រើសថារួចហើយ', cl: 'បិទ', ok: 'រួចរាល់៖ {n} នាក់។', fail: 'រក្សាទុកមិនបាន។', cfm: 'ប្តូរ {n} នាក់? ម៉ោងបានប្រើត្រឡប់ទៅ 0។' }
+  en: { sw: 'Carry over hours when AL renews', d: 'When the AL dates renew, the remaining hours of the old year become Carried Forward. The remaining hours of the old year become Carried Forward. If the employee used more than his Entitled hours, the debt stays in Exceeded Hours as a minus number, and it is kept at every month start. Using hours ahead of the monthly allowance is not a debt. Prev Month Used and Current Month Used count only the hours from the new AL start date. Entitled Hours are not changed by this.', btn: 'Carry over hours now', t: 'Carry over hours', sub: 'Employees whose AL year started in the last 60 days and whose hours were not carried yet. Tick the ones to change.', id: 'ID', nm: 'Name', st: 'AL Start', rem: 'Remaining now', cf: 'Carried Forward', lc: 'Looks already carried over - check before you tick', ex: 'Exceeded', pu: 'New Prev Month Used', none: 'Nobody needs it.', dashT: 'AL renewed, hours not carried over yet', dashD: 'These employees have a new AL year, but their old hours are not carried over yet.', ub: 'Undo carry over', ut: 'Undo carry over', us: 'Employees whose hours were carried over. Tick the ones to put back to the numbers before the carry-over. Any change made after the carry-over on these fields will be replaced.', uo: 'Old', un: 'Now', ug: 'Put back selected', ucf: 'Put back {n} employee(s) to the old numbers?', uok: 'Put back: {n} employee(s).', un0: 'No carry-over can be undone.', go: 'Carry over selected', md: 'Mark selected as already done', cl: 'Close', ok: 'Done: {n} employee(s).', fail: 'Could not save.', cfm: 'Change {n} employee(s)? Used hours go to 0.' },
+  zh: { sw: '年假续期时自动结转工时', d: '年假日期续期时，旧一年的剩余工时转为“结转工时”。旧一年的剩余工时转为“结转工时”。如果员工用的工时超过应有工时，欠的工时以负数留在“超出工时”，每月初负数会保留。提前使用月度额度不算欠款。“上月已用”和“本月已用”只计算新年假开始日期之后的工时。此操作不会改变应有工时。', btn: '立即结转工时', t: '结转工时', sub: '年假年度在最近 60 天内开始、且尚未结转的员工。请勾选要处理的员工。', id: '工号', nm: '姓名', st: '年假开始', rem: '当前剩余', cf: '结转工时', lc: '看起来已经结转过——勾选前请先确认', ex: '超出工时', pu: '新的上月已用', none: '没有需要处理的员工。', dashT: '年假已续期，工时尚未结转', dashD: '这些员工已进入新的年假年度，但旧工时还没有结转。', ub: '撤销结转', ut: '撤销结转', us: '已结转工时的员工。勾选要恢复到结转前数字的员工。结转之后在这些栏位所做的修改会被覆盖。', uo: '旧', un: '现在', ug: '恢复所选', ucf: '将 {n} 名员工恢复为旧数字？', uok: '已恢复：{n} 名员工。', un0: '没有可撤销的结转。', go: '结转所选', md: '将所选标记为已处理', cl: '关闭', ok: '完成：{n} 名员工。', fail: '保存失败。', cfm: '修改 {n} 名员工？已用工时将归 0。' },
+  km: { sw: 'ផ្ទេរម៉ោងនៅពេលបន្តច្បាប់ប្រចាំឆ្នាំ', d: 'នៅពេលកាលបរិច្ឆេទច្បាប់បន្ត ម៉ោងនៅសល់នៃឆ្នាំចាស់ក្លាយជាម៉ោងយកមកពីមុន។ ម៉ោងនៅសល់នៃឆ្នាំចាស់ក្លាយជាម៉ោងយកមកពីមុន។ បើបុគ្គលិកប្រើលើសម៉ោងសិទ្ធិ បំណុលនៅតែក្នុងម៉ោងលើសជាលេខអវិជ្ជមាន ហើយការប្រើមុនកំណត់ប្រចាំខែមិនមែនជាបំណុលទេ។  ហើយលេខអវិជ្ជមានត្រូវបានរក្សាទុកនៅដើមខែ។ ម៉ោងបានប្រើខែមុន និងខែនេះ រាប់តែម៉ោងចាប់ពីថ្ងៃចាប់ផ្តើមច្បាប់ថ្មី។ ម៉ោងសិទ្ធិមិនប្រែប្រួលទេ។', btn: 'ផ្ទេរម៉ោងឥឡូវនេះ', t: 'ផ្ទេរម៉ោង', sub: 'បុគ្គលិកដែលឆ្នាំច្បាប់ចាប់ផ្តើមក្នុងរយៈពេល 60 ថ្ងៃចុងក្រោយ ហើយមិនទាន់ផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ប្តូរ។', id: 'អត្តលេខ', nm: 'ឈ្មោះ', st: 'ចាប់ផ្តើម', rem: 'នៅសល់ឥឡូវ', cf: 'ម៉ោងយកមកពីមុន', lc: 'ហាក់ដូចជាបានផ្ទេររួចហើយ - សូមពិនិត្យមុនធីក', ex: 'ម៉ោងលើស', pu: 'ម៉ោងបានប្រើខែមុនថ្មី', none: 'គ្មានអ្នកត្រូវការទេ។', dashT: 'ច្បាប់បានបន្តហើយ តែម៉ោងមិនទាន់ផ្ទេរ', dashD: 'បុគ្គលិកទាំងនេះមានឆ្នាំច្បាប់ថ្មី ប៉ុន្តែម៉ោងចាស់មិនទាន់ផ្ទេរ។', ub: 'ត្រឡប់ការផ្ទេរម៉ោង', ut: 'ត្រឡប់ការផ្ទេរម៉ោង', us: 'បុគ្គលិកដែលបានផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ត្រឡប់ទៅលេខមុនពេលផ្ទេរ។ ការកែក្រោយពេលផ្ទេរក្នុងប្រអប់ទាំងនេះនឹងត្រូវជំនួស។', uo: 'ចាស់', un: 'ឥឡូវ', ug: 'ត្រឡប់អ្នកដែលបានជ្រើស', ucf: 'ត្រឡប់ {n} នាក់ទៅលេខចាស់?', uok: 'បានត្រឡប់៖ {n} នាក់។', un0: 'គ្មានការផ្ទេរណាអាចត្រឡប់បានទេ។', go: 'ផ្ទេរអ្នកដែលបានជ្រើស', md: 'សម្គាល់អ្នកដែលបានជ្រើសថារួចហើយ', cl: 'បិទ', ok: 'រួចរាល់៖ {n} នាក់។', fail: 'រក្សាទុកមិនបាន។', cfm: 'ប្តូរ {n} នាក់? ម៉ោងបានប្រើត្រឡប់ទៅ 0។' }
 };
 function cyT(k) { var l = 'en'; try { if (CY[currentLang]) l = currentLang; } catch (e) {} return CY[l][k]; }
 function cyLang() { var a = mlEl('cySwT'), b = mlEl('cySwD'), c = mlEl('cyBtn'), u0 = mlEl('cyUBtn'); if (u0) u0.textContent = cyT('ub'); if (a) a.textContent = cyT('sw'); if (b) b.textContent = cyT('d'); if (c) c.textContent = cyT('btn'); }
@@ -20099,7 +20134,8 @@ function cyList() {
         if (!e || e.status === 'Resigned' || !e.firebaseKey) return;
         var s = mlParse(e.startDate); if (!s || s.t > today || today - s.t > 60 * ML_DAY) return;
         if (e.carryStart === e.startDate) return;
-        var c0 = cyCalc(e); out.push({ e: e, rem: c0.rem, f: c0.f });
+        var yy = cyYr(e.startDate); if (yy && e.alYears && e.alYears[yy.key]) return; /* an old year is already saved: already carried */
+        var c0 = cyCalc(e); out.push({ e: e, rem: c0.rem, f: c0.f, lc: (parseFloat(e.carried) || 0) > 0 && !(parseFloat(e.prevUsed) || 0) && !(parseFloat(e.monthUsed) || 0) });
     });
     return out;
 }
@@ -20139,7 +20175,7 @@ function cyOpen() {
     m.className = 'modal'; m.id = 'cyModal'; m.style.display = 'flex'; m.style.zIndex = '100050';
     var th = 'style="border:1px solid #cbd5e1;padding:4px 6px;background:#e2e8f0;text-align:left;"', td = 'style="border:1px solid #cbd5e1;padding:4px 6px;"';
     var body = list.length ? '<div style="max-height:360px;overflow:auto;"><table style="border-collapse:collapse;width:100%;font-size:12px;"><thead><tr><th ' + th + '></th><th ' + th + '>' + cyT('id') + '</th><th ' + th + '>' + cyT('nm') + '</th><th ' + th + '>' + cyT('st') + '</th><th ' + th + '>' + cyT('rem') + '</th><th ' + th + '>' + cyT('cf') + '</th><th ' + th + '>' + cyT('ex') + '</th></tr></thead><tbody>' +
-        list.map(function (x, i) { return '<tr><td ' + td + '><input type="checkbox" class="cyChk" data-i="' + i + '" checked></td><td ' + td + '>' + mlEsc(x.e.id) + '</td><td ' + td + '>' + mlEsc(x.e.name) + '</td><td ' + td + '>' + mlEsc(x.e.startDate) + '</td><td ' + td + '>' + x.rem.toFixed(2) + '</td><td ' + td + '>' + x.f.carried.toFixed(2) + '</td><td ' + td + '>' + x.f.exceeded.toFixed(2) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+        list.map(function (x, i) { return '<tr><td ' + td + '><input type="checkbox" class="cyChk" data-i="' + i + '"' + (x.lc ? '' : ' checked') + '></td><td ' + td + '>' + mlEsc(x.e.id) + '</td><td ' + td + '>' + mlEsc(x.e.name) + (x.lc ? '<div style="color:#b45309;font-size:11px;">' + mlEsc(cyT('lc')) + '</div>' : '') + '</td><td ' + td + '>' + mlEsc(x.e.startDate) + '</td><td ' + td + '>' + x.rem.toFixed(2) + '</td><td ' + td + '>' + x.f.carried.toFixed(2) + '</td><td ' + td + '>' + x.f.exceeded.toFixed(2) + '</td></tr>'; }).join('') + '</tbody></table></div>'
         : '<div style="font-size:13px;color:#64748b;padding:10px 0;">' + mlEsc(cyT('none')) + '</div>';
     m.innerHTML = '<div class="modal-content" style="max-width:760px;"><div class="modal-header"><h4>' + mlEsc(cyT('t')) + '</h4><button class="modal-close" id="cyX">&times;</button></div><div style="font-size:12px;color:#64748b;margin-bottom:8px;">' + mlEsc(cyT('sub')) + '</div>' + body +
         '<div style="margin-top:10px;display:flex;gap:8px;">' + (list.length ? '<button type="button" class="btn-submit" id="cyGo" style="width:auto;padding:0 16px;">' + mlEsc(cyT('go')) + '</button>' : '') + '<button type="button" class="quick-btn slate" id="cyMd" style="width:auto;min-width:auto;min-height:auto;padding:6px 14px;">' + mlEsc(cyT('md')) + '</button>' + '<button type="button" class="quick-btn slate" id="cyCl" style="width:auto;min-width:auto;min-height:auto;padding:6px 14px;">' + mlEsc(cyT('cl')) + '</button></div></div>';
@@ -20163,7 +20199,7 @@ function cyOpen() {
         go.disabled = true;
         Promise.all(pick.map(function (x) {
             var upd = Object.assign({}, x.f, { carryStart: x.e.startDate, carryUndo: cyBackup(x.e) });
-            var sn = cyCalc(x.e).snap; if (sn) upd['alYears/' + sn.range] = sn;
+            var sn = cyCalc(x.e).snap; if (sn && !(x.e.alYears && x.e.alYears[sn.range])) upd['alYears/' + sn.range] = sn;
             return db.ref('employees/' + x.e.firebaseKey).update(upd).then(function () {
                 logActivity('al_carry', 'employee', x.e.id || x.e.firebaseKey, x.e.name || '', 'remaining ' + x.rem.toFixed(2) + ' -> carried ' + x.f.carried + ', exceeded ' + x.f.exceeded + ', prev used ' + x.f.prevUsed + ', month used ' + x.f.monthUsed);
             });
