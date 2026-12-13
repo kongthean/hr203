@@ -3286,7 +3286,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          <div class="ml-box">
              <label class="ml-switch"><input type="checkbox" id="mlAutoCarry"><b id="cySwT">Carry over hours when AL renews</b></label>
              <div class="ml-desc" id="cySwD"></div>
-             <div class="ml-indent"><button type="button" class="quick-btn slate" id="cyBtn" style="width:auto; min-width:auto; min-height:auto; padding:6px 12px;" onclick="cyOpen()">Carry over hours now</button></div>
+             <div class="ml-indent"><button type="button" class="quick-btn slate" id="cyBtn" style="width:auto; min-width:auto; min-height:auto; padding:6px 12px;" onclick="cyOpen()">Carry over hours now</button> <button type="button" class="quick-btn slate" id="cyUBtn" style="width:auto; min-width:auto; min-height:auto; padding:6px 12px;" onclick="cyUndoOpen()">Undo carry over</button></div>
          </div>
 
          <div class="ml-box">
@@ -13297,7 +13297,9 @@ async function deleteAnnouncement(firebaseKey, btnEl) {
          if (qd.allowedThisMonth < 0) exceedingLimit.push(emp);
      });
 
-     if (renewingThisMonth.length === 0 && exceedingLimit.length === 0) {
+     let notCarried = [];
+     try { if (mlIsAdminLoggedIn()) notCarried = cyList().map(function (x) { return x.e; }); } catch (e0) { notCarried = []; }
+     if (renewingThisMonth.length === 0 && exceedingLimit.length === 0 && notCarried.length === 0) {
          body.innerHTML = `<p style="font-size:13px; color:#64748b;">${t('dashNeedsAttentionNone')}</p>`;
          return;
      }
@@ -13316,6 +13318,9 @@ async function deleteAnnouncement(firebaseKey, btnEl) {
              html += `<li style="padding:6px 8px; border-radius:6px; cursor:pointer;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background=''" onclick="openCheckDetailsForEmployee('${emp.id}')"><b>${nmFull(emp)}</b> (${emp.id})</li>`;
          });
          html += `</ul>`;
+     }
+     if (notCarried.length > 0) {
+         html += `<h4 style="font-size:13px; color:#b45309; margin:10px 0 6px;">${cyT('dashT')} (${notCarried.length})</h4><div style="font-size:12px; color:#64748b; margin-bottom:6px;">${cyT('dashD')}</div><button type="button" class="quick-btn slate" style="width:auto; min-width:auto; min-height:auto; padding:6px 12px; font-size:12px;" onclick="cyOpen()">${cyT('btn')}</button>`;
      }
      body.innerHTML = html;
  }
@@ -20010,7 +20015,7 @@ function mlApplyRenew(plan, action) {
     return Promise.all(plan.map(function (p) {
         const upd = { startDate: p.newStart, endDate: p.newEnd, yearRange: p.newRange };
         if (p.hoursChanged) upd.entitled = p.newHours;
-        if (mlSettings.autoCarry) { const emp0 = employees.find(function (x) { return x.firebaseKey === p.key; }); if (emp0) { Object.assign(upd, cyFields(emp0)); upd.carryStart = p.newStart; } }
+        if (mlSettings.autoCarry) { const emp0 = employees.find(function (x) { return x.firebaseKey === p.key; }); if (emp0) { Object.assign(upd, cyFields(emp0)); upd.carryStart = p.newStart; upd.carryUndo = cyBackup(emp0); } }
         return db.ref('employees/' + p.key).update(upd).then(function () {
             logActivity(action, 'employee', p.id || p.key, p.name || '',
                 'AL ' + p.oldStart + ' - ' + p.oldEnd + ' -> ' + p.newStart + ' - ' + p.newEnd + (p.hoursChanged ? '; entitled ' + p.oldHours + ' -> ' + p.newHours : ''));
@@ -20024,15 +20029,22 @@ function mlApplyRenew(plan, action) {
    Remaining above 0 -> Carried Forward. Remaining below 0 -> Exceeded Hours (negative). Used hours go back to 0.
    carryStart remembers which AL year was already carried, so the same year is never carried twice. */
 var CY = {
-  en: { sw: 'Carry over hours when AL renews', d: 'When the AL dates renew, the remaining hours of the old year become Carried Forward. If the employee is over his hours, the negative number goes to Exceeded Hours. Prev Month Used and Current Month Used go back to 0. Entitled Hours are not changed by this.', btn: 'Carry over hours now', t: 'Carry over hours', sub: 'Employees whose AL year started in the last 60 days and whose hours were not carried yet. Tick the ones to change.', id: 'ID', nm: 'Name', st: 'AL Start', rem: 'Remaining now', cf: 'Carried Forward', ex: 'Exceeded', none: 'Nobody needs it.', go: 'Carry over selected', cl: 'Close', ok: 'Done: {n} employee(s).', fail: 'Could not save.', cfm: 'Change {n} employee(s)? Used hours go to 0.' },
-  zh: { sw: '年假续期时自动结转工时', d: '年假日期续期时，旧一年的剩余工时转为“结转工时”。如果员工超出工时，负数记入“超出工时”。上月已用和本月已用归 0。此操作不会改变应有工时。', btn: '立即结转工时', t: '结转工时', sub: '年假年度在最近 60 天内开始、且尚未结转的员工。请勾选要处理的员工。', id: '工号', nm: '姓名', st: '年假开始', rem: '当前剩余', cf: '结转工时', ex: '超出工时', none: '没有需要处理的员工。', go: '结转所选', cl: '关闭', ok: '完成：{n} 名员工。', fail: '保存失败。', cfm: '修改 {n} 名员工？已用工时将归 0。' },
-  km: { sw: 'ផ្ទេរម៉ោងនៅពេលបន្តច្បាប់ប្រចាំឆ្នាំ', d: 'នៅពេលកាលបរិច្ឆេទច្បាប់បន្ត ម៉ោងនៅសល់នៃឆ្នាំចាស់ក្លាយជាម៉ោងយកមកពីមុន។ បើបុគ្គលិកប្រើលើសម៉ោង លេខអវិជ្ជមានចូលក្នុងម៉ោងលើស។ ម៉ោងបានប្រើខែមុន និងខែនេះ ត្រឡប់ទៅ 0។ ម៉ោងសិទ្ធិមិនប្រែប្រួលទេ។', btn: 'ផ្ទេរម៉ោងឥឡូវនេះ', t: 'ផ្ទេរម៉ោង', sub: 'បុគ្គលិកដែលឆ្នាំច្បាប់ចាប់ផ្តើមក្នុងរយៈពេល 60 ថ្ងៃចុងក្រោយ ហើយមិនទាន់ផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ប្តូរ។', id: 'អត្តលេខ', nm: 'ឈ្មោះ', st: 'ចាប់ផ្តើម', rem: 'នៅសល់ឥឡូវ', cf: 'ម៉ោងយកមកពីមុន', ex: 'ម៉ោងលើស', none: 'គ្មានអ្នកត្រូវការទេ។', go: 'ផ្ទេរអ្នកដែលបានជ្រើស', cl: 'បិទ', ok: 'រួចរាល់៖ {n} នាក់។', fail: 'រក្សាទុកមិនបាន។', cfm: 'ប្តូរ {n} នាក់? ម៉ោងបានប្រើត្រឡប់ទៅ 0។' }
+  en: { sw: 'Carry over hours when AL renews', d: 'When the AL dates renew, the remaining hours of the old year become Carried Forward. If the employee is over his hours, the negative number goes to Exceeded Hours. Prev Month Used and Current Month Used go back to 0. Entitled Hours are not changed by this.', btn: 'Carry over hours now', t: 'Carry over hours', sub: 'Employees whose AL year started in the last 60 days and whose hours were not carried yet. Tick the ones to change.', id: 'ID', nm: 'Name', st: 'AL Start', rem: 'Remaining now', cf: 'Carried Forward', ex: 'Exceeded', none: 'Nobody needs it.', dashT: 'AL renewed, hours not carried over yet', dashD: 'These employees have a new AL year, but their old hours are not carried over yet.', ub: 'Undo carry over', ut: 'Undo carry over', us: 'Employees whose hours were carried over. Tick the ones to put back to the numbers before the carry-over. Any change made after the carry-over on these fields will be replaced.', uo: 'Old', un: 'Now', ug: 'Put back selected', ucf: 'Put back {n} employee(s) to the old numbers?', uok: 'Put back: {n} employee(s).', un0: 'No carry-over can be undone.', go: 'Carry over selected', md: 'Mark selected as already done', cl: 'Close', ok: 'Done: {n} employee(s).', fail: 'Could not save.', cfm: 'Change {n} employee(s)? Used hours go to 0.' },
+  zh: { sw: '年假续期时自动结转工时', d: '年假日期续期时，旧一年的剩余工时转为“结转工时”。如果员工超出工时，负数记入“超出工时”。上月已用和本月已用归 0。此操作不会改变应有工时。', btn: '立即结转工时', t: '结转工时', sub: '年假年度在最近 60 天内开始、且尚未结转的员工。请勾选要处理的员工。', id: '工号', nm: '姓名', st: '年假开始', rem: '当前剩余', cf: '结转工时', ex: '超出工时', none: '没有需要处理的员工。', dashT: '年假已续期，工时尚未结转', dashD: '这些员工已进入新的年假年度，但旧工时还没有结转。', ub: '撤销结转', ut: '撤销结转', us: '已结转工时的员工。勾选要恢复到结转前数字的员工。结转之后在这些栏位所做的修改会被覆盖。', uo: '旧', un: '现在', ug: '恢复所选', ucf: '将 {n} 名员工恢复为旧数字？', uok: '已恢复：{n} 名员工。', un0: '没有可撤销的结转。', go: '结转所选', md: '将所选标记为已处理', cl: '关闭', ok: '完成：{n} 名员工。', fail: '保存失败。', cfm: '修改 {n} 名员工？已用工时将归 0。' },
+  km: { sw: 'ផ្ទេរម៉ោងនៅពេលបន្តច្បាប់ប្រចាំឆ្នាំ', d: 'នៅពេលកាលបរិច្ឆេទច្បាប់បន្ត ម៉ោងនៅសល់នៃឆ្នាំចាស់ក្លាយជាម៉ោងយកមកពីមុន។ បើបុគ្គលិកប្រើលើសម៉ោង លេខអវិជ្ជមានចូលក្នុងម៉ោងលើស។ ម៉ោងបានប្រើខែមុន និងខែនេះ ត្រឡប់ទៅ 0។ ម៉ោងសិទ្ធិមិនប្រែប្រួលទេ។', btn: 'ផ្ទេរម៉ោងឥឡូវនេះ', t: 'ផ្ទេរម៉ោង', sub: 'បុគ្គលិកដែលឆ្នាំច្បាប់ចាប់ផ្តើមក្នុងរយៈពេល 60 ថ្ងៃចុងក្រោយ ហើយមិនទាន់ផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ប្តូរ។', id: 'អត្តលេខ', nm: 'ឈ្មោះ', st: 'ចាប់ផ្តើម', rem: 'នៅសល់ឥឡូវ', cf: 'ម៉ោងយកមកពីមុន', ex: 'ម៉ោងលើស', none: 'គ្មានអ្នកត្រូវការទេ។', dashT: 'ច្បាប់បានបន្តហើយ តែម៉ោងមិនទាន់ផ្ទេរ', dashD: 'បុគ្គលិកទាំងនេះមានឆ្នាំច្បាប់ថ្មី ប៉ុន្តែម៉ោងចាស់មិនទាន់ផ្ទេរ។', ub: 'ត្រឡប់ការផ្ទេរម៉ោង', ut: 'ត្រឡប់ការផ្ទេរម៉ោង', us: 'បុគ្គលិកដែលបានផ្ទេរម៉ោង។ ធីកអ្នកដែលចង់ត្រឡប់ទៅលេខមុនពេលផ្ទេរ។ ការកែក្រោយពេលផ្ទេរក្នុងប្រអប់ទាំងនេះនឹងត្រូវជំនួស។', uo: 'ចាស់', un: 'ឥឡូវ', ug: 'ត្រឡប់អ្នកដែលបានជ្រើស', ucf: 'ត្រឡប់ {n} នាក់ទៅលេខចាស់?', uok: 'បានត្រឡប់៖ {n} នាក់។', un0: 'គ្មានការផ្ទេរណាអាចត្រឡប់បានទេ។', go: 'ផ្ទេរអ្នកដែលបានជ្រើស', md: 'សម្គាល់អ្នកដែលបានជ្រើសថារួចហើយ', cl: 'បិទ', ok: 'រួចរាល់៖ {n} នាក់។', fail: 'រក្សាទុកមិនបាន។', cfm: 'ប្តូរ {n} នាក់? ម៉ោងបានប្រើត្រឡប់ទៅ 0។' }
 };
 function cyT(k) { var l = 'en'; try { if (CY[currentLang]) l = currentLang; } catch (e) {} return CY[l][k]; }
-function cyLang() { var a = mlEl('cySwT'), b = mlEl('cySwD'), c = mlEl('cyBtn'); if (a) a.textContent = cyT('sw'); if (b) b.textContent = cyT('d'); if (c) c.textContent = cyT('btn'); }
+function cyLang() { var a = mlEl('cySwT'), b = mlEl('cySwD'), c = mlEl('cyBtn'), u0 = mlEl('cyUBtn'); if (u0) u0.textContent = cyT('ub'); if (a) a.textContent = cyT('sw'); if (b) b.textContent = cyT('d'); if (c) c.textContent = cyT('btn'); }
 function cyFields(e) {
-    var rem = Math.round(alSplit(e).total * 100) / 100;
-    return { carried: rem > 0 ? rem : 0, exceeded: rem < 0 ? rem : 0, prevUsed: 0, monthUsed: 0 };
+    /* a plus number in Exceeded Hours is hours the employee must pay back: it goes to the new year as a minus number.
+       The employee's total (Remaining - plus Exceeded) is the same as before; only the display is split. */
+    var rem = Math.round(alSplit(e).total * 100) / 100, exPos = Math.max(0, parseFloat(e.exceeded) || 0), car, exc;
+    if (rem > 0) { car = rem; exc = -exPos; } else { car = 0; exc = rem - exPos; }
+    exc = Math.round(exc * 100) / 100; if (exc === 0) exc = 0;
+    return { carried: car, exceeded: exc, prevUsed: 0, monthUsed: 0 };
+}
+function cyBackup(e) {
+    return { prevUsed: parseFloat(e.prevUsed) || 0, monthUsed: parseFloat(e.monthUsed) || 0, exceeded: parseFloat(e.exceeded) || 0, carried: parseFloat(e.carried) || 0, from: e.startDate || '', at: Date.now() };
 }
 function cyList() {
     var today = mlTodayT(), out = [];
@@ -20044,6 +20056,35 @@ function cyList() {
     });
     return out;
 }
+function cyUndoOpen() {
+    if (!mlIsAdminLoggedIn()) return;
+    var old = document.getElementById('cyModal'); if (old) old.remove();
+    var list = employees.filter(function (e) { return e && e.firebaseKey && e.carryUndo; }), m = document.createElement('div');
+    m.className = 'modal'; m.id = 'cyModal'; m.style.display = 'flex'; m.style.zIndex = '100050';
+    var th = 'style="border:1px solid #cbd5e1;padding:4px 6px;background:#e2e8f0;text-align:left;"', td = 'style="border:1px solid #cbd5e1;padding:4px 6px;"';
+    function nums(o) { return 'P ' + (+o.prevUsed || 0).toFixed(2) + ' / M ' + (+o.monthUsed || 0).toFixed(2) + ' / Ex ' + (+o.exceeded || 0).toFixed(2) + ' / CF ' + (+o.carried || 0).toFixed(2); }
+    var body = list.length ? '<div style="max-height:360px;overflow:auto;"><table style="border-collapse:collapse;width:100%;font-size:12px;"><thead><tr><th ' + th + '></th><th ' + th + '>' + cyT('id') + '</th><th ' + th + '>' + cyT('nm') + '</th><th ' + th + '>' + cyT('uo') + '</th><th ' + th + '>' + cyT('un') + '</th></tr></thead><tbody>' +
+        list.map(function (e, i) { return '<tr><td ' + td + '><input type="checkbox" class="cyChk" data-i="' + i + '"></td><td ' + td + '>' + mlEsc(e.id) + '</td><td ' + td + '>' + mlEsc(e.name) + '</td><td ' + td + '>' + nums(e.carryUndo) + '</td><td ' + td + '>' + nums(e) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+        : '<div style="font-size:13px;color:#64748b;padding:10px 0;">' + mlEsc(cyT('un0')) + '</div>';
+    m.innerHTML = '<div class="modal-content" style="max-width:820px;"><div class="modal-header"><h4>' + mlEsc(cyT('ut')) + '</h4><button class="modal-close" id="cyX">&times;</button></div><div style="font-size:12px;color:#64748b;margin-bottom:8px;">' + mlEsc(cyT('us')) + '</div>' + body +
+        '<div style="margin-top:10px;display:flex;gap:8px;">' + (list.length ? '<button type="button" class="btn-submit" id="cyGo" style="width:auto;padding:0 16px;">' + mlEsc(cyT('ug')) + '</button>' : '') + '<button type="button" class="quick-btn slate" id="cyCl" style="width:auto;min-width:auto;min-height:auto;padding:6px 14px;">' + mlEsc(cyT('cl')) + '</button></div></div>';
+    document.body.appendChild(m);
+    function close() { m.remove(); }
+    m.querySelector('#cyX').onclick = close; m.querySelector('#cyCl').onclick = close;
+    var go = m.querySelector('#cyGo');
+    if (go) go.onclick = async function () {
+        var pick = Array.prototype.map.call(m.querySelectorAll('.cyChk:checked'), function (c) { return list[+c.getAttribute('data-i')]; });
+        if (!pick.length) return;
+        if (!(await showConfirm(fillTemplate(cyT('ucf'), { n: pick.length })))) return;
+        go.disabled = true;
+        Promise.all(pick.map(function (e) {
+            var u = e.carryUndo;
+            return db.ref('employees/' + e.firebaseKey).update({ prevUsed: u.prevUsed, monthUsed: u.monthUsed, exceeded: u.exceeded, carried: u.carried, carryStart: null, carryUndo: null }).then(function () {
+                logActivity('al_carry', 'employee', e.id || e.firebaseKey, e.name || '', 'carry-over undone: prev ' + u.prevUsed + ', month ' + u.monthUsed + ', exceeded ' + u.exceeded + ', carried ' + u.carried);
+            });
+        })).then(function () { showToast(true, fillTemplate(cyT('uok'), { n: pick.length })); close(); }).catch(function () { go.disabled = false; showToast(false, cyT('fail')); });
+    };
+}
 function cyOpen() {
     if (!mlIsAdminLoggedIn()) return;
     var old = document.getElementById('cyModal'); if (old) old.remove();
@@ -20054,10 +20095,19 @@ function cyOpen() {
         list.map(function (x, i) { return '<tr><td ' + td + '><input type="checkbox" class="cyChk" data-i="' + i + '" checked></td><td ' + td + '>' + mlEsc(x.e.id) + '</td><td ' + td + '>' + mlEsc(x.e.name) + '</td><td ' + td + '>' + mlEsc(x.e.startDate) + '</td><td ' + td + '>' + x.rem.toFixed(2) + '</td><td ' + td + '>' + x.f.carried.toFixed(2) + '</td><td ' + td + '>' + x.f.exceeded.toFixed(2) + '</td></tr>'; }).join('') + '</tbody></table></div>'
         : '<div style="font-size:13px;color:#64748b;padding:10px 0;">' + mlEsc(cyT('none')) + '</div>';
     m.innerHTML = '<div class="modal-content" style="max-width:760px;"><div class="modal-header"><h4>' + mlEsc(cyT('t')) + '</h4><button class="modal-close" id="cyX">&times;</button></div><div style="font-size:12px;color:#64748b;margin-bottom:8px;">' + mlEsc(cyT('sub')) + '</div>' + body +
-        '<div style="margin-top:10px;display:flex;gap:8px;">' + (list.length ? '<button type="button" class="btn-submit" id="cyGo" style="width:auto;padding:0 16px;">' + mlEsc(cyT('go')) + '</button>' : '') + '<button type="button" class="quick-btn slate" id="cyCl" style="width:auto;min-width:auto;min-height:auto;padding:6px 14px;">' + mlEsc(cyT('cl')) + '</button></div></div>';
+        '<div style="margin-top:10px;display:flex;gap:8px;">' + (list.length ? '<button type="button" class="btn-submit" id="cyGo" style="width:auto;padding:0 16px;">' + mlEsc(cyT('go')) + '</button>' : '') + '<button type="button" class="quick-btn slate" id="cyMd" style="width:auto;min-width:auto;min-height:auto;padding:6px 14px;">' + mlEsc(cyT('md')) + '</button>' + '<button type="button" class="quick-btn slate" id="cyCl" style="width:auto;min-width:auto;min-height:auto;padding:6px 14px;">' + mlEsc(cyT('cl')) + '</button></div></div>';
     document.body.appendChild(m);
     function close() { m.remove(); }
     m.querySelector('#cyX').onclick = close; m.querySelector('#cyCl').onclick = close;
+    var md = m.querySelector('#cyMd');
+    if (md && !list.length) md.remove();
+    if (md) md.onclick = function () {
+        var pick = Array.prototype.map.call(m.querySelectorAll('.cyChk:checked'), function (c) { return list[+c.getAttribute('data-i')]; });
+        if (!pick.length) return;
+        md.disabled = true;
+        Promise.all(pick.map(function (x) { return db.ref('employees/' + x.e.firebaseKey).update({ carryStart: x.e.startDate }).then(function () { logActivity('al_carry', 'employee', x.e.id || x.e.firebaseKey, x.e.name || '', 'marked as already done (no change to hours)'); }); }))
+            .then(function () { showToast(true, fillTemplate(cyT('ok'), { n: pick.length })); close(); }).catch(function () { md.disabled = false; showToast(false, cyT('fail')); });
+    };
     var go = m.querySelector('#cyGo');
     if (go) go.onclick = async function () {
         var pick = Array.prototype.map.call(m.querySelectorAll('.cyChk:checked'), function (c) { return list[+c.getAttribute('data-i')]; });
@@ -20065,7 +20115,7 @@ function cyOpen() {
         if (!(await showConfirm(fillTemplate(cyT('cfm'), { n: pick.length })))) return;
         go.disabled = true;
         Promise.all(pick.map(function (x) {
-            var upd = Object.assign({}, x.f, { carryStart: x.e.startDate });
+            var upd = Object.assign({}, x.f, { carryStart: x.e.startDate, carryUndo: cyBackup(x.e) });
             return db.ref('employees/' + x.e.firebaseKey).update(upd).then(function () {
                 logActivity('al_carry', 'employee', x.e.id || x.e.firebaseKey, x.e.name || '', 'remaining ' + x.rem.toFixed(2) + ' -> carried ' + x.f.carried + ', exceeded ' + x.f.exceeded + '; used set to 0');
             });
