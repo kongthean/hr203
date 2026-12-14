@@ -570,6 +570,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
      #customConfirmModal { z-index: 500; }
      #customConfirmMessage { white-space: pre-wrap; }
      .modal-content { background: white; padding: 26px; border-radius: 12px; width: 100%; max-width: 900px; max-height: 95vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(2,6,23,0.3); }
+     @media (max-width: 600px) { .modal-header:has(.md-yrwrap) { flex-wrap: wrap; } .md-yrwrap { order: 3; width: 100%; margin: 6px 0 0 !important; } }
      .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
      .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: #64748b; transition: color 0.15s; }
      /* v7.122: frozen pop-up header (stays visible with the close button while scrolling) */
@@ -15845,7 +15846,7 @@ function dvLeaveSec(emp) {
         [dvItem(t('thMasterPersonalLeave'), dvF(emp.leavePersonal)), dvItem(t('thMasterSickLeave'), dvF(emp.leaveSick)), dvItem(t('thMasterOtherLeave'), dvF(emp.leaveOther))]);
 }
 function dvOpen(titleKey, emp, html, isEmployee) {
-    var oy = document.getElementById('mdYrSel'); if (oy) oy.remove(); var ob = document.getElementById('mdEdBtn'); if (ob) ob.remove();
+    var ow = document.getElementById('mdYrWrap'); if (ow) ow.remove(); var oy = document.getElementById('mdYrSel'); if (oy) oy.remove(); var ob = document.getElementById('mdEdBtn'); if (ob) ob.remove();
     document.getElementById('viewModalTitle').innerText = t(titleKey) + ': ' + nmFull(emp) + ' (' + emp.id + ')';
     document.getElementById('viewModalBody').innerHTML = html;
     if (typeof cfShowSeeBtn === 'function') cfShowSeeBtn(!!isEmployee);
@@ -15908,29 +15909,23 @@ function mdEditYear(emp0, index, key, isNew) {
 var MD_YR = { en: { add: 'Add old year', oldm: 'Old AL used this month', tot: 'This month total (old + new)', ed: 'Edit', cur: 'Current', ban: 'Saved copy of an old AL year. Read only.' }, zh: { add: '添加往年', oldm: '本月旧年假已用', tot: '本月合计（旧 + 新）', ed: '编辑', cur: '当前', ban: '往年年假的已保存副本，只读。' }, km: { add: 'បន្ថែមឆ្នាំចាស់', oldm: 'ច្បាប់ចាស់ប្រើក្នុងខែនេះ', tot: 'សរុបខែនេះ (ចាស់ + ថ្មី)', ed: 'កែ', cur: 'បច្ចុប្បន្ន', ban: 'ច្បាប់ចម្លងដែលបានរក្សាទុកនៃឆ្នាំច្បាប់ចាស់ (អានតែប៉ុណ្ណោះ)។' } };
 function mdYearBar(emp0, index, viewKey) {
     var ys = emp0.alYears ? Object.keys(emp0.alYears).sort().reverse() : [];
-    if (!ys.length) {
-        if (!mlIsAdminLoggedIn() || !cyYr(emp0.startDate)) return;
-        var tt0 = document.getElementById('viewModalTitle'); if (!tt0) return;
-        var ab = document.createElement('button'); ab.id = 'mdEdBtn'; ab.type = 'button'; ab.textContent = (MD_YR[currentLang] || MD_YR.en).add;
-        ab.style.cssText = 'margin-left:10px;font-size:12px;border:1px solid #94a3b8;border-radius:8px;padding:5px 10px;background:#fff;cursor:pointer;font-weight:600;';
-        ab.onclick = function () { mdEditYear(emp0, index, cyYr(emp0.startDate).key, true); };
-        tt0.parentNode.insertBefore(ab, tt0.nextSibling); return;
-    }
+    if (!ys.length) return;
     var L = MD_YR[currentLang] || MD_YR.en, tt = document.getElementById('viewModalTitle'); if (!tt) return;
     var cyc = computeLeaveCycle(emp0.joinDate, new Date()), cur = emp0.yearRange || cyc.yearRangeStr;
+    var wrap = document.createElement('span'); wrap.id = 'mdYrWrap'; wrap.className = 'md-yrwrap'; wrap.style.cssText = 'display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:14px;';
     var sel = document.createElement('select'); sel.id = 'mdYrSel';
-    sel.style.cssText = 'margin-left:10px;font-size:12px;border:1px solid #94a3b8;border-radius:8px;padding:4px 6px;background:#fff;font-weight:600;max-width:200px;';
+    sel.style.cssText = 'margin-left:0;font-size:12px;border:1px solid #94a3b8;border-radius:8px;padding:4px 6px;background:#fff;font-weight:600;max-width:200px;';
     sel.innerHTML = '<option value="">' + escapeHtmlText(t('tblYearRange') + ': ' + cur + ' (' + L.cur + ')') + '</option>' + ys.map(function (k) { return '<option value="' + escapeHtmlText(k) + '"' + (k === viewKey ? ' selected' : '') + '>' + escapeHtmlText(t('tblYearRange') + ': ' + k) + '</option>'; }).join('');
     sel.onchange = function () { openMasterDetailModal(index, sel.value || undefined); };
-    tt.parentNode.insertBefore(sel, tt.nextSibling);
+    wrap.appendChild(sel); tt.parentNode.insertBefore(wrap, tt.nextSibling);
     if (viewKey) {
         var ban = document.createElement('div'); ban.style.cssText = 'grid-column:1/-1;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:6px;';
         var sv = emp0.alYears[viewKey]; ban.textContent = L.ban + ' ' + (sv.start || '') + ' - ' + (sv.end || '');
         var bd = document.getElementById('viewModalBody'); bd.insertBefore(ban, bd.firstChild);
         if (mlIsAdminLoggedIn()) {
-            var eb = document.createElement('button'); eb.id = 'mdEdBtn'; eb.type = 'button'; eb.textContent = L.ed; eb.style.cssText = 'margin-left:8px;font-size:12px;border:1px solid #94a3b8;border-radius:8px;padding:4px 10px;background:#fff;cursor:pointer;font-weight:600;';
+            var eb = document.createElement('button'); eb.id = 'mdEdBtn'; eb.type = 'button'; eb.textContent = L.ed; eb.style.cssText = 'margin-left:0;font-size:12px;border:1px solid #94a3b8;border-radius:8px;padding:4px 10px;background:#fff;cursor:pointer;font-weight:600;';
             eb.onclick = function () { mdEditYear(emp0, index, viewKey); };
-            sel.parentNode.insertBefore(eb, sel.nextSibling);
+            wrap.appendChild(eb);
         }
     }
 }
