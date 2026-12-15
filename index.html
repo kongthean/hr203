@@ -29389,15 +29389,15 @@ function ohBack() {
     else if (ohView === 'cleanup') { ohView = ohCu.back === 'wiz' ? 'wiz' : 'stock'; ohGuideLoad(); }
     else if (ohView === 'wiz') { ohView = 'folders'; }
     else if (ohView === 'folders') ohView = 'menu';
-    else if (ohView === 'elec') ohView = 'folders';
+    else if (ohView === 'elec' || ohView === 'paper') ohView = 'folders';
     else if (ohView === 'stock') ohView = 'folders';
     else { if (window.pgNavBack) window.pgNavBack(); else switchTab('tab-home', document.getElementById('nav-home')); return; }
     ohRender();
 }
-var OH_FOLDERS = [{ id: 'med', col: '#7c3a05', open: 'ohGoWiz()', grp: 'stock' }, { id: 'elec', col: '#0b4a47', open: 'elOpen()', grp: 'daily' }];
+var OH_FOLDERS = [{ id: 'med', col: '#7c3a05', open: 'ohGoWiz()', grp: 'stock' }, { id: 'elec', col: '#0b4a47', open: 'elOpen()', grp: 'daily' }, { id: 'paper', col: '#9a3412', open: 'ppOpen()', grp: 'daily' }];
 var ohFGrp = 'stock';
 var ohFN = {};
-function ohFolderName(id) { var lg = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'en', o = ohFN[id]; return (o && typeof o === 'object' && o[lg] && String(o[lg]).trim()) || t('ohFold_' + id); }
+function ohFolderName(id) { var lg = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'en', o = ohFN[id]; return (o && typeof o === 'object' && o[lg] && String(o[lg]).trim()) || (id === 'paper' ? ppT().name : t('ohFold_' + id)); }
 function ohGoFolders(g) { if (g) ohFGrp = g; ohView = 'folders'; ohReport = 0; ohRender(); }
 function ohOpenFolder(id) { var f = OH_FOLDERS.filter(function (x) { return x.id === id; })[0]; if (f) { try { (new Function(f.open))(); } catch (e) {} } }
 async function ohRenameFolder(id) {
@@ -29442,6 +29442,47 @@ function ohNamesLoad() {
     try { ohNames = JSON.parse(localStorage.getItem('ohNames') || '{}') || {}; } catch (e) { ohNames = {}; }
     try { db.ref('opsHub/reportNames').on('value', function (s) { var v = s.val(); if (v && typeof v === 'object') { ohNames = v; try { localStorage.setItem('ohNames', JSON.stringify(v)); } catch (e) {} if (document.getElementById('tab-opshub').classList.contains('active')) ohRender(); } }, function () {}); } catch (e) {}
 }
+
+/* ===== Operations Hub: each report / folder can belong to a Department and Group =====
+   Saved at opsHub/itemScope/<f_id or r_n> = { dept, group }  (value '*' = all).
+   No saved scope = shows everywhere (nothing disappears). Only the list is filtered, no saved data or calculation changes. */
+var ohIS = {};
+var OHS = { en: { bt: 'Belongs to...', ttl: 'This report belongs to', all: 'All', none: 'Everyone (no limit)', save: 'Save', cancel: 'Cancel', lb: 'Belongs to' }, zh: { bt: '归属...', ttl: '此报表属于', all: '全部', none: '所有人（不限制）', save: '保存', cancel: '取消', lb: '归属' }, km: { bt: 'ជាកម្មសិទ្ធិរបស់...', ttl: 'របាយការណ៍នេះជារបស់', all: 'ទាំងអស់', none: 'គ្រប់គ្នា (គ្មានដែនកំណត់)', save: 'រក្សាទុក', cancel: 'បោះបង់', lb: 'ជារបស់' } };
+function ohST() { return OHS[(typeof currentLang !== 'undefined' && OHS[currentLang]) ? currentLang : 'en']; }
+function ohVis(k) {
+    var s = ohIS[k]; if (!s || !s.dept) return true; if (ohSel.dept === OH_ALL) return true;
+    var dOk = s.dept === OH_ALL || s.dept === ohSel.dept, gOk = ohSel.group === OH_ALL || s.group === OH_ALL || s.group === ohSel.group;
+    return dOk && gOk;
+}
+function ohSBtn(k) {
+    var s = ohIS[k], lb = (s && s.dept) ? '<span style="position:absolute;left:66px;bottom:3px;font-size:10px;font-weight:700;color:#0b4a47;background:#d1fae5;border-radius:8px;padding:1px 8px;">' + ohEsc(ohLbl(s.dept) + ' / ' + ohLbl(s.group)) + '</span>' : '';
+    var b = (typeof mlIsAdminLoggedIn === 'function' && mlIsAdminLoggedIn()) ? '<button type="button" style="position:absolute;right:56px;top:50%;transform:translateY(-50%);height:38px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;cursor:pointer;font-size:11px;font-weight:700;padding:0 10px;" onclick="ohSOpen(\'' + k + '\')">' + ohEsc(ohST().bt) + '</button>' : '';
+    return lb + b;
+}
+function ohSOpen(k) {
+    var L = ohST(), cur = ohIS[k] || {}, old = document.getElementById('ohSBox'); if (old) old.remove();
+    var dOpts = '<option value="">' + ohEsc(L.none) + '</option><option value="' + OH_ALL + '"' + (cur.dept === OH_ALL ? ' selected' : '') + '>' + ohEsc(L.all) + '</option>' + dgOrg.map(function (o) { return '<option value="' + ohEsc(o.name) + '"' + (cur.dept === o.name ? ' selected' : '') + '>' + ohEsc(o.name) + '</option>'; }).join('');
+    var bx = document.createElement('div'); bx.id = 'ohSBox'; bx.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:14px;';
+    bx.innerHTML = '<div style="background:#fff;border-radius:14px;padding:18px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.3);"><div style="font-weight:800;margin-bottom:12px;color:#0b1d3a;">' + ohEsc(L.ttl) + '</div>' +
+        '<div class="oh-lbl">' + ohEsc(t('ohDept')) + '</div><select id="ohSD" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;">' + dOpts + '</select>' +
+        '<div class="oh-lbl">' + ohEsc(t('ohGroup')) + '</div><select id="ohSG" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:14px;"></select>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" id="ohSC" style="padding:8px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;">' + ohEsc(L.cancel) + '</button><button type="button" id="ohSS" style="padding:8px 14px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;">' + ohEsc(L.save) + '</button></div></div>';
+    document.body.appendChild(bx);
+    var sd = document.getElementById('ohSD'), sg = document.getElementById('ohSG');
+    function fillG() {
+        var dv = sd.value, seen = {}, gl = departments.filter(function (g) { return dv && dv !== OH_ALL && g.parent === dv && g.name && !seen[g.name] && (seen[g.name] = 1); });
+        sg.innerHTML = (dv ? '<option value="' + OH_ALL + '">' + ohEsc(L.all) + '</option>' : '<option value="">-</option>') + gl.map(function (g) { return '<option value="' + ohEsc(g.name) + '">' + ohEsc(g.name) + '</option>'; }).join('');
+        sg.disabled = !dv;
+    }
+    sd.onchange = fillG; fillG(); if (cur.group) sg.value = cur.group; if (sd.value === OH_ALL) { sg.value = OH_ALL; sg.disabled = true; }
+    document.getElementById('ohSC').onclick = function () { bx.remove(); };
+    document.getElementById('ohSS').onclick = function () {
+        var dv = sd.value, gv = (dv === OH_ALL) ? OH_ALL : sg.value, val = dv ? { dept: dv, group: gv || OH_ALL } : null;
+        if (val) ohIS[k] = val; else delete ohIS[k]; bx.remove(); ohRender();
+        try { db.ref('opsHub/itemScope/' + k).set(val).then(function () { showToast(true); }).catch(function () { showToast(false, t('ohSavedLocal')); }); } catch (e) { showToast(false, t('ohSavedLocal')); }
+    };
+}
+try { db.ref('opsHub/itemScope').on('value', function (s) { var v = s.val(); ohIS = (v && typeof v === 'object') ? v : {}; var tp = document.getElementById('tab-opshub'); if (tp && tp.classList.contains('active') && (ohView === 'folders' || ohView === 'stock')) ohRender(); }, function () {}); } catch (e) {}
 var ohNotes = {};
 function ohNote(key) {
     var o = ohNotes[key], lg = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'en', tx = (o && typeof o === 'object' && o[lg]) || t(key);
@@ -29492,18 +29533,21 @@ function ohRender() {
         h = ohChips() + '<div class="oh-tiles">' + tiles.map(function (x) {
             return '<button type="button" class="oh-tile" style="background:' + x[1] + '" onclick="' + x[2] + '"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + x[3] + '</svg><span>' + ohEsc(t(x[0])) + '</span></button>';
         }).join('') + '</div>';
+    } else if (ohView === 'paper') {
+        bt.textContent = t('ohBack'); tt.textContent = ohFolderName('paper');
+        h = ohChips() + ppHtml();
     } else if (ohView === 'elec') {
         bt.textContent = t('ohBack'); tt.textContent = ohFolderName('elec');
         h = ohChips() + elHtml();
     } else if (ohView === 'folders') {
         bt.textContent = t('ohBack'); tt.textContent = t('ohStock');
-        var fr = OH_FOLDERS.filter(function (f) { return f.grp === ohFGrp; }).map(function (f) { var nm = ohFolderName(f.id), zh = t('ohFold_' + f.id + '_zh');
-            return '<div class="oh-wrap"><button type="button" class="oh-row" onclick="ohOpenFolder(\'' + f.id + '\')"><span class="oh-num" style="background:' + f.col + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="oh-rn">' + ohEsc(nm) + (zh && zh !== nm ? '<small style="display:block;font-weight:500;color:#64748b;font-size:12px">' + ohEsc(zh) + '</small>' : '') + '</span></button><button type="button" class="oh-pen" aria-label="' + ohEsc(t('ohRename')) + '" onclick="ohRenameFolder(\'' + f.id + '\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>'; }).join('');
+        var fr = OH_FOLDERS.filter(function (f) { return f.grp === ohFGrp && ohVis('f_' + f.id); }).map(function (f) { var nm = ohFolderName(f.id), zh = f.id === 'paper' ? '' : t('ohFold_' + f.id + '_zh');
+            return '<div class="oh-wrap"><button type="button" class="oh-row" onclick="ohOpenFolder(\'' + f.id + '\')"><span class="oh-num" style="background:' + f.col + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="oh-rn">' + ohEsc(nm) + (zh && zh !== nm ? '<small style="display:block;font-weight:500;color:#64748b;font-size:12px">' + ohEsc(zh) + '</small>' : '') + '</span></button><button type="button" class="oh-pen" aria-label="' + ohEsc(t('ohRename')) + '" onclick="ohRenameFolder(\'' + f.id + '\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' + ohSBtn('f_' + f.id) + '</div>'; }).join('');
         h = ohChips() + '<div class="oh-h">' + ohEsc(t('ohFolderChoose')) + '</div><div class="oh-fold">' + fr + '</div>';
     } else if (ohView === 'stock') {
         bt.textContent = t('navOpsHub'); tt.textContent = t('ohStock');
         var rows = '';
-        for (var n = 1; n <= 8; n++) rows += '<div class="oh-wrap"><button type="button" class="oh-row" onclick="ohOpenReport(' + n + ')"><span class="oh-num" style="background:' + OH_COL[n - 1] + '">' + n + '</span><span class="oh-rn">' + ohEsc(ohName(n)) + '<small style="display:block;font-weight:400;font-size:12px;opacity:.7">' + ohEsc(t('ohD' + n)) + '</small></span>' + ohChip('r' + n) + '</button><button type="button" class="oh-pen" aria-label="' + ohEsc(t('ohRename')) + '" onclick="ohRename(' + n + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>';
+        for (var n = 1; n <= 8; n++) if (ohVis('r_' + n)) rows += '<div class="oh-wrap"><button type="button" class="oh-row" onclick="ohOpenReport(' + n + ')"><span class="oh-num" style="background:' + OH_COL[n - 1] + '">' + n + '</span><span class="oh-rn">' + ohEsc(ohName(n)) + '<small style="display:block;font-weight:400;font-size:12px;opacity:.7">' + ohEsc(t('ohD' + n)) + '</small></span>' + ohChip('r' + n) + '</button><button type="button" class="oh-pen" aria-label="' + ohEsc(t('ohRename')) + '" onclick="ohRename(' + n + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' + ohSBtn('r_' + n) + '</div>';
         h = ohChips() + '<div id="ohUpCard">' + ohUHtml() + '</div>' + ohGuideHtml() + '<div class="oh-h">' + ohEsc(t('ohStockChoose')) + '</div><div class="oh-list">' + rows + '</div><div class="oh-note">' + ohNote('ohRNote') + '</div>';
     } else if (ohView === 'wiz') {
         bt.textContent = t('ohBack'); tt.textContent = t('ohStock');
@@ -29530,7 +29574,7 @@ function ohRender() {
         bt.textContent = t('ohBack'); tt.textContent = ohReport ? ohName(ohReport) : t('navOpsHub');
         h = ohChips() + '<div class="oh-card">' + ohEsc(t('ohSoon')) + '</div>';
     }
-    body.innerHTML = h; var tp = document.getElementById('tab-opshub'); if (tp) tp.classList.toggle('wzmode', ohView !== 'menu' && ohView !== 'choose' && ohView !== 'folders' && ohView !== 'elec'); try { if (ohView === 'wiz') sessionStorage.setItem('ohWzI', String(ohWz.i)); else if (ohView === 'menu' || ohView === 'choose') sessionStorage.removeItem('ohWzI'); } catch (e) {}
+    body.innerHTML = h; var tp = document.getElementById('tab-opshub'); if (tp) tp.classList.toggle('wzmode', ohView !== 'menu' && ohView !== 'choose' && ohView !== 'folders' && ohView !== 'elec' && ohView !== 'paper'); try { if (ohView === 'wiz') sessionStorage.setItem('ohWzI', String(ohWz.i)); else if (ohView === 'menu' || ohView === 'choose') sessionStorage.removeItem('ohWzI'); } catch (e) {}
     wzAfterRender();
     if (ohView === 'report' && ohReport === 2 && typeof r2Refresh === 'function') r2Refresh();
     if (ohView === 'report' && ohReport === 3 && typeof r3Refresh === 'function') r3Refresh();
@@ -30872,6 +30916,67 @@ function elAnalyze() {
     return out;
 }
 function elMsg(it) { var s = t(it.key); Object.keys(it.p || {}).forEach(function (k) { s = s.split('{' + k + '}').join(it.p[k]); }); return s; }
+
+/* ===== Operations Hub > Daily > Paper count =====
+   Counts how many papers to print: one paper for each employee for each day they have a Day shift (M or F) or a Night shift (G).
+   H shift is not counted. Reads the shift roster only, changes nothing. */
+var PP = { en: { name: 'Paper count', from: 'From', to: 'To', dept: 'Department', grp: 'Group', go: 'Count', day: 'Day shift', night: 'Night shift', tot: 'Total', papers: 'papers', date: 'Date', hint: 'One paper for each person for each day. H shift and resigned days are not counted.', none: 'No shifts found in this range.', bad: 'Choose From and To dates, From must not be after To.', names: 'Names', pick: '-- Choose --', all: 'All', days: 'days' }, zh: { name: '纸张数量', from: '从', to: '到', dept: '部门', grp: '小组', go: '计算', day: '白班', night: '夜班', tot: '合计', papers: '张', date: '日期', hint: '每人每天一张。H班和离职后的日子不计算。', none: '此范围内没有班次。', bad: '请选择开始和结束日期，开始不能晚于结束。', names: '名单', pick: '-- 请选择 --', all: '全部', days: '天' }, km: { name: 'រាប់ក្រដាស', from: 'ពី', to: 'ដល់', dept: 'នាយកដ្ឋាន', grp: 'ក្រុម', go: 'រាប់', day: 'វេនថ្ងៃ', night: 'វេនយប់', tot: 'សរុប', papers: 'សន្លឹក', date: 'កាលបរិច្ឆេទ', hint: 'មនុស្សម្នាក់ម្ដងក្រដាសមួយសន្លឹកក្នុងមួយថ្ងៃ។ វេន H និងថ្ងៃដែលបានឈប់ការងារមិនរាប់ទេ។', none: 'រកមិនឃើញវេនក្នុងចន្លោះនេះទេ។', bad: 'សូមជ្រើសថ្ងៃចាប់ផ្តើម និងថ្ងៃបញ្ចប់ ថ្ងៃចាប់ផ្តើមមិនអាចក្រោយថ្ងៃបញ្ចប់។', names: 'បញ្ជីឈ្មោះ', pick: '-- ជ្រើស --', all: 'ទាំងអស់', days: 'ថ្ងៃ' } };
+var pp = { from: '', to: '', dept: null, group: null, res: null, err: '' };
+function ppT() { return PP[(typeof currentLang !== 'undefined' && PP[currentLang]) ? currentLang : 'en']; }
+function ppOpen() {
+    var d = new Date(Date.now() + 7 * 3600000), iso = function (x) { return x.toISOString().slice(0, 10); };
+    if (!pp.from) { pp.from = iso(d); pp.to = iso(new Date(d.getTime() + 10 * 86400000)); }
+    if (pp.dept === null) { pp.dept = (typeof ohSel !== 'undefined' && ohSel.dept) || ''; pp.group = (typeof ohSel !== 'undefined' && ohSel.group) || ''; }
+    pp.res = null; pp.err = ''; ohView = 'paper'; ohReport = 0; ohRender();
+}
+function ppSet(k, v) { pp[k] = v; if (k === 'dept') pp.group = (v === OH_ALL) ? OH_ALL : ''; pp.res = null; pp.err = ''; ohRender(); }
+function ppCount() {
+    var L = ppT(); pp.err = ''; pp.res = null;
+    if (!pp.from || !pp.to || pp.from > pp.to || !pp.dept || !pp.group) { pp.err = L.bad; ohRender(); return; }
+    var inScope = {};
+    employees.forEach(function (e) {
+        if (!e || e.id == null) return;
+        var par = (typeof dgParentOf === 'function') ? dgParentOf(e.department) : '';
+        if ((pp.dept === OH_ALL || par === pp.dept) && (pp.group === OH_ALL || e.department === pp.group)) inScope[String(e.id)] = e;
+    });
+    var days = {}, seen = {}, ds = { day: 0, night: 0 };
+    (shifts || []).forEach(function (sh) {
+        if (!sh || !sh.date || sh.date < pp.from || sh.date > pp.to) return;
+        var e = inScope[String(sh.empId)]; if (!e) return;
+        var ty = String(sh.type || '').trim().toUpperCase(), k = ty === 'M' || ty === 'F' ? 'day' : (ty === 'G' ? 'night' : ''); if (!k) return;
+        if (e.status === 'Resigned' && e.resignedDate && sh.date > e.resignedDate) return;
+        if (e.joinDate && sh.date < e.joinDate) return;
+        var key = sh.empId + '|' + sh.date; if (seen[key]) return; seen[key] = 1;
+        var o = days[sh.date] = days[sh.date] || { day: [], night: [] }; o[k].push(nmFull(e) + ' (' + e.id + ')'); ds[k]++;
+    });
+    pp.res = { days: days, day: ds.day, night: ds.night };
+    ohRender();
+}
+function ppHtml() {
+    var L = ppT(), inp = 'style="min-height:38px;padding:0 8px;border:1.5px solid #cbd5e1;border-radius:10px;font:inherit"';
+    var dOpts = '<option value="">' + ohEsc(L.pick) + '</option><option value="' + OH_ALL + '"' + (pp.dept === OH_ALL ? ' selected' : '') + '>' + ohEsc(L.all) + '</option>' + dgOrg.map(function (o) { return '<option value="' + ohEsc(o.name) + '"' + (pp.dept === o.name ? ' selected' : '') + '>' + ohEsc(o.name) + '</option>'; }).join('');
+    var seen = {}, gl = departments.filter(function (g) { return pp.dept && pp.dept !== OH_ALL && g.parent === pp.dept && g.name && !seen[g.name] && (seen[g.name] = 1); });
+    var gOpts = '<option value="">' + ohEsc(L.pick) + '</option>' + (pp.dept ? '<option value="' + OH_ALL + '"' + (pp.group === OH_ALL ? ' selected' : '') + '>' + ohEsc(L.all) + '</option>' : '') + gl.map(function (g) { return '<option value="' + ohEsc(g.name) + '"' + (pp.group === g.name ? ' selected' : '') + '>' + ohEsc(g.name) + '</option>'; }).join('');
+    var h = '<div class="oh-card" style="max-width:1100px;margin:0 auto 12px"><div class="oh-h" style="margin-top:0">' + ohEsc(L.name) + '</div><div style="color:#64748b;font-size:13px;margin-bottom:10px">' + ohEsc(L.hint) + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">' +
+        '<div><div class="oh-lbl">' + ohEsc(L.from) + '</div><input type="date" ' + inp + ' value="' + ohEsc(pp.from) + '" onchange="ppSet(\'from\',this.value)"></div>' +
+        '<div><div class="oh-lbl">' + ohEsc(L.to) + '</div><input type="date" ' + inp + ' value="' + ohEsc(pp.to) + '" onchange="ppSet(\'to\',this.value)"></div>' +
+        '<div><div class="oh-lbl">' + ohEsc(L.dept) + '</div><select ' + inp + ' onchange="ppSet(\'dept\',this.value)">' + dOpts + '</select></div>' +
+        '<div><div class="oh-lbl">' + ohEsc(L.grp) + '</div><select ' + inp + ' onchange="ppSet(\'group\',this.value)">' + gOpts + '</select></div>' +
+        '<button type="button" class="oh-go" style="margin:0" onclick="ppCount()">' + ohEsc(L.go) + '</button></div>' +
+        (pp.err ? '<div style="color:#dc2626;font-weight:700;margin-top:10px">' + ohEsc(pp.err) + '</div>' : '') + '</div>';
+    if (!pp.res) return h;
+    var r = pp.res, ks = Object.keys(r.days).sort();
+    if (!ks.length) return h + '<div class="oh-card" style="max-width:1100px;margin:0 auto">' + ohEsc(L.none) + '</div>';
+    var box = function (bg, lb, n) { return '<div style="flex:1;min-width:140px;border-radius:12px;padding:14px;text-align:center;color:#fff;background:' + bg + '"><div style="font-weight:700">' + ohEsc(lb) + '</div><div style="font-size:38px;font-weight:800;line-height:1.2">' + n + '</div><div style="font-size:12px;opacity:.9">' + ohEsc(L.papers) + '</div></div>'; };
+    h += '<div class="oh-card" style="max-width:1100px;margin:0 auto 12px"><div style="display:flex;gap:10px;flex-wrap:wrap">' + box('#d97706', L.day, r.day) + box('#1e3a8a', L.night, r.night) + box('#0b4a47', L.tot, r.day + r.night) + '</div>' +
+        '<div style="overflow:auto;margin-top:12px"><table style="border-collapse:collapse;width:100%;font-size:13px"><tr>' + ['date', 'day', 'night'].map(function (c) { return '<th style="border:1px solid #e2e8f0;padding:6px;background:#f1f5f9">' + ohEsc(L[c]) + '</th>'; }).join('') + '</tr>' +
+        ks.map(function (d) {
+            var o = r.days[d], c = function (a) { return a.length ? '<details><summary style="cursor:pointer;font-weight:700">' + a.length + '</summary><div style="text-align:left;font-size:12px;color:#475569">' + a.map(ohEsc).join('<br>') + '</div></details>' : '0'; };
+            return '<tr><td style="border:1px solid #e2e8f0;padding:6px;text-align:center">' + ohEsc(d) + '</td><td style="border:1px solid #e2e8f0;padding:6px;text-align:center">' + c(o.day) + '</td><td style="border:1px solid #e2e8f0;padding:6px;text-align:center">' + c(o.night) + '</td></tr>';
+        }).join('') + '</table></div></div>';
+    return h;
+}
 function elOpen() { ohView = 'elec'; ohReport = 0; ohRender(); }
 function elFile(inp) {
     var f = inp.files && inp.files[0]; if (!f) return;
