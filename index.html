@@ -29447,6 +29447,7 @@ function ohNamesLoad() {
    Saved at opsHub/itemScope/<f_id or r_n> = { dept, group }  (value '*' = all).
    No saved scope = shows everywhere (nothing disappears). Only the list is filtered, no saved data or calculation changes. */
 var ohIS = {};
+(function () { var st = document.createElement('style'); st.textContent = '#tab-opshub .oh-wrap:has(.ohsl) .oh-row{padding-bottom:30px}#tab-opshub .oh-wrap:has(.ohsb) .oh-row{padding-right:175px}'; document.head.appendChild(st); })();
 var OHS = { en: { bt: 'Belongs to...', ttl: 'This report belongs to', all: 'All', none: 'Everyone (no limit)', save: 'Save', cancel: 'Cancel', lb: 'Belongs to' }, zh: { bt: '归属...', ttl: '此报表属于', all: '全部', none: '所有人（不限制）', save: '保存', cancel: '取消', lb: '归属' }, km: { bt: 'ជាកម្មសិទ្ធិរបស់...', ttl: 'របាយការណ៍នេះជារបស់', all: 'ទាំងអស់', none: 'គ្រប់គ្នា (គ្មានដែនកំណត់)', save: 'រក្សាទុក', cancel: 'បោះបង់', lb: 'ជារបស់' } };
 function ohST() { return OHS[(typeof currentLang !== 'undefined' && OHS[currentLang]) ? currentLang : 'en']; }
 function ohVis(k) {
@@ -29455,8 +29456,8 @@ function ohVis(k) {
     return dOk && gOk;
 }
 function ohSBtn(k) {
-    var s = ohIS[k], lb = (s && s.dept) ? '<span style="position:absolute;left:66px;bottom:3px;font-size:10px;font-weight:700;color:#0b4a47;background:#d1fae5;border-radius:8px;padding:1px 8px;">' + ohEsc(ohLbl(s.dept) + ' / ' + ohLbl(s.group)) + '</span>' : '';
-    var b = (typeof mlIsAdminLoggedIn === 'function' && mlIsAdminLoggedIn()) ? '<button type="button" style="position:absolute;right:56px;top:50%;transform:translateY(-50%);height:38px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;cursor:pointer;font-size:11px;font-weight:700;padding:0 10px;" onclick="ohSOpen(\'' + k + '\')">' + ohEsc(ohST().bt) + '</button>' : '';
+    var s = ohIS[k], lb = (s && s.dept) ? '<span class="ohsl" style="position:absolute;left:66px;bottom:6px;font-size:10px;font-weight:700;color:#0b4a47;background:#d1fae5;border-radius:8px;padding:1px 8px;">' + ohEsc(ohLbl(s.dept) + ' / ' + ohLbl(s.group)) + '</span>' : '';
+    var b = (typeof mlIsAdminLoggedIn === 'function' && mlIsAdminLoggedIn()) ? '<button type="button" class="ohsb" style="position:absolute;right:56px;top:50%;transform:translateY(-50%);height:38px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;cursor:pointer;font-size:11px;font-weight:700;padding:0 10px;" onclick="ohSOpen(\'' + k + '\')">' + ohEsc(ohST().bt) + '</button>' : '';
     return lb + b;
 }
 function ohSOpen(k) {
@@ -30920,7 +30921,9 @@ function elMsg(it) { var s = t(it.key); Object.keys(it.p || {}).forEach(function
 /* ===== Operations Hub > Daily > Paper count =====
    Counts how many papers to print: one paper for each employee for each day they have a Day shift (M or F) or a Night shift (G).
    H shift is not counted. Reads the shift roster only, changes nothing. */
-var PP = { en: { name: 'Paper count', from: 'From', to: 'To', dept: 'Department', grp: 'Group', go: 'Count', day: 'Day shift', night: 'Night shift', tot: 'Total', papers: 'papers', date: 'Date', hint: 'One paper for each person for each day. H shift and resigned days are not counted.', none: 'No shifts found in this range.', bad: 'Choose From and To dates, From must not be after To.', names: 'Names', pick: '-- Choose --', all: 'All', days: 'days' }, zh: { name: '纸张数量', from: '从', to: '到', dept: '部门', grp: '小组', go: '计算', day: '白班', night: '夜班', tot: '合计', papers: '张', date: '日期', hint: '每人每天一张。H班和离职后的日子不计算。', none: '此范围内没有班次。', bad: '请选择开始和结束日期，开始不能晚于结束。', names: '名单', pick: '-- 请选择 --', all: '全部', days: '天' }, km: { name: 'រាប់ក្រដាស', from: 'ពី', to: 'ដល់', dept: 'នាយកដ្ឋាន', grp: 'ក្រុម', go: 'រាប់', day: 'វេនថ្ងៃ', night: 'វេនយប់', tot: 'សរុប', papers: 'សន្លឹក', date: 'កាលបរិច្ឆេទ', hint: 'មនុស្សម្នាក់ម្ដងក្រដាសមួយសន្លឹកក្នុងមួយថ្ងៃ។ វេន H និងថ្ងៃដែលបានឈប់ការងារមិនរាប់ទេ។', none: 'រកមិនឃើញវេនក្នុងចន្លោះនេះទេ។', bad: 'សូមជ្រើសថ្ងៃចាប់ផ្តើម និងថ្ងៃបញ្ចប់ ថ្ងៃចាប់ផ្តើមមិនអាចក្រោយថ្ងៃបញ្ចប់។', names: 'បញ្ជីឈ្មោះ', pick: '-- ជ្រើស --', all: 'ទាំងអស់', days: 'ថ្ងៃ' } };
+var PP = { en: { name: 'Paper count', from: 'From', to: 'To', dept: 'Department', grp: 'Group', go: 'Count', day: 'Day shift', night: 'Night shift', tot: 'Total', papers: 'papers', date: 'Date', hint: 'One paper for each person for each day. H shift and resigned days are not counted.', none: 'No shifts found in this range.', skipT: 'Employees who do not use paper', skipH: 'Tick the people who do not use paper. They are not counted. This is saved for next time.', skipN: 'not counted', days2: 'days', bad: 'Choose From and To dates, From must not be after To.', names: 'Names', pick: '-- Choose --', all: 'All', days: 'days' }, zh: { name: '纸张数量', from: '从', to: '到', dept: '部门', grp: '小组', go: '计算', day: '白班', night: '夜班', tot: '合计', papers: '张', date: '日期', hint: '每人每天一张。H班和离职后的日子不计算。', none: '此范围内没有班次。', skipT: '不使用纸张的员工', skipH: '勾选不使用纸张的人，他们不计算。下次会记住。', skipN: '不计算', days2: '天', bad: '请选择开始和结束日期，开始不能晚于结束。', names: '名单', pick: '-- 请选择 --', all: '全部', days: '天' }, km: { name: 'រាប់ក្រដាស', from: 'ពី', to: 'ដល់', dept: 'នាយកដ្ឋាន', grp: 'ក្រុម', go: 'រាប់', day: 'វេនថ្ងៃ', night: 'វេនយប់', tot: 'សរុប', papers: 'សន្លឹក', date: 'កាលបរិច្ឆេទ', hint: 'មនុស្សម្នាក់ម្ដងក្រដាសមួយសន្លឹកក្នុងមួយថ្ងៃ។ វេន H និងថ្ងៃដែលបានឈប់ការងារមិនរាប់ទេ។', none: 'រកមិនឃើញវេនក្នុងចន្លោះនេះទេ។', skipT: 'និយោជិតដែលមិនប្រើក្រដាស', skipH: 'ធីកអ្នកដែលមិនប្រើក្រដាស។ គេមិនត្រូវបានរាប់ទេ។ ការនេះត្រូវបានចងចាំសម្រាប់លើកក្រោយ។', skipN: 'មិនរាប់', days2: 'ថ្ងៃ', bad: 'សូមជ្រើសថ្ងៃចាប់ផ្តើម និងថ្ងៃបញ្ចប់ ថ្ងៃចាប់ផ្តើមមិនអាចក្រោយថ្ងៃបញ្ចប់។', names: 'បញ្ជីឈ្មោះ', pick: '-- ជ្រើស --', all: 'ទាំងអស់', days: 'ថ្ងៃ' } };
+var ppSkip = {};
+try { db.ref('opsHub/paperSkip').on('value', function (s) { var v = s.val(); ppSkip = (v && typeof v === 'object') ? v : {}; var tp = document.getElementById('tab-opshub'); if (tp && tp.classList.contains('active') && ohView === 'paper' && pp.res) ppCount(true); }, function () {}); } catch (e) {}
 var pp = { from: '', to: '', dept: null, group: null, res: null, err: '' };
 function ppT() { return PP[(typeof currentLang !== 'undefined' && PP[currentLang]) ? currentLang : 'en']; }
 function ppOpen() {
@@ -30930,8 +30933,12 @@ function ppOpen() {
     pp.res = null; pp.err = ''; ohView = 'paper'; ohReport = 0; ohRender();
 }
 function ppSet(k, v) { pp[k] = v; if (k === 'dept') pp.group = (v === OH_ALL) ? OH_ALL : ''; pp.res = null; pp.err = ''; ohRender(); }
-function ppCount() {
-    var L = ppT(); pp.err = ''; pp.res = null;
+function ppSkipSet(id, on) {
+    if (on) ppSkip[id] = true; else delete ppSkip[id]; ppCount(true);
+    try { db.ref('opsHub/paperSkip/' + id).set(on ? true : null).catch(function () { showToast(false, t('ohSavedLocal')); }); } catch (e) { showToast(false, t('ohSavedLocal')); }
+}
+function ppCount(keep) {
+    var L = ppT(); pp.err = ''; if (!keep) pp.res = null;
     if (!pp.from || !pp.to || pp.from > pp.to || !pp.dept || !pp.group) { pp.err = L.bad; ohRender(); return; }
     var inScope = {};
     employees.forEach(function (e) {
@@ -30939,7 +30946,7 @@ function ppCount() {
         var par = (typeof dgParentOf === 'function') ? dgParentOf(e.department) : '';
         if ((pp.dept === OH_ALL || par === pp.dept) && (pp.group === OH_ALL || e.department === pp.group)) inScope[String(e.id)] = e;
     });
-    var days = {}, seen = {}, ds = { day: 0, night: 0 };
+    var days = {}, seen = {}, ds = { day: 0, night: 0 }, emps = {}, skipped = 0;
     (shifts || []).forEach(function (sh) {
         if (!sh || !sh.date || sh.date < pp.from || sh.date > pp.to) return;
         var e = inScope[String(sh.empId)]; if (!e) return;
@@ -30947,9 +30954,11 @@ function ppCount() {
         if (e.status === 'Resigned' && e.resignedDate && sh.date > e.resignedDate) return;
         if (e.joinDate && sh.date < e.joinDate) return;
         var key = sh.empId + '|' + sh.date; if (seen[key]) return; seen[key] = 1;
+        var em = emps[e.id] = emps[e.id] || { id: e.id, name: nmFull(e), n: 0 }; em.n++;
+        if (ppSkip[String(e.id)]) { skipped++; return; }
         var o = days[sh.date] = days[sh.date] || { day: [], night: [] }; o[k].push(nmFull(e) + ' (' + e.id + ')'); ds[k]++;
     });
-    pp.res = { days: days, day: ds.day, night: ds.night };
+    pp.res = { days: days, day: ds.day, night: ds.night, emps: Object.keys(emps).map(function (k) { return emps[k]; }).sort(function (a, b) { return String(a.id).localeCompare(String(b.id), undefined, { numeric: true }); }), skipped: skipped };
     ohRender();
 }
 function ppHtml() {
@@ -30967,7 +30976,7 @@ function ppHtml() {
         (pp.err ? '<div style="color:#dc2626;font-weight:700;margin-top:10px">' + ohEsc(pp.err) + '</div>' : '') + '</div>';
     if (!pp.res) return h;
     var r = pp.res, ks = Object.keys(r.days).sort();
-    if (!ks.length) return h + '<div class="oh-card" style="max-width:1100px;margin:0 auto">' + ohEsc(L.none) + '</div>';
+    if (!ks.length && !r.emps.length) return h + '<div class="oh-card" style="max-width:1100px;margin:0 auto">' + ohEsc(L.none) + '</div>';
     var box = function (bg, lb, n) { return '<div style="flex:1;min-width:140px;border-radius:12px;padding:14px;text-align:center;color:#fff;background:' + bg + '"><div style="font-weight:700">' + ohEsc(lb) + '</div><div style="font-size:38px;font-weight:800;line-height:1.2">' + n + '</div><div style="font-size:12px;opacity:.9">' + ohEsc(L.papers) + '</div></div>'; };
     h += '<div class="oh-card" style="max-width:1100px;margin:0 auto 12px"><div style="display:flex;gap:10px;flex-wrap:wrap">' + box('#d97706', L.day, r.day) + box('#1e3a8a', L.night, r.night) + box('#0b4a47', L.tot, r.day + r.night) + '</div>' +
         '<div style="overflow:auto;margin-top:12px"><table style="border-collapse:collapse;width:100%;font-size:13px"><tr>' + ['date', 'day', 'night'].map(function (c) { return '<th style="border:1px solid #e2e8f0;padding:6px;background:#f1f5f9">' + ohEsc(L[c]) + '</th>'; }).join('') + '</tr>' +
@@ -30975,6 +30984,8 @@ function ppHtml() {
             var o = r.days[d], c = function (a) { return a.length ? '<details><summary style="cursor:pointer;font-weight:700">' + a.length + '</summary><div style="text-align:left;font-size:12px;color:#475569">' + a.map(ohEsc).join('<br>') + '</div></details>' : '0'; };
             return '<tr><td style="border:1px solid #e2e8f0;padding:6px;text-align:center">' + ohEsc(d) + '</td><td style="border:1px solid #e2e8f0;padding:6px;text-align:center">' + c(o.day) + '</td><td style="border:1px solid #e2e8f0;padding:6px;text-align:center">' + c(o.night) + '</td></tr>';
         }).join('') + '</table></div></div>';
+    h += '<div class="oh-card" style="max-width:1100px;margin:0 auto 12px"><div class="oh-h" style="margin-top:0">' + ohEsc(L.skipT) + (r.skipped ? ' <span style="font-size:12px;color:#92400e;font-weight:700">(' + r.skipped + ' ' + ohEsc(L.papers) + ' ' + ohEsc(L.skipN) + ')</span>' : '') + '</div><div style="color:#64748b;font-size:13px;margin-bottom:8px">' + ohEsc(L.skipH) + '</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px">' +
+        r.emps.map(function (e) { var on = !!ppSkip[String(e.id)]; return '<label style="display:flex;align-items:center;gap:8px;border:1px solid ' + (on ? '#f59e0b' : '#e2e8f0') + ';background:' + (on ? '#fef3c7' : '#fff') + ';border-radius:10px;padding:7px 10px;cursor:pointer;font-size:13px"><input type="checkbox" ' + (on ? 'checked ' : '') + 'onchange="ppSkipSet(\'' + ohEsc(String(e.id)) + '\',this.checked)"><span>' + ohEsc(e.name) + ' (' + ohEsc(String(e.id)) + ') <small style="color:#64748b">' + e.n + ' ' + ohEsc(L.days2) + '</small></span></label>'; }).join('') + '</div></div>';
     return h;
 }
 function elOpen() { ohView = 'elec'; ohReport = 0; ohRender(); }
