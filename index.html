@@ -29447,7 +29447,7 @@ function ohNamesLoad() {
    Saved at opsHub/itemScope/<f_id or r_n> = { dept, group }  (value '*' = all).
    No saved scope = shows everywhere (nothing disappears). Only the list is filtered, no saved data or calculation changes. */
 var ohIS = {};
-(function () { var st = document.createElement('style'); st.textContent = '#tab-opshub .oh-wrap:has(.ohsl) .oh-row{padding-bottom:30px}#tab-opshub .oh-wrap:has(.ohsb) .oh-row{padding-right:175px}'; document.head.appendChild(st); })();
+(function () { var st = document.createElement('style'); st.textContent = '#tab-opshub .oh-wrap:has(.ohsl) .oh-row{padding-bottom:30px}#tab-opshub .oh-wrap:has(.oh-pen) .oh-row{padding-right:60px}'; document.head.appendChild(st); })();
 var OHS = { en: { bt: 'Belongs to...', ttl: 'This report belongs to', all: 'All', none: 'Everyone (no limit)', save: 'Save', cancel: 'Cancel', lb: 'Belongs to' }, zh: { bt: '归属...', ttl: '此报表属于', all: '全部', none: '所有人（不限制）', save: '保存', cancel: '取消', lb: '归属' }, km: { bt: 'ជាកម្មសិទ្ធិរបស់...', ttl: 'របាយការណ៍នេះជារបស់', all: 'ទាំងអស់', none: 'គ្រប់គ្នា (គ្មានដែនកំណត់)', save: 'រក្សាទុក', cancel: 'បោះបង់', lb: 'ជារបស់' } };
 function ohST() { return OHS[(typeof currentLang !== 'undefined' && OHS[currentLang]) ? currentLang : 'en']; }
 function ohVis(k) {
@@ -29457,8 +29457,20 @@ function ohVis(k) {
 }
 function ohSBtn(k) {
     var s = ohIS[k], lb = (s && s.dept) ? '<span class="ohsl" style="position:absolute;left:66px;bottom:6px;font-size:10px;font-weight:700;color:#0b4a47;background:#d1fae5;border-radius:8px;padding:1px 8px;">' + ohEsc(ohLbl(s.dept) + ' / ' + ohLbl(s.group)) + '</span>' : '';
-    var b = (typeof mlIsAdminLoggedIn === 'function' && mlIsAdminLoggedIn()) ? '<button type="button" class="ohsb" style="position:absolute;right:56px;top:50%;transform:translateY(-50%);height:38px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;cursor:pointer;font-size:11px;font-weight:700;padding:0 10px;" onclick="ohSOpen(\'' + k + '\')">' + ohEsc(ohST().bt) + '</button>' : '';
+    var b = '';
     return lb + b;
+}
+function ohPen(k) {
+    var rn = function () { if (k.charAt(0) === 'f') ohRenameFolder(k.slice(2)); else ohRename(+k.slice(2)); };
+    if (!(typeof mlIsAdminLoggedIn === 'function' && mlIsAdminLoggedIn())) { rn(); return; }
+    var L = ohST(), old = document.getElementById('ohPBox'); if (old) old.remove();
+    var bx = document.createElement('div'); bx.id = 'ohPBox'; bx.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:14px;';
+    var bs = 'display:block;width:100%;padding:12px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;font-size:14px;color:#0b1d3a;';
+    bx.innerHTML = '<div style="background:#fff;border-radius:14px;padding:16px;width:100%;max-width:320px;box-shadow:0 10px 40px rgba(0,0,0,.3);"><button type="button" id="ohPR" style="' + bs + '">' + ohEsc(t('ohRename')) + '</button><button type="button" id="ohPB" style="' + bs + '">' + ohEsc(L.bt) + '</button><button type="button" id="ohPC" style="' + bs + 'margin-bottom:0;font-weight:500;color:#64748b;">' + ohEsc(L.cancel) + '</button></div>';
+    document.body.appendChild(bx);
+    document.getElementById('ohPC').onclick = function () { bx.remove(); };
+    document.getElementById('ohPR').onclick = function () { bx.remove(); rn(); };
+    document.getElementById('ohPB').onclick = function () { bx.remove(); ohSOpen(k); };
 }
 function ohSOpen(k) {
     var L = ohST(), cur = ohIS[k] || {}, old = document.getElementById('ohSBox'); if (old) old.remove();
@@ -29543,12 +29555,12 @@ function ohRender() {
     } else if (ohView === 'folders') {
         bt.textContent = t('ohBack'); tt.textContent = t('ohStock');
         var fr = OH_FOLDERS.filter(function (f) { return f.grp === ohFGrp && ohVis('f_' + f.id); }).map(function (f) { var nm = ohFolderName(f.id), zh = f.id === 'paper' ? '' : t('ohFold_' + f.id + '_zh');
-            return '<div class="oh-wrap"><button type="button" class="oh-row" onclick="ohOpenFolder(\'' + f.id + '\')"><span class="oh-num" style="background:' + f.col + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="oh-rn">' + ohEsc(nm) + (zh && zh !== nm ? '<small style="display:block;font-weight:500;color:#64748b;font-size:12px">' + ohEsc(zh) + '</small>' : '') + '</span></button><button type="button" class="oh-pen" aria-label="' + ohEsc(t('ohRename')) + '" onclick="ohRenameFolder(\'' + f.id + '\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' + ohSBtn('f_' + f.id) + '</div>'; }).join('');
+            return '<div class="oh-wrap"><button type="button" class="oh-row" onclick="ohOpenFolder(\'' + f.id + '\')"><span class="oh-num" style="background:' + f.col + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="oh-rn">' + ohEsc(nm) + (zh && zh !== nm ? '<small style="display:block;font-weight:500;color:#64748b;font-size:12px">' + ohEsc(zh) + '</small>' : '') + '</span></button><button type="button" class="oh-pen" aria-label="' + ohEsc(t('ohRename')) + '" onclick="ohPen(\'f_' + f.id + '\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' + ohSBtn('f_' + f.id) + '</div>'; }).join('');
         h = ohChips() + '<div class="oh-h">' + ohEsc(t('ohFolderChoose')) + '</div><div class="oh-fold">' + fr + '</div>';
     } else if (ohView === 'stock') {
         bt.textContent = t('navOpsHub'); tt.textContent = t('ohStock');
         var rows = '';
-        for (var n = 1; n <= 8; n++) if (ohVis('r_' + n)) rows += '<div class="oh-wrap"><button type="button" class="oh-row" onclick="ohOpenReport(' + n + ')"><span class="oh-num" style="background:' + OH_COL[n - 1] + '">' + n + '</span><span class="oh-rn">' + ohEsc(ohName(n)) + '<small style="display:block;font-weight:400;font-size:12px;opacity:.7">' + ohEsc(t('ohD' + n)) + '</small></span>' + ohChip('r' + n) + '</button><button type="button" class="oh-pen" aria-label="' + ohEsc(t('ohRename')) + '" onclick="ohRename(' + n + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' + ohSBtn('r_' + n) + '</div>';
+        for (var n = 1; n <= 8; n++) if (ohVis('r_' + n)) rows += '<div class="oh-wrap"><button type="button" class="oh-row" onclick="ohOpenReport(' + n + ')"><span class="oh-num" style="background:' + OH_COL[n - 1] + '">' + n + '</span><span class="oh-rn">' + ohEsc(ohName(n)) + '<small style="display:block;font-weight:400;font-size:12px;opacity:.7">' + ohEsc(t('ohD' + n)) + '</small></span>' + ohChip('r' + n) + '</button><button type="button" class="oh-pen" aria-label="' + ohEsc(t('ohRename')) + '" onclick="ohPen(\'r_' + n + '\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' + ohSBtn('r_' + n) + '</div>';
         h = ohChips() + '<div id="ohUpCard">' + ohUHtml() + '</div>' + ohGuideHtml() + '<div class="oh-h">' + ohEsc(t('ohStockChoose')) + '</div><div class="oh-list">' + rows + '</div><div class="oh-note">' + ohNote('ohRNote') + '</div>';
     } else if (ohView === 'wiz') {
         bt.textContent = t('ohBack'); tt.textContent = t('ohStock');
@@ -30921,7 +30933,7 @@ function elMsg(it) { var s = t(it.key); Object.keys(it.p || {}).forEach(function
 /* ===== Operations Hub > Daily > Paper count =====
    Counts how many papers to print: one paper for each employee for each day they have a Day shift (M or F) or a Night shift (G).
    H shift is not counted. Reads the shift roster only, changes nothing. */
-var PP = { en: { name: 'Paper count', from: 'From', to: 'To', dept: 'Department', grp: 'Group', go: 'Count', day: 'Day shift', night: 'Night shift', tot: 'Total', papers: 'papers', date: 'Date', hint: 'One paper for each person for each day. H shift and resigned days are not counted.', none: 'No shifts found in this range.', skipT: 'Employees who do not use paper', skipH: 'Tick the people who do not use paper. They are not counted. This is saved for next time.', skipN: 'not counted', days2: 'days', bad: 'Choose From and To dates, From must not be after To.', names: 'Names', pick: '-- Choose --', all: 'All', days: 'days' }, zh: { name: '纸张数量', from: '从', to: '到', dept: '部门', grp: '小组', go: '计算', day: '白班', night: '夜班', tot: '合计', papers: '张', date: '日期', hint: '每人每天一张。H班和离职后的日子不计算。', none: '此范围内没有班次。', skipT: '不使用纸张的员工', skipH: '勾选不使用纸张的人，他们不计算。下次会记住。', skipN: '不计算', days2: '天', bad: '请选择开始和结束日期，开始不能晚于结束。', names: '名单', pick: '-- 请选择 --', all: '全部', days: '天' }, km: { name: 'រាប់ក្រដាស', from: 'ពី', to: 'ដល់', dept: 'នាយកដ្ឋាន', grp: 'ក្រុម', go: 'រាប់', day: 'វេនថ្ងៃ', night: 'វេនយប់', tot: 'សរុប', papers: 'សន្លឹក', date: 'កាលបរិច្ឆេទ', hint: 'មនុស្សម្នាក់ម្ដងក្រដាសមួយសន្លឹកក្នុងមួយថ្ងៃ។ វេន H និងថ្ងៃដែលបានឈប់ការងារមិនរាប់ទេ។', none: 'រកមិនឃើញវេនក្នុងចន្លោះនេះទេ។', skipT: 'និយោជិតដែលមិនប្រើក្រដាស', skipH: 'ធីកអ្នកដែលមិនប្រើក្រដាស។ គេមិនត្រូវបានរាប់ទេ។ ការនេះត្រូវបានចងចាំសម្រាប់លើកក្រោយ។', skipN: 'មិនរាប់', days2: 'ថ្ងៃ', bad: 'សូមជ្រើសថ្ងៃចាប់ផ្តើម និងថ្ងៃបញ្ចប់ ថ្ងៃចាប់ផ្តើមមិនអាចក្រោយថ្ងៃបញ្ចប់។', names: 'បញ្ជីឈ្មោះ', pick: '-- ជ្រើស --', all: 'ទាំងអស់', days: 'ថ្ងៃ' } };
+var PP = { en: { name: 'Paper count', from: 'From', to: 'To', dept: 'Department', grp: 'Group', go: 'Count', day: 'Day shift', night: 'Night shift', tot: 'Total', papers: 'papers', date: 'Date', hint: 'One paper for each person for each day. H shift and resigned days are not counted.', none: 'No shifts found in this range.', skipB: 'Not counted...', skipT: 'Employees who do not use paper', skipH: 'Tick the people who do not use paper. They are not counted. This is saved for next time.', skipN: 'not counted', days2: 'days', bad: 'Choose From and To dates, From must not be after To.', names: 'Names', pick: '-- Choose --', all: 'All', days: 'days' }, zh: { name: '纸张数量', from: '从', to: '到', dept: '部门', grp: '小组', go: '计算', day: '白班', night: '夜班', tot: '合计', papers: '张', date: '日期', hint: '每人每天一张。H班和离职后的日子不计算。', none: '此范围内没有班次。', skipB: '不计算...', skipT: '不使用纸张的员工', skipH: '勾选不使用纸张的人，他们不计算。下次会记住。', skipN: '不计算', days2: '天', bad: '请选择开始和结束日期，开始不能晚于结束。', names: '名单', pick: '-- 请选择 --', all: '全部', days: '天' }, km: { name: 'រាប់ក្រដាស', from: 'ពី', to: 'ដល់', dept: 'នាយកដ្ឋាន', grp: 'ក្រុម', go: 'រាប់', day: 'វេនថ្ងៃ', night: 'វេនយប់', tot: 'សរុប', papers: 'សន្លឹក', date: 'កាលបរិច្ឆេទ', hint: 'មនុស្សម្នាក់ម្ដងក្រដាសមួយសន្លឹកក្នុងមួយថ្ងៃ។ វេន H និងថ្ងៃដែលបានឈប់ការងារមិនរាប់ទេ។', none: 'រកមិនឃើញវេនក្នុងចន្លោះនេះទេ។', skipB: 'មិនរាប់...', skipT: 'និយោជិតដែលមិនប្រើក្រដាស', skipH: 'ធីកអ្នកដែលមិនប្រើក្រដាស។ គេមិនត្រូវបានរាប់ទេ។ ការនេះត្រូវបានចងចាំសម្រាប់លើកក្រោយ។', skipN: 'មិនរាប់', days2: 'ថ្ងៃ', bad: 'សូមជ្រើសថ្ងៃចាប់ផ្តើម និងថ្ងៃបញ្ចប់ ថ្ងៃចាប់ផ្តើមមិនអាចក្រោយថ្ងៃបញ្ចប់។', names: 'បញ្ជីឈ្មោះ', pick: '-- ជ្រើស --', all: 'ទាំងអស់', days: 'ថ្ងៃ' } };
 var ppSkip = {};
 try { db.ref('opsHub/paperSkip').on('value', function (s) { var v = s.val(); ppSkip = (v && typeof v === 'object') ? v : {}; var tp = document.getElementById('tab-opshub'); if (tp && tp.classList.contains('active') && ohView === 'paper' && pp.res) ppCount(true); }, function () {}); } catch (e) {}
 var pp = { from: '', to: '', dept: null, group: null, res: null, err: '' };
@@ -30933,6 +30945,16 @@ function ppOpen() {
     pp.res = null; pp.err = ''; ohView = 'paper'; ohReport = 0; ohRender();
 }
 function ppSet(k, v) { pp[k] = v; if (k === 'dept') pp.group = (v === OH_ALL) ? OH_ALL : ''; pp.res = null; pp.err = ''; ohRender(); }
+function ppSkipOpen() {
+    var L = ppT(); if (!pp.res) { ppCount(true); } if (!pp.res) return;
+    var old = document.getElementById('ppSBox'); if (old) old.remove();
+    var bx = document.createElement('div'); bx.id = 'ppSBox'; bx.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:14px;';
+    var rows = pp.res.emps.map(function (e) { var on = !!ppSkip[String(e.id)]; return '<label style="display:flex;align-items:center;gap:8px;border:1px solid ' + (on ? '#f59e0b' : '#e2e8f0') + ';background:' + (on ? '#fef3c7' : '#fff') + ';border-radius:10px;padding:7px 10px;cursor:pointer;font-size:13px;margin-bottom:5px"><input type="checkbox" ' + (on ? 'checked ' : '') + 'data-id="' + ohEsc(String(e.id)) + '"><span>' + ohEsc(e.name) + ' (' + ohEsc(String(e.id)) + ') <small style="color:#64748b">' + e.n + ' ' + ohEsc(L.days2) + '</small></span></label>'; }).join('');
+    bx.innerHTML = '<div style="background:#fff;border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3);"><div style="font-weight:800;color:#0b1d3a;margin-bottom:4px">' + ohEsc(L.skipT) + '</div><div style="color:#64748b;font-size:12px;margin-bottom:10px">' + ohEsc(L.skipH) + '</div><div style="overflow:auto;flex:1">' + (rows || '<div style="color:#64748b">' + ohEsc(L.none) + '</div>') + '</div><button type="button" id="ppSX" style="margin-top:10px;align-self:flex-end;padding:8px 18px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer">OK</button></div>';
+    document.body.appendChild(bx);
+    bx.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.onchange = function () { var lb = c.parentNode; lb.style.background = c.checked ? '#fef3c7' : '#fff'; lb.style.borderColor = c.checked ? '#f59e0b' : '#e2e8f0'; ppSkipSet(c.getAttribute('data-id'), c.checked); }; });
+    document.getElementById('ppSX').onclick = function () { bx.remove(); };
+}
 function ppSkipSet(id, on) {
     if (on) ppSkip[id] = true; else delete ppSkip[id]; ppCount(true);
     try { db.ref('opsHub/paperSkip/' + id).set(on ? true : null).catch(function () { showToast(false, t('ohSavedLocal')); }); } catch (e) { showToast(false, t('ohSavedLocal')); }
@@ -30972,7 +30994,8 @@ function ppHtml() {
         '<div><div class="oh-lbl">' + ohEsc(L.to) + '</div><input type="date" ' + inp + ' value="' + ohEsc(pp.to) + '" onchange="ppSet(\'to\',this.value)"></div>' +
         '<div><div class="oh-lbl">' + ohEsc(L.dept) + '</div><select ' + inp + ' onchange="ppSet(\'dept\',this.value)">' + dOpts + '</select></div>' +
         '<div><div class="oh-lbl">' + ohEsc(L.grp) + '</div><select ' + inp + ' onchange="ppSet(\'group\',this.value)">' + gOpts + '</select></div>' +
-        '<button type="button" class="oh-go" style="margin:0" onclick="ppCount()">' + ohEsc(L.go) + '</button></div>' +
+        '<button type="button" class="oh-go" style="margin:0;width:auto;min-height:38px;padding:0 20px;font-size:14px" onclick="ppCount()">' + ohEsc(L.go) + '</button>' +
+        '<button type="button" style="min-height:38px;padding:0 12px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#334155;cursor:pointer" onclick="ppSkipOpen()">' + ohEsc(L.skipB) + (Object.keys(ppSkip).length ? ' (' + Object.keys(ppSkip).length + ')' : '') + '</button></div>' +
         (pp.err ? '<div style="color:#dc2626;font-weight:700;margin-top:10px">' + ohEsc(pp.err) + '</div>' : '') + '</div>';
     if (!pp.res) return h;
     var r = pp.res, ks = Object.keys(r.days).sort();
@@ -30984,8 +31007,6 @@ function ppHtml() {
             var o = r.days[d], c = function (a) { return a.length ? '<details><summary style="cursor:pointer;font-weight:700">' + a.length + '</summary><div style="text-align:left;font-size:12px;color:#475569">' + a.map(ohEsc).join('<br>') + '</div></details>' : '0'; };
             return '<tr><td style="border:1px solid #e2e8f0;padding:6px;text-align:center">' + ohEsc(d) + '</td><td style="border:1px solid #e2e8f0;padding:6px;text-align:center">' + c(o.day) + '</td><td style="border:1px solid #e2e8f0;padding:6px;text-align:center">' + c(o.night) + '</td></tr>';
         }).join('') + '</table></div></div>';
-    h += '<div class="oh-card" style="max-width:1100px;margin:0 auto 12px"><div class="oh-h" style="margin-top:0">' + ohEsc(L.skipT) + (r.skipped ? ' <span style="font-size:12px;color:#92400e;font-weight:700">(' + r.skipped + ' ' + ohEsc(L.papers) + ' ' + ohEsc(L.skipN) + ')</span>' : '') + '</div><div style="color:#64748b;font-size:13px;margin-bottom:8px">' + ohEsc(L.skipH) + '</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px">' +
-        r.emps.map(function (e) { var on = !!ppSkip[String(e.id)]; return '<label style="display:flex;align-items:center;gap:8px;border:1px solid ' + (on ? '#f59e0b' : '#e2e8f0') + ';background:' + (on ? '#fef3c7' : '#fff') + ';border-radius:10px;padding:7px 10px;cursor:pointer;font-size:13px"><input type="checkbox" ' + (on ? 'checked ' : '') + 'onchange="ppSkipSet(\'' + ohEsc(String(e.id)) + '\',this.checked)"><span>' + ohEsc(e.name) + ' (' + ohEsc(String(e.id)) + ') <small style="color:#64748b">' + e.n + ' ' + ohEsc(L.days2) + '</small></span></label>'; }).join('') + '</div></div>';
     return h;
 }
 function elOpen() { ohView = 'elec'; ohReport = 0; ohRender(); }
