@@ -32335,7 +32335,7 @@ function elExport() {
     '.vbWrap .vbB.o{background:#ffe6d6;color:#f2711c;cursor:pointer;font-weight:600}',
     '.vbWrap .vbB.o:hover{background:#ffd9c0}',
     'html.fr-col #frSide .vbWrap{display:none}',
-    '#verFloat{position:fixed;left:10px;bottom:8px;z-index:60;background:rgba(255,255,255,.92);border:1px solid #e2e8f0;border-radius:10px;padding:5px 10px;box-shadow:0 2px 8px rgba(15,23,42,.1)}',
+    '#verFloat{display:block;padding:14px 18px 20px;margin:0;clear:both}#verFloat .vbWrap{flex:none}html.dock #verFloat .vbT{color:#fff}',
     'html.fresh.fr-in #verFloat{display:none}',
     '#frSide .fr-bot{justify-content:space-between;align-items:center;padding-left:8px;gap:2px}#frSide .fr-bot .fr-tgl{flex:none;width:32px;min-height:32px;padding:0}',
     '#frDrw .vbWrap{padding:14px 12px}',
@@ -32376,6 +32376,9 @@ function elExport() {
     var fl = document.getElementById('verFloat');
     if (!fl) { fl = document.createElement('div'); fl.id = 'verFloat'; document.body.appendChild(fl); }
     if (fl.getAttribute('data-h') !== h) { fl.innerHTML = h; fl.setAttribute('data-h', h); }
+    var inApp = false; try { var ca = document.getElementById('chooserApp'), aa = document.getElementById('adminApp'); inApp = (aa && aa.offsetParent !== null) || (!(ca && ca.offsetParent !== null) && (sessionStorage.getItem('isLoggedIn') === 'true' || !!sessionStorage.getItem('empLoggedInId'))); } catch (e) {}
+    fl.style.display = inApp ? '' : 'none';
+    Array.prototype.forEach.call(document.querySelectorAll('.hrft .v'), function (v) { var s = 'Version ' + CUR; if (v.textContent !== s) v.textContent = s; });
     if (stale() && !document.getElementById('vuBg')) showMust();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-vb="up"]'); if (b) doUpdate(); });
@@ -32439,7 +32442,9 @@ function elExport() {
   }
   function boot() {
     try { if (/[?&]_v=|[?&]_u=|[?&]_c=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-    put(); setInterval(put, 1500); check(); setInterval(check, 300000);
+    put(); setInterval(put, 1500);
+    try { var q = 0, mo = new MutationObserver(function () { if (q) return; q = 1; requestAnimationFrame(function () { q = 0; put(); }); }); mo.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    check(); setInterval(check, 300000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
     setTimeout(checkNews, 1500);
   }
