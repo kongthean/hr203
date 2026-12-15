@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="8.01">
+ <meta name="app-version" content="8.02">
  <meta name="app-date" content="2026-12-15">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -32293,7 +32293,9 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">
-[{"v":"8.01","date":"2026-12-15","items":[
+[{"v":"8.02","date":"2026-12-15","items":[
+{"ic":"ver","en":["Update only when you choose","Your version stays the same until you tap Update Now, like a phone app. Important updates can be required by the administrator."],"km":["អាប់ដេតតែពេលអ្នកជ្រើសរើស","កំណែរបស់អ្នកនៅដដែលរហូតដល់ចុច Update Now ដូចកម្មវិធីលើទូរស័ព្ទ។ អ្នកគ្រប់គ្រងអាចតម្រូវការអាប់ដេតសំខាន់ៗ។"],"zh":["由你选择何时更新","在点击“立即更新”之前，你的版本保持不变，就像手机应用一样。重要更新可由管理员强制要求。"]}
+]},{"v":"8.01","date":"2026-12-15","items":[
 {"ic":"dock","en":["New Dock theme","A new look with folders and a clean desktop. Choose it in Settings > Appearance. Fresh is still the default."],"km":["រចនាបថ Dock ថ្មី","រូបរាងថ្មី មានថតឯកសារ និងអេក្រង់ស្អាត។ ជ្រើសរើសក្នុង ការកំណត់ > រូបរាង។ Fresh នៅតែជាលំនាំដើម។"],"zh":["全新程序坞主题","全新外观，带文件夹和简洁桌面。可在 设置 > 外观 中选择。默认仍是清新主题。"]},
 {"ic":"star","en":["Better dashboard spacing","More space between the shortcut buttons card and the cards above and below it."],"km":["គម្លាតផ្ទាំងគ្រប់គ្រងកាន់តែល្អ","មានចន្លោះច្រើនជាងមុនរវាងកាតប៊ូតុងផ្លូវកាត់ និងកាតខាងលើ និងខាងក្រោម។"],"zh":["更好的仪表板间距","快捷按钮卡片与上下卡片之间的间距更大。"]},
 {"ic":"ver","en":["Maintenance updated","The Owner Maintenance page now lists every service and button, and can set Dock as a default theme."],"km":["ទំព័រថែទាំត្រូវបានអាប់ដេត","ទំព័រថែទាំរបស់ម្ចាស់ បង្ហាញសេវា និងប៊ូតុងទាំងអស់ ហើយអាចកំណត់ Dock ជារចនាបថលំនាំដើម។"],"zh":["维护页面已更新","所有者维护页面现在列出所有服务和按钮，并可将程序坞设为默认主题。"]}
@@ -32311,11 +32313,11 @@ function elExport() {
 (function () {
   var CUR = (document.querySelector('meta[name="app-version"]') || {}).content || '0';
   var CUR_D = (document.querySelector('meta[name="app-date"]') || {}).content || '';
-  var LOCK_DAYS = 90, latest = null, busy = false;
+  var LOCK_DAYS = 90, latest = null, busy = false, reqV = '';
   var D = {
-    en: { ver: 'Version', latest: 'Latest', upd: 'Update Now', upT: 'Updating to Version ', wait: 'Please do not close this page', dl: 'Downloading...', fin: 'Almost done...', wnT: 'What\'s new in ', wnS: 'Updated ', go: 'Continue', reqT: 'Update required', reqS: 'Your version is more than 3 months old.', reqW: 'You cannot continue until you update.', fail: 'Could not update. Check the internet and try again.', retry: 'Try again', ready: ' is ready' },
-    km: { ver: 'កំណែ', latest: 'ថ្មីបំផុត', upd: 'Update Now', upT: 'កំពុងអាប់ដេតទៅកំណែ ', wait: 'សូមកុំបិទទំព័រនេះ', dl: 'កំពុងទាញយក...', fin: 'ជិតរួចហើយ...', wnT: 'អ្វីថ្មីក្នុងកំណែ ', wnS: 'អាប់ដេតនៅ ', go: 'បន្ត', reqT: 'ត្រូវតែអាប់ដេត', reqS: 'កំណែរបស់អ្នកចាស់ជាង ៣ ខែ។', reqW: 'អ្នកមិនអាចបន្តបានទេ លុះត្រាតែអាប់ដេត។', fail: 'អាប់ដេតមិនបាន។ សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្តងទៀត។', retry: 'ព្យាយាមម្តងទៀត', ready: ' រួចរាល់' },
-    zh: { ver: '版本', latest: '最新', upd: '立即更新', upT: '正在更新到版本 ', wait: '请不要关闭此页面', dl: '下载中...', fin: '即将完成...', wnT: '新功能 ', wnS: '更新于 ', go: '继续', reqT: '需要更新', reqS: '你的版本已超过 3 个月。', reqW: '更新后才能继续使用。', fail: '更新失败。请检查网络后重试。', retry: '重试', ready: ' 已就绪' }
+    en: { ver: 'Version', latest: 'Latest', upd: 'Update Now', upT: 'Updating to Version ', wait: 'Please do not close this page', dl: 'Downloading...', fin: 'Almost done...', wnT: 'What\'s new in ', wnS: 'Updated ', go: 'Continue', reqT: 'Update required', reqS: 'Your version is more than 3 months old.', reqW: 'You cannot continue until you update.', reqO: 'The administrator requires everyone to update now.', fail: 'Could not update. Check the internet and try again.', retry: 'Try again', ready: ' is ready' },
+    km: { ver: 'កំណែ', latest: 'ថ្មីបំផុត', upd: 'Update Now', upT: 'កំពុងអាប់ដេតទៅកំណែ ', wait: 'សូមកុំបិទទំព័រនេះ', dl: 'កំពុងទាញយក...', fin: 'ជិតរួចហើយ...', wnT: 'អ្វីថ្មីក្នុងកំណែ ', wnS: 'អាប់ដេតនៅ ', go: 'បន្ត', reqT: 'ត្រូវតែអាប់ដេត', reqS: 'កំណែរបស់អ្នកចាស់ជាង ៣ ខែ។', reqW: 'អ្នកមិនអាចបន្តបានទេ លុះត្រាតែអាប់ដេត។', reqO: 'អ្នកគ្រប់គ្រងតម្រូវឱ្យគ្រប់គ្នាអាប់ដេតឥឡូវនេះ។', fail: 'អាប់ដេតមិនបាន។ សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្តងទៀត។', retry: 'ព្យាយាមម្តងទៀត', ready: ' រួចរាល់' },
+    zh: { ver: '版本', latest: '最新', upd: '立即更新', upT: '正在更新到版本 ', wait: '请不要关闭此页面', dl: '下载中...', fin: '即将完成...', wnT: '新功能 ', wnS: '更新于 ', go: '继续', reqT: '需要更新', reqS: '你的版本已超过 3 个月。', reqW: '更新后才能继续使用。', reqO: '管理员要求所有人立即更新。', fail: '更新失败。请检查网络后重试。', retry: '重试', ready: ' 已就绪' }
   };
   function lg() { try { return (typeof currentLang === 'string' && D[currentLang]) ? currentLang : 'en'; } catch (e) { return 'en'; } }
   function T(k) { return D[lg()][k]; }
@@ -32323,7 +32325,8 @@ function elExport() {
   function num(v) { return parseFloat(v) || 0; }
   function days(a) { var t = Date.parse(a); return isNaN(t) ? 0 : (Date.now() - t) / 864e5; }
   function stale() { return !!(latest && num(latest.v) > num(CUR) && days(CUR_D) > LOCK_DAYS); }
-  function newer() { return !!(latest && num(latest.v) > num(CUR)); }
+  function required() { return !!(reqV && num(reqV) > num(CUR)); }
+  function newer() { return !!((latest && num(latest.v) > num(CUR)) || required()); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   var css = document.createElement('style');
@@ -32379,7 +32382,9 @@ function elExport() {
     var inApp = false; try { var ca = document.getElementById('chooserApp'), aa = document.getElementById('adminApp'); inApp = (aa && aa.offsetParent !== null) || (!(ca && ca.offsetParent !== null) && (sessionStorage.getItem('isLoggedIn') === 'true' || !!sessionStorage.getItem('empLoggedInId'))); } catch (e) {}
     fl.style.display = inApp ? '' : 'none';
     Array.prototype.forEach.call(document.querySelectorAll('.hrft .v'), function (v) { var s = 'Version ' + CUR; if (v.textContent !== s) v.textContent = s; });
-    if (stale() && !document.getElementById('vuBg')) showMust();
+    var ov = document.getElementById('vuBg');
+    if ((stale() || required()) && !ov) showMust();
+    else if (ov && ov.getAttribute('data-must') === '1' && !busy && !stale() && !required()) ov.remove();
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-vb="up"]'); if (b) doUpdate(); });
 
@@ -32388,7 +32393,8 @@ function elExport() {
     o.innerHTML = '<div id="vuBox" class="' + cls + '">' + html + '</div>'; return o;
   }
   function showMust() {
-    overlay('warn', LG + '<h3>' + T('reqT') + '</h3><div class="vuS">' + T('reqS') + '</div><div class="vuW">' + T('reqW') + '</div><button type="button" class="vuBtn" data-vb="up">' + T('upd') + '</button>');
+    var ov = overlay('warn', LG + '<h3>' + T('reqT') + '</h3><div class="vuS">' + T(required() ? 'reqO' : 'reqS') + '</div><div class="vuW">' + T('reqW') + '</div><button type="button" class="vuBtn" data-vb="up">' + T('upd') + '</button>');
+    ov.setAttribute('data-must', '1');
   }
   function doUpdate() {
     if (busy) return; busy = true;
@@ -32405,9 +32411,17 @@ function elExport() {
       return (function pump() { return rd.read().then(function (x) { if (x.done) return; got += x.value.length; set(Math.min(90, got / total * 90)); return pump(); }); })();
     }).then(function () {
       set(92);
+      var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+      if (sw) {
+        return new Promise(function (ok) {
+          var ch = new MessageChannel(), done = false;
+          ch.port1.onmessage = function () { if (!done) { done = true; ok(); } };
+          setTimeout(function () { if (!done) { done = true; ok(); } }, 10000);
+          sw.postMessage({ type: 'apply' }, [ch.port2]);
+        });
+      }
       var jobs = [];
       try { if (window.caches && caches.keys) jobs.push(caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); })); } catch (e) {}
-      try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); })); } catch (e) {}
       return Promise.all(jobs);
     }).then(function () {
       set(100);
@@ -32415,7 +32429,7 @@ function elExport() {
       setTimeout(function () { location.replace(location.pathname + '?_v=' + encodeURIComponent(nv) + '&_t=' + Date.now() + location.hash); }, 500);
     }).catch(function () {
       busy = false;
-      overlay(stale() ? 'warn' : '', LG + '<h3>' + T('fail') + '</h3><button type="button" class="vuBtn" data-vb="up">' + T('retry') + '</button>');
+      overlay((stale() || required()) ? 'warn' : '', LG + '<h3>' + T('fail') + '</h3><button type="button" class="vuBtn" data-vb="up">' + T('retry') + '</button>');
     });
   }
 
@@ -32440,15 +32454,29 @@ function elExport() {
       if (v) { latest = { v: v[1], d: d ? d[1] : '' }; put(); }
     }).catch(function () {});
   }
+  function regSW() {
+    try {
+      if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+      if (/[?&]nosw=1/.test(location.search)) { navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (x) { x.unregister(); }); }); return; }
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    } catch (e) {}
+  }
+  function pollReq() {
+    try {
+      if (typeof db === 'undefined' || !db.ref) return;
+      db.ref('appUpdate/required').once('value').then(function (sn) { var v = sn.val(); reqV = (v && v.v) ? String(v.v) : ''; put(); }, function () {});
+    } catch (e) {}
+  }
   function boot() {
     try { if (/[?&]_v=|[?&]_u=|[?&]_c=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
     put(); setInterval(put, 1500);
     try { var q = 0, mo = new MutationObserver(function () { if (q) return; q = 1; requestAnimationFrame(function () { q = 0; put(); }); }); mo.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     check(); setInterval(check, 300000);
+    regSW(); setTimeout(pollReq, 4000); setTimeout(pollReq, 12000); setInterval(pollReq, 45000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
     setTimeout(checkNews, 1500);
   }
-  window.appVer = { cur: CUR, check: check, put: put };
+  window.appVer = { cur: CUR, check: check, put: put, setReq: function (v) { reqV = v || ''; put(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
