@@ -31192,11 +31192,11 @@ function elExport() {
   /* Default look per system comes from Maintenance > Theme (saved in uiCfg). A person's own choice is kept per system. */
   function sysId() { try { return sessionStorage.getItem('loggedInRole') === 'hr' ? 'hr' : 'admin'; } catch (e) { return 'admin'; } }
   function cfg() { try { return JSON.parse(localStorage.getItem('uiCfg') || '{}') || {}; } catch (e) { return {}; } }
-  function forced() { var c = cfg()[sysId()]; return c && c.lock ? (c.def === 'fresh' ? 'fresh' : 'classic') : ''; }
+  function forced() { var c = cfg()[sysId()]; return c && c.lock ? ((c.def === 'fresh' || c.def === 'dock') ? c.def : 'classic') : ''; }
   function gOk() { return !window.__uiGate || window.__uiGate.ok(); }
   function get() {
     if (!gOk()) return 'classic';
-    var s = sysId(), c = cfg()[s] || {}, def = c.def === 'fresh' ? 'fresh' : 'classic';
+    var s = sysId(), c = cfg()[s] || {}, def = (c.def === 'fresh' || c.def === 'dock') ? c.def : 'classic';
     if (c.lock) return def;
     var u = null; try { u = localStorage.getItem('uiTheme.' + s) || localStorage.getItem(KEY); } catch (e) {}
     return u === 'fresh' || u === 'classic' || u === 'dock' ? u : def;
@@ -32073,7 +32073,7 @@ function elExport() {
   try {
     if (typeof db !== 'undefined') db.ref('uiTheme').on('value', function (sn) {
       var d = sn.val() || {}, o = {};
-      Object.keys(d).forEach(function (k) { if (k.charAt(0) !== '_' && d[k]) o[k] = { def: d[k].def === 'fresh' ? 'fresh' : 'classic', lock: d[k].lock === true }; });
+      Object.keys(d).forEach(function (k) { if (k.charAt(0) !== '_' && d[k]) o[k] = { def: (d[k].def === 'fresh' || d[k].def === 'dock') ? d[k].def : 'classic', lock: d[k].lock === true }; });
       try { localStorage.setItem('uiCfg', JSON.stringify(o)); } catch (e) {}
       sync2(); try { paint(); refresh(true); repage(); icons(); menuRow(); stick(); mmPaging(); } catch (e) {}
     });
