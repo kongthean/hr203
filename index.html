@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.12">
+ <meta name="app-version" content="9.13">
  <meta name="app-date" content="2026-12-16">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -1139,7 +1139,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          </div>
          <div class="form-group">
              <label data-i18n="lblReqType">Type of Request</label>
-             <select id="reqType" required>
+             <select id="reqType" required onchange="onReqTypeChange()">
                  <option value="" data-i18n="reqTypeChoose">-- Select --</option>
                  <option value="Check Annual Leave" data-i18n="reqTypeAnnual">Check Annual Leave</option>
                  <option value="Update Personal Information" data-i18n="reqTypePersonalInfo">Update Personal Information</option>
@@ -1148,6 +1148,11 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
                 <option value="Makeup Attendance Request" data-i18n="reqTypeMakeup">Makeup Attendance Request</option>
              </select>
          </div>
+         <div id="reqLeaveNote" style="display:none; background:#fff7ed; border:1px solid #fdba74; color:#9a3412; border-radius:10px; padding:12px; margin-bottom:12px;">
+             <div data-i18n="reqLeaveNote">Leave needs signatures from your Department, HR and Administration. Please use Leave Form.</div>
+             <button type="button" class="btn-submit" style="background:#e11d48; margin-top:10px;" onclick="showEmpPanel('lf')" data-i18n="reqOpenLF">Open Leave Form</button>
+         </div>
+         <div id="reqBodyWrap">
          <div class="form-group">
              <label data-i18n="lblReqDescription">Description of Request</label>
              <textarea id="reqDescription" rows="3" required></textarea>
@@ -1172,6 +1177,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
              <input type="text" id="reqContact" placeholder="e.g. phone number, email, username...">
          </div>
          <button type="submit" class="btn-submit" style="background:#16a34a; margin-top:10px;" data-i18n="btnSubmitRequest">Submit Request</button>
+         </div>
      </form>
 
      <!-- v5.00: Request history / status tracker -->
@@ -1185,6 +1191,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
                          <th data-i18n="reqColType">Type</th>
                          <th data-i18n="reqColStatus">Status</th>
                          <th data-i18n="reqColResponse">Admin Response</th>
+                         <th data-i18n="reqColDetail">Detail</th>
                      </tr>
                  </thead>
                  <tbody></tbody>
@@ -6945,6 +6952,18 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
         lockoutTooManyAttempts: "Too many failed attempts. This ID is locked for 15 minutes.",
         sessionExpiredMsg: "Your session has expired. Please log in again.",
         myRequestsTitle: "My Requests",
+        reqLeaveNote: "Leave needs signatures from your Department, HR and Administration. Please use Leave Form.",
+        reqOpenLF: "Open Leave Form",
+        reqColDetail: "Detail",
+        reqView: "View",
+        reqDtTitle: "Request detail",
+        reqDtSent: "Sent on",
+        reqDtMethod: "Reply by",
+        reqDtContact: "Contact",
+        reqDtDesc: "What I wrote",
+        reqDtStatus: "Status",
+        reqDtResp: "Admin response",
+        reqDtClose: "Close",
         myRequestsEmpty: "You haven't submitted any requests yet.",
         reqColDate: "Date",
         reqColType: "Type",
@@ -9406,6 +9425,18 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
         lockoutTooManyAttempts: "ព្យាយាមខុសច្រើនដងពេក។ អត្តលេខនេះត្រូវបានចាក់សោរយៈពេល 15នាទី។",
         sessionExpiredMsg: "សម័យចូលរបស់អ្នកបានផុតកំណត់។ សូមចូលម្តងទៀត។",
         myRequestsTitle: "សំណើររបស់ខ្ញុំ",
+        reqLeaveNote: "ច្បាប់ឈប់សម្រាកត្រូវមានហត្ថលេខាពីនាយកដ្ឋាន ធនធានមនុស្ស និងរដ្ឋបាល។ សូមប្រើ Leave Form។",
+        reqOpenLF: "បើក Leave Form",
+        reqColDetail: "ព័ត៌មានលម្អិត",
+        reqView: "មើល",
+        reqDtTitle: "ព័ត៌មានលម្អិតនៃសំណើ",
+        reqDtSent: "ផ្ញើនៅ",
+        reqDtMethod: "ឆ្លើយតបតាម",
+        reqDtContact: "ទំនាក់ទំនង",
+        reqDtDesc: "អ្វីដែលខ្ញុំបានសរសេរ",
+        reqDtStatus: "ស្ថានភាព",
+        reqDtResp: "ការឆ្លើយតបរបស់រដ្ឋបាល",
+        reqDtClose: "បិទ",
         myRequestsEmpty: "អ្នកមិនទាន់បានដាក់ស្នើសំណើរណាមួយនៅឡើយទេ។",
         reqColDate: "កាលបរិច្ឆេទ",
         reqColType: "ប្រភេទ",
@@ -11829,6 +11860,18 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
         lockoutTooManyAttempts: "登录失败次数过多，此账号已被锁定15分钟。",
         sessionExpiredMsg: "您的登录已过期，请重新登录。",
         myRequestsTitle: "我的请求",
+        reqLeaveNote: "请假需要部门、人事和行政签名，请使用请假单（Leave Form）。",
+        reqOpenLF: "打开请假单",
+        reqColDetail: "详情",
+        reqView: "查看",
+        reqDtTitle: "请求详情",
+        reqDtSent: "发送时间",
+        reqDtMethod: "回复方式",
+        reqDtContact: "联系方式",
+        reqDtDesc: "我写的内容",
+        reqDtStatus: "状态",
+        reqDtResp: "管理员回复",
+        reqDtClose: "关闭",
         myRequestsEmpty: "您尚未提交任何请求。",
         reqColDate: "日期",
         reqColType: "类型",
@@ -17207,6 +17250,7 @@ function attFillFromShift() {
 
  document.getElementById('empRequestForm').addEventListener('submit', function(e) {
      e.preventDefault();
+     if (document.getElementById('reqType').value === 'Leave Request') { showEmpPanel('lf'); return; }
      /* v6.79: Submit Request now disables itself the instant it's clicked, re-enabling once the
         write settles - same reasoning as the other forms fixed above. */
      const submitBtn = this.querySelector('[type=submit]');
@@ -17237,7 +17281,7 @@ function attFillFromShift() {
          document.getElementById('reqName').value = nmFull(loggedInEmp);
          document.getElementById('reqMethod').value = 'System';
          document.getElementById('reqDate').valueAsDate = new Date();
-         document.getElementById('reqContactGroup').style.display = 'none';
+         document.getElementById('reqContactGroup').style.display = 'none'; try { onReqTypeChange(); } catch (e) {}
          const toast = document.getElementById('empToast');
          toast.style.display = 'block';
          setTimeout(() => { toast.style.display = 'none'; }, 6000);
@@ -17272,6 +17316,33 @@ function attFillFromShift() {
      renderMyRequests();
  });
 
+ /* v9.13: Leave Request goes to Leave Form (it has dates and the Department / HR / Administration signatures) */
+ function onReqTypeChange() {
+     var leave = document.getElementById('reqType').value === 'Leave Request';
+     var n = document.getElementById('reqLeaveNote'), w = document.getElementById('reqBodyWrap');
+     if (n) n.style.display = leave ? '' : 'none';
+     if (w) w.style.display = leave ? 'none' : '';
+     var d = document.getElementById('reqDescription'); if (d) d.required = !leave;
+ }
+ /* v9.13: read-only detail of a request the employee sent */
+ function reqViewDetail(key) {
+     var r = requests.find(function (x) { return x.firebaseKey === key; }); if (!r) return;
+     var E = escapeHtmlText;
+     var resp = (typeof allNotifications !== 'undefined' ? allNotifications : []).find(function (n) { return n.relatedRequestKey === key; });
+     var sent = r.timestamp ? new Date(r.timestamp + 7 * 3600000).toISOString().replace('T', ' ').slice(0, 16) : '-';
+     var row = function (k, v) { return '<div style="padding:8px 0; border-bottom:1px solid #e2e8f0;"><div style="font-size:12px; color:#64748b;">' + E(t(k)) + '</div><div style="font-weight:600; color:#0f172a; white-space:pre-wrap; word-break:break-word;">' + v + '</div></div>'; };
+     var ov = document.getElementById('reqDtOv');
+     if (!ov) { ov = document.createElement('div'); ov.id = 'reqDtOv'; ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;'; ov.onclick = function (ev) { if (ev.target === ov) ov.style.display = 'none'; }; document.body.appendChild(ov); }
+     ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:18px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.3);">' +
+         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="font-size:16px;">' + E(t('reqDtTitle')) + '</b><button type="button" onclick="document.getElementById(\'reqDtOv\').style.display=\'none\'" style="border:0;background:none;font-size:22px;cursor:pointer;color:#64748b;">&times;</button></div>' +
+         row('reqColType', E(r.type || '-')) + row('reqDtSent', E(sent)) + row('lblReqDate', E(r.date || '-')) +
+         row('reqDtDesc', E(r.description || '-')) + row('reqDtMethod', E(r.method || '-')) + (r.contact ? row('reqDtContact', E(r.contact)) : '') +
+         row('reqDtStatus', E(r.status === 'processed' ? t('reqStatusResponded') : t('reqStatusPending'))) +
+         row('reqDtResp', resp ? '<b>' + E(resp.message || '') + '</b>\n' + E(resp.description || '') : E(t('reqNoResponseYet'))) +
+         '<button type="button" class="btn-submit" style="margin-top:14px;background:#0f1f3d;" onclick="document.getElementById(\'reqDtOv\').style.display=\'none\'">' + E(t('reqDtClose')) + '</button></div>';
+     ov.style.display = 'flex';
+ }
+
  /* v5.00: Employee-side "My Requests" history/status tracker */
  function renderMyRequests() {
      const tbody = document.querySelector('#myRequestsTable tbody');
@@ -17281,7 +17352,7 @@ function attFillFromShift() {
 
      const mine = requests.filter(r => r.empId === empId).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
      if (mine.length === 0) {
-         tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94a3b8;" data-i18n="myRequestsEmpty">You haven't submitted any requests yet.</td></tr>`;
+         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8;" data-i18n="myRequestsEmpty">You haven't submitted any requests yet.</td></tr>`;
          return;
      }
 
@@ -17297,6 +17368,7 @@ function attFillFromShift() {
                  <td>${r.type || '-'}</td>
                  <td style="color:${statusColor}; font-weight:600;">${statusLabel}</td>
                  <td style="text-align:left;">${responseText}</td>
+                 <td><button type="button" class="btn-submit" style="width:auto; padding:4px 12px; font-size:12px; margin:0; background:#0f1f3d;" onclick="reqViewDetail('${r.firebaseKey}')">${t('reqView')}</button></td>
              </tr>
          `;
      }).join('');
@@ -22154,7 +22226,7 @@ async function daAdd(btnEl) {
             showToast(true);
             try { logActivity('Department account added', 'Department', daOrgName(dept), user, ''); } catch (e) {}
             daSync();
-        } catch (e) { console.error(e); showToast(false); }
+        } catch (e) { console.error(e); showToast(false, (e && (e.code || e.message)) ? String(e.code || e.message).slice(0, 140) : undefined); }
     });
 }
 function daFind(k) { return daAccs.find(function (a) { return a.firebaseKey === k; }); }
@@ -32373,6 +32445,9 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.13","date":"2026-12-16","items":[
+{"ic":"book","en":["Request detail and Leave Request","My Requests now has a View button to see what you sent. Leave Request now opens the Leave Form, which has the dates and the Department, HR and Administration signatures."],"km":["ព័ត៌មានលម្អិតនៃសំណើ និងសំណើច្បាប់","សំណើរបស់ខ្ញុំមានប៊ូតុង មើល ដើម្បីឃើញអ្វីដែលបានផ្ញើ។ សំណើច្បាប់ឈប់សម្រាកបើក Leave Form ដែលមានកាលបរិច្ឆេទ និងហត្ថលេខា។"],"zh":["请求详情与请假申请","“我的请求”新增“查看”按钮。请假申请现在会打开请假单，包含日期以及部门、人事和行政签名。"]}
+]},
 {"v":"9.12","date":"2026-12-16","items":[
 {"ic":"book","en":["Row highlight","On AL Monthly Record, point at a No., ID or Name to light up that row. Click it to keep the row lit, click again to turn it off."],"km":["បន្លិចជួរ","នៅ AL ប្រចាំខែ ចង្អុលលើលេខ ID ឬឈ្មោះ ដើម្បីបន្លិចជួរ។ ចុចដើម្បីរក្សាទុក ចុចម្តងទៀតដើម្បីបិទ។"],"zh":["行高亮","在年假月记录中，鼠标指向序号、工号或姓名即可高亮该行；点击可保持高亮，再点一次取消。"]}
 ]},
