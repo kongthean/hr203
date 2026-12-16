@@ -162,6 +162,19 @@
       navigator.serviceWorker.register('sw.js').catch(function () {});
     } catch (e) {}
   }
+  function devId() { try { var d = localStorage.getItem('hrDevId'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4); localStorage.setItem('hrDevId', d); } return d; } catch (e) { return window.__hd || (window.__hd = 'x' + Math.random().toString(36).slice(2, 9)); } }
+  function devLabel() { var u = navigator.userAgent || '', b = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Browser', o = /Android/.test(u) ? 'Android' : /iPhone|iPad|iPod/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : ''; return b + (o ? ' · ' + o : ''); }
+  function acct() { try { var n = sessionStorage.getItem('loggedInAccountName'); if (n) return String(n); var id = sessionStorage.getItem('empLoggedInId'); if (id) { try { var e = employees.filter(function (x) { return String(x.id) === String(id); })[0]; if (e && (e.name || e.fullName)) return String(e.name || e.fullName); } catch (_) {} return String(id); } } catch (e) {} return ''; }
+  var lastSig = '';
+  function report(force) {
+    try {
+      if (typeof db === 'undefined' || !db.ref || typeof firebase === 'undefined') return;
+      var a = acct(); if (!a) return;
+      var sig = a + '|' + CUR; if (!force && sig === lastSig) return; lastSig = sig;
+      var k = (devId() + '__' + a).replace(/[.#$\[\]\/]/g, '_').slice(0, 120);
+      db.ref('appUpdate/seen/' + k).set({ n: a.slice(0, 80), v: String(CUR).slice(0, 10), at: firebase.database.ServerValue.TIMESTAMP, dv: devLabel(), d: devId() }).catch(function () { lastSig = ''; });
+    } catch (e) {}
+  }
   function pollReq() {
     try {
       if (typeof db === 'undefined' || !db.ref) return;
@@ -173,6 +186,7 @@
     put(); setInterval(put, 1500);
     try { var q = 0, mo = new MutationObserver(function () { if (q) return; q = 1; requestAnimationFrame(function () { q = 0; put(); }); }); mo.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     check(); setInterval(check, 300000);
+    setTimeout(report, 6000); setInterval(report, 5000); setInterval(function () { report(true); }, 1800000);
     regSW(); setTimeout(pollReq, 4000); setTimeout(pollReq, 12000); setInterval(pollReq, 45000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   }

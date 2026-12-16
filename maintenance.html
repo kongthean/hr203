@@ -12,7 +12,7 @@
 <!-- PWA-END -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
- <meta name="app-version" content="8.04">
+ <meta name="app-version" content="8.05">
  <meta name="app-date" content="2026-12-16">
 <meta name="robots" content="noindex, nofollow">
 <title>Maintenance Mode</title>
@@ -459,6 +459,14 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
         <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap"><button class="btn red" id="updOn" type="button" data-i="updOn"></button><button class="btn sec" id="updOff" type="button" data-i="updOff"></button></div>
         <p class="note" id="updNote" style="margin-top:12px"></p>
         <p class="note" data-i="updHow"></p>
+      </section>
+      <section class="card" id="seenCard">
+        <h2 id="seenT"></h2>
+        <p class="sub" id="seenSub"></p>
+        <div class="row" id="seenKpi" style="gap:10px;flex-wrap:wrap;margin:10px 0"></div>
+        <div class="row" id="seenTabs" style="gap:8px;flex-wrap:wrap;margin:8px 0"></div>
+        <div style="overflow-x:auto"><table id="seenTbl" style="width:100%;border-collapse:collapse;font-size:13px"></table></div>
+        <p class="note" id="seenNote" style="margin-top:10px"></p>
       </section>
     </div>
     <div id="themeBox" class="hide">
@@ -1831,5 +1839,40 @@ renderLang();
 })();
 </script>
 <script src="appver.js"></script>
+<script>
+/* v8.05: WHO HAS UPDATED. Each device reports its version to appUpdate/seen; the Owner sees the list here. */
+(function(){
+  var D={
+    en:{t:'Who has updated',sub:'Each device reports its version when someone opens the site. A device appears after it is opened once on version 8.05 or newer.',up:'Updated',no:'Not yet',tot:'Total devices',all:'All',acc:'Account',dev:'Device',ver:'Version',last:'Last opened',st:'Status',empty:'No device has reported yet.',note:'Newest version: {v}. "Not yet" means the device is on an older version.'},
+    km:{t:'អ្នកដែលបានអាប់ដេត',sub:'ឧបករណ៍នីមួយៗរាយការណ៍កំណែរបស់ខ្លួនពេលមានគេបើកគេហទំព័រ។ ឧបករណ៍នឹងបង្ហាញបន្ទាប់ពីបើកម្តងលើកំណែ 8.05 ឬថ្មីជាង។',up:'បានអាប់ដេត',no:'មិនទាន់',tot:'ឧបករណ៍សរុប',all:'ទាំងអស់',acc:'គណនី',dev:'ឧបករណ៍',ver:'កំណែ',last:'បើកចុងក្រោយ',st:'ស្ថានភាព',empty:'មិនទាន់មានឧបករណ៍រាយការណ៍នៅឡើយទេ។',note:'កំណែថ្មីបំផុត៖ {v}។ "មិនទាន់" មានន័យថាឧបករណ៍ប្រើកំណែចាស់។'},
+    zh:{t:'谁已更新',sub:'每当有人打开网站，设备会上报其版本。设备在以 8.05 或更新版本打开一次后出现在列表中。',up:'已更新',no:'未更新',tot:'设备总数',all:'全部',acc:'账号',dev:'设备',ver:'版本',last:'最近打开',st:'状态',empty:'还没有设备上报。',note:'最新版本：{v}。“未更新”表示该设备使用旧版本。'}
+  };
+  function T(k){ return (D[lang]||D.en)[k]||D.en[k]; }
+  var latest='', data={}, flt='all', shownLang='';
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function isUp(v){ return !latest || parseFloat(v)>=parseFloat(latest); }
+  function fmt(ms){ try{ return new Date(ms).toLocaleString('en-GB',{timeZone:'Asia/Phnom_Penh',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}); }catch(e){ return ''; } }
+  function pill(ok){ return '<span style="display:inline-block;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:700;background:'+(ok?'#d3f0df':'#ffe3d1')+';color:'+(ok?'#0a6f33':'#b8470a')+'">'+T(ok?'up':'no')+'</span>'; }
+  function paint(){
+    var el=document.getElementById('seenT'); if(!el) return;
+    el.textContent=T('t'); document.getElementById('seenSub').textContent=T('sub');
+    var rows=Object.keys(data).map(function(k){return data[k];}).filter(function(r){return r&&r.v;});
+    var nu=rows.filter(function(r){return isUp(r.v);}).length, nn=rows.length-nu;
+    var kp=function(l,n,c){ return '<div style="flex:1;min-width:110px;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;background:#f8fafc;font-size:12px;color:#475569">'+l+'<b style="display:block;font-size:22px;color:'+c+'">'+n+'</b></div>'; };
+    document.getElementById('seenKpi').innerHTML=kp(T('up'),nu,'#0a6f33')+kp(T('no'),nn,'#b8470a')+kp(T('tot'),rows.length,'#0f172a');
+    var tb=document.getElementById('seenTabs'); tb.innerHTML=['all','no','up'].map(function(f){ var on=f===flt; return '<button type="button" data-f="'+f+'" style="padding:5px 12px;border-radius:16px;font-size:12px;cursor:pointer;border:1px solid '+(on?'#0f172a':'#cbd5e1')+';background:'+(on?'#0f172a':'#fff')+';color:'+(on?'#fff':'#475569')+'">'+T(f==='all'?'all':f)+'</button>'; }).join('');
+    Array.prototype.forEach.call(tb.querySelectorAll('button'),function(b){ b.onclick=function(){ flt=b.getAttribute('data-f'); paint(); }; });
+    var list=rows.filter(function(r){ return flt==='all'||(flt==='up')===isUp(r.v); }).sort(function(a,b){ var ua=isUp(a.v),ub=isUp(b.v); if(ua!==ub) return ua?1:-1; return (b.at||0)-(a.at||0); });
+    var th='font-size:11px;color:#64748b;text-align:left;padding:6px;border-bottom:1px solid #e2e8f0;text-transform:uppercase',td='padding:8px 6px;border-bottom:1px solid #f1f5f9';
+    document.getElementById('seenTbl').innerHTML=list.length?'<tr><th style="'+th+'">'+T('acc')+'</th><th style="'+th+'">'+T('dev')+'</th><th style="'+th+'">'+T('ver')+'</th><th style="'+th+'">'+T('last')+'</th><th style="'+th+'">'+T('st')+'</th></tr>'+list.map(function(r){ return '<tr><td style="'+td+'">'+esc(r.n)+'</td><td style="'+td+'">'+esc(r.dv)+'</td><td style="'+td+'">'+esc(r.v)+'</td><td style="'+td+'">'+esc(fmt(r.at))+'</td><td style="'+td+'">'+pill(isUp(r.v))+'</td></tr>'; }).join(''):'<tr><td style="padding:12px;color:#64748b">'+T('empty')+'</td></tr>';
+    document.getElementById('seenNote').textContent=T('note').replace('{v}',latest||'-');
+    shownLang=lang;
+  }
+  function load(){ fetch('index.html?_c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=/<meta name="app-version" content="([^"]+)"/.exec(t); latest=m?m[1]:''; paint(); }).catch(function(){}); }
+  db.ref('appUpdate/seen').on('value',function(sn){ data=sn.val()||{}; paint(); },function(){});
+  load(); setInterval(load,60000); setInterval(function(){ if(shownLang!==lang) paint(); },1000);
+  paint();
+})();
+</script>
 </body>
 </html>
