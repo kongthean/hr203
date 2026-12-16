@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="8.08">
+ <meta name="app-version" content="9.00">
  <meta name="app-date" content="2026-12-16">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -31286,8 +31286,9 @@ function elExport() {
     '#frDash,#frSide,#frBot,#frSi,#frDrw,#frDrwBg{display:none}',
     'html.fresh .fr-stk{position:sticky;top:calc(var(--frstk,70px) - 2px);margin-top:-14px;z-index:60;background:transparent;padding-top:20px}',
     'html.fresh .fr-stk.fr-on{background:#f5f7fb}',
-    'html.fresh .fr-stk.fr-on::before{content:"";position:absolute;left:calc(-5px - var(--sx1,19px));right:calc(-5px - var(--sx2,19px));top:-6px;height:20px;background:#f5f7fb;pointer-events:none}',
-    'html.fresh .fr-stk.fr-on::after{content:"";position:absolute;left:calc(0px - var(--sx1,19px));right:calc(0px - var(--sx2,19px));top:14px;height:14px;border:1px solid #c3cddc;border-bottom:0;border-radius:0;pointer-events:none}',
+    'html.fresh .fr-stk.fr-on::before{content:"";position:absolute;left:calc(-5px - var(--sx1,19px));right:calc(-5px - var(--sx2,19px));top:-6px;height:50px;background-color:transparent;background-image:linear-gradient(#f5f7fb,#f5f7fb),linear-gradient(#f5f7fb,#f5f7fb),linear-gradient(#f5f7fb,#f5f7fb);background-repeat:no-repeat;background-size:100% 20px,6px 34px,6px 34px;background-position:0 0,0 0,100% 0;pointer-events:none}',
+    'html.fresh .fr-stk.fr-on::after{content:"";position:absolute;left:calc(0px - var(--sx1,19px));right:calc(0px - var(--sx2,19px));top:14px;height:26px;border:1px solid #c3cddc;border-bottom:0;border-radius:var(--rad,10px) var(--rad,10px) 0 0;pointer-events:none}',
+    'html.fresh #tab-att .fr-stk{padding-bottom:12px}',
     'html.fresh .fr-mm{display:none!important}',
     '#frDash .fr-pins{padding:14px}#frDash .fr-pins .fr-qa{margin-top:0;grid-template-columns:repeat(6,1fr)}',
     '.lang-option.fr-soon{opacity:.7}.fr-st{margin-left:8px;background:#e0f2fe;color:#0369a1;border-radius:20px;font-size:10px;font-weight:700;padding:1px 7px}',
@@ -31387,10 +31388,10 @@ function elExport() {
     '#frDash .fr-q:hover{box-shadow:0 6px 16px rgba(15,23,42,.1)}',
     '#frDash .fr-q .fr-ic{color:#3b5bdb}',
     '#tab-fr-nums,#tab-fr-emps{display:none}#tab-fr-nums.active,#tab-fr-emps.active{display:block}',
-    '.fr-pgh{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e5eaf2;border-radius:14px;padding:10px 14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(15,23,42,.05)}',
+    '.fr-pgh{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #c3cddc;border-radius:14px;padding:10px 14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(15,23,42,.05)}',
     '.fr-pgh .fr-bk{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;color:#0f172a;font:inherit;font-weight:700;font-size:13px;cursor:pointer}',
     '.fr-pgh b{font-size:17px;color:#0f172a}',
-    '.fr-pgb{background:#fff;border:1px solid #e5eaf2;border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(15,23,42,.04)}',
+    '.fr-pgb{background:#fff;border:1px solid #c3cddc;border-radius:16px;padding:14px 16px;box-shadow:0 1px 3px rgba(15,23,42,.12)}',
     '.fr-pgb .stats-grid{display:grid!important;margin-bottom:12px}.fr-pgb .dash-card{margin:0!important;border:0;box-shadow:none;padding:0}',
     '#frTwoUp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 14px;align-items:start}#frTwoUp > .dash-card{margin:0!important;min-width:0}',
     '@media (max-width:900px){#frTwoUp{grid-template-columns:1fr}}',
@@ -31771,6 +31772,7 @@ function elExport() {
         if (w || !pn.classList.contains('active')) return;
         var kids = Array.prototype.slice.call(pn.children), lead = [];
         for (var i = 0; i < kids.length; i++) { if (kids[i].querySelector('table') || kids[i].tagName === 'TABLE' || /table/.test(kids[i].className || '')) break; lead.push(kids[i]); }
+        if (pn.id === 'tab-att') { var cut = lead.length; for (var j = 0; j < lead.length; j++) { if (lead[j].tagName === 'FORM') { cut = j; break; } } lead = lead.slice(0, cut); }
         if (!lead.length || lead.length === kids.length) return;
         var h = 0; lead.forEach(function (k) { h += k.getBoundingClientRect().height; });
         if (h < 30 || h > 230) return;
@@ -32315,6 +32317,10 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.00","date":"2026-12-16","items":[
+{"ic":"star","en":["Clear card lines everywhere","Pending Approvals, Management, Settings and the other pages now have the same clear thin card line, with round corners."],"km":["បន្ទាត់កាតច្បាស់គ្រប់ទំព័រ","ការអនុម័តដែលរង់ចាំ ការគ្រប់គ្រង ការកំណត់ និងទំព័រផ្សេងៗ ឥឡូវមានបន្ទាត់កាតស្តើងច្បាស់ដូចគ្នា ហើយជ្រុងមូល។"],"zh":["所有页面卡片线条清晰","待审批、管理、设置及其他页面现在都有同样清晰的卡片细线和圆角。"],"sys":["admin"]},
+{"ic":"ver","en":["Who has updated","Maintenance shows which devices are on the newest version and which are not yet."],"km":["អ្នកដែលបានអាប់ដេត","ការថែទាំបង្ហាញថាឧបករណ៍ណាប្រើកំណែថ្មីបំផុត និងឧបករណ៍ណាមិនទាន់។"],"zh":["谁已更新","维护页显示哪些设备已是最新版本，哪些还没有。"],"sys":["admin"]}
+]},
 {"v":"8.08","date":"2026-12-16","items":[
 {"ic":"star","en":["Page card lines fixed","Employee, Master Sheet, Monthly Report, Daily Attendance and other pages now keep the thin top line of the card, with clear space under the top bar."],"km":["កែបន្ទាត់កាតទំព័រ","ទំព័របុគ្គលិក Master Sheet របាយការណ៍ប្រចាំខែ និងវត្តមានប្រចាំថ្ងៃ ឥឡូវមានបន្ទាត់ស្តើងខាងលើកាត ហើយមានចន្លោះច្បាស់ក្រោមរបារខាងលើ។"],"zh":["修复页面卡片线条","员工、总表、月报、每日考勤等页面现在保留卡片顶部细线，并与顶栏保持清晰间距。"],"sys":["admin"]}
 ]},
