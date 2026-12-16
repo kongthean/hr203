@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.04">
+ <meta name="app-version" content="9.05">
  <meta name="app-date" content="2026-12-16">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -32371,6 +32371,9 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.05","date":"2026-12-16","items":[
+{"ic":"book","en":["AL Monthly Record cleaner","The small day notes and the \"matches website\" note are gone. A red note shows only when the total does not match the website."],"km":["AL ប្រចាំខែ ស្អាតជាងមុន","លុបកំណត់ចំណាំថ្ងៃតូចៗ និង «ត្រូវនឹងគេហទំព័រ»។ ចំណាំក្រហមបង្ហាញតែពេលសរុបមិនត្រូវនឹងគេហទំព័រ។"],"zh":["年假月记录更简洁","去掉了小的日期标注和“与网站一致”。只有总数与网站不一致时才显示红色提示。"]}
+]},
 {"v":"9.04","date":"2026-12-16","items":[
 {"ic":"book","en":["AL Monthly Record fits the screen","Department and Group now sit on the same line as Search. The table is smaller so all columns show without scrolling sideways."],"km":["AL ប្រចាំខែ ត្រូវអេក្រង់","ផ្នែក និងក្រុម នៅជួរតែមួយជាមួយការស្វែងរក។ តារាងតូចជាងមុន មើលឃើញគ្រប់ជួរដោយមិនបាច់រំកិលចំហៀង។"],"zh":["年假月记录适配屏幕","部门和小组与搜索同一行。表格缩小，无需左右滚动即可看到所有列。"]},
 ]},
@@ -32481,12 +32484,12 @@ function elExport() {
         if (i === 12) cs += '<td class="sep"></td>';
         if (i < r.a || i > r.b) { cs += '<td class="out"></td>'; continue; }
         var tag = '';
-        if (r.sd.d > 1) { if (i === r.a) tag = '<small>' + r.sd.d + '–' + dim(Y, r.sd.m - 1) + '</small>'; if (i === r.b) tag = '<small>1–' + r.ed.getUTCDate() + '</small>'; }
+        if (r.sd.d > 1) { /* v9.05: no day tags */ }
         var hasAd = !!(parseFloat(r.ad[i]));
         cs += '<td class="mo' + (i === r.b ? ' end' : '') + (hasAd ? ' adj' : '') + (isAdm ? ' adm' : '') + '" data-r="' + (r.no - 1) + '" data-i="' + i + '">' + tag + num(r.cells[i]) + '</td>';
       }
       var chk = '';
-      if (r.web !== null) chk = Math.abs(r.web - r.used) > 0.01 ? '<div class="bad">' + esc(t('almrWeb').replace('{n}', num(r.web))) + '</div>' : '<div class="ok">' + esc(t('almrOk')) + '</div>';
+      if (r.web !== null) chk = Math.abs(r.web - r.used) > 0.01 ? '<div class="bad">' + esc(t('almrWeb').replace('{n}', num(r.web))) + '</div>' : '';
       var left = r.ent === null ? '-' : num(r.ent + r.car - r.used);
       return '<tr><td class="no">' + r.no + '</td><td>' + esc(e.id) + '</td><td class="nm">' + esc(e.name) + '</td><td class="dt">' + esc(e.joinDate) + '</td><td class="dt">' + esc(mlFmt(r.start)) + '</td><td class="dt">' + esc(mlFmt(r.end)) + '</td><td>' + (r.ent === null ? '-' : num(r.ent)) + '</td><td>' + (r.ent === null ? '-' : num(r.car)) + '</td>' + cs + '<td class="used">' + num(r.used) + chk + '</td><td class="left">' + left + '</td></tr>';
     }).join('');
