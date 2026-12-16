@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.08">
+ <meta name="app-version" content="9.10">
  <meta name="app-date" content="2026-12-16">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -32373,6 +32373,12 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.10","date":"2026-12-16","items":[
+{"ic":"book","en":["Quieter version label","The Version and Latest / Update Now labels use normal text, with no bold and no green tick."],"km":["ស្លាកកំណែស្ងប់ជាងមុន","ស្លាក Version និង Latest / Update Now ប្រើអក្សរធម្មតា គ្មានអក្សរដិត និងគ្មានសញ្ញាត្រូវពណ៌បៃតង។"],"zh":["更简洁的版本标签","版本及“最新/立即更新”标签改为普通字体，不加粗，也没有绿色对勾。"]}
+]},
+{"v":"9.09","date":"2026-12-16","items":[
+{"ic":"book","en":["AL Monthly Record numbers","Employees whose AL year runs inside one calendar year (for example 2026-2026) now show their Entitled and Carried numbers."],"km":["លេខ AL ប្រចាំខែ","បុគ្គលិកដែលឆ្នាំ AL នៅក្នុងឆ្នាំតែមួយ (ឧ. 2026-2026) ឥឡូវបង្ហាញលេខ Entitled និង Carried។"],"zh":["年假月记录数字","年假年度在同一自然年内的员工（如 2026-2026）现在会显示应有和结转数字。"]}
+]},
 {"v":"9.08","date":"2026-12-16","items":[
 {"ic":"book","en":["Employees in ID order","Every list now shows employees by ID from small to big, and a new employee goes to the right place by itself."],"km":["បុគ្គលិកតាមលំដាប់ ID","គ្រប់បញ្ជីបង្ហាញបុគ្គលិកតាម ID ពីតូចទៅធំ ហើយបុគ្គលិកថ្មីចូលទីតាំងត្រឹមត្រូវដោយខ្លួនឯង។"],"zh":["员工按工号排序","所有列表按工号从小到大显示，新员工会自动排到正确位置。"]}
 ]},
@@ -32472,7 +32478,7 @@ function elExport() {
       var ed = new Date(end), a = sd.m - 1, b = (ed.getUTCFullYear() - yr) * 12 + ed.getUTCMonth();
       var curKey = e.yearRange || (mlParse(e.startDate) ? (mlParse(e.startDate).y + '-' + (mlParse(e.startDate).y + 1)) : '');
       var src = null;
-      if (curKey === key) src = e; else if (e.alYears && e.alYears[key]) src = e.alYears[key];
+      if (curKey === key || String(curKey).slice(0, 4) === String(yr)) src = e; else if (e.alYears && e.alYears[key]) src = e.alYears[key];
       var auto = cells.slice(); for (var q = 0; q < 24; q++) { var dv = parseFloat(ad[q]); if (dv && q >= a && q <= b) cells[q] = Math.max(0, cells[q] + dv); }
       var used = 0; for (var k = a; k <= b; k++) used += cells[k];
       var ent = src ? (parseFloat(src.entitled) || 0) : null, car = src ? (parseFloat(src.carried) || 0) : 0;
@@ -32587,9 +32593,9 @@ function elExport() {
   var css = document.createElement('style');
   css.textContent = [
     '.vbWrap{display:flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;color:#1e293b;white-space:nowrap;min-width:0;flex:1}',
-    '.vbWrap .vbT{font-weight:500}',
+    '.vbWrap .vbT{font-weight:400;color:#64748b}',
     '.vbK{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#0f9f4a;flex:none;overflow:visible}',
-    '.vbWrap .vbB{font-size:12px;padding:3px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;border:0;font-family:inherit;font-weight:700;letter-spacing:.01em}',
+    '.vbWrap .vbB{font-size:12px;padding:3px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;border:0;font-family:inherit;font-weight:400;letter-spacing:.01em}',
     '.vbWrap .vbB.g{background:#d3f0df;color:#0a6f33}',
     '.vbWrap .vbB.o{background:#ffe3d1;color:#b8470a;cursor:pointer}',
     '.vbWrap .vbB.o:hover{background:#ffd9c0}',
@@ -32612,7 +32618,7 @@ function elExport() {
     '#vuBox .vuL{text-align:left;margin-top:14px}#vuBox .vuL div{display:flex;gap:12px;margin:12px 0}',
     '#vuBox .vuL .i{width:36px;height:36px;border-radius:11px;background:#eaf0ff;flex:none;display:flex;align-items:center;justify-content:center}',
     '#vuBox{position:relative}#vuBox .vuX{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:#f1f5f9;color:#475569;font-size:20px;line-height:1;cursor:pointer}',
-    '.hrft .vbF{display:flex;justify-content:center;margin-top:6px}.hrft .vbF .vbB{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;font-weight:700}',
+    '.hrft .vbF{display:flex;justify-content:center;margin-top:6px}.hrft .vbF .vbB{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;font-weight:400}',
     '.hrft .vbF .vbB.g{background:#d3f0df;color:#0a6f33}.hrft .vbF .vbB.o{background:#ffe3d1;color:#b8470a;cursor:pointer}',
     '#vuBox .vuL b{display:block;font-size:14px}#vuBox .vuL span.d{font-size:12.5px;color:#64748b;line-height:1.4}'
   ].join('');
@@ -32623,7 +32629,7 @@ function elExport() {
   var CK = '<span class="vbK"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.6 5.3l2.3 2.3 4.5-4.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   function badge() {
     return '<div class="vbWrap"><span class="vbT">' + T('ver') + ': ' + esc(CUR) + '</span>' +
-      (newer() ? '<span role="button" tabindex="0" class="vbB o" data-vb="up">' + T('upd') + '</span>' : '<span class="vbB g">' + T('latest') + ' ' + CK + '</span>') + '</div>';
+      (newer() ? '<span role="button" tabindex="0" class="vbB o" data-vb="up">' + T('upd') + '</span>' : '<span class="vbB g">' + T('latest') + '</span>') + '</div>';
   }
   function put() {
     var h = badge();
@@ -32643,7 +32649,7 @@ function elExport() {
     Array.prototype.forEach.call(document.querySelectorAll('.hrft'), function (f) {
       var p = f.querySelector('.vbF'), show = inApp && !document.documentElement.classList.contains('fresh');
       if (!show) { if (p) p.remove(); return; }
-      var inner = newer() ? '<span role="button" tabindex="0" class="vbB o" data-vb="up">' + T('upd') + '</span>' : '<span class="vbB g">' + T('latest') + ' ' + CK + '</span>';
+      var inner = newer() ? '<span role="button" tabindex="0" class="vbB o" data-vb="up">' + T('upd') + '</span>' : '<span class="vbB g">' + T('latest') + '</span>';
       if (!p) { p = document.createElement('div'); p.className = 'vbF'; f.appendChild(p); }
       if (p.getAttribute('data-h') !== inner) { p.innerHTML = inner; p.setAttribute('data-h', inner); }
     });

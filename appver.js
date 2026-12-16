@@ -24,9 +24,9 @@
   var css = document.createElement('style');
   css.textContent = [
     '.vbWrap{display:flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;color:#1e293b;white-space:nowrap;min-width:0;flex:1}',
-    '.vbWrap .vbT{font-weight:500}',
+    '.vbWrap .vbT{font-weight:400;color:#64748b}',
     '.vbK{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#0f9f4a;flex:none;overflow:visible}',
-    '.vbWrap .vbB{font-size:12px;padding:3px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;border:0;font-family:inherit;font-weight:700;letter-spacing:.01em}',
+    '.vbWrap .vbB{font-size:12px;padding:3px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;border:0;font-family:inherit;font-weight:400;letter-spacing:.01em}',
     '.vbWrap .vbB.g{background:#d3f0df;color:#0a6f33}',
     '.vbWrap .vbB.o{background:#ffe3d1;color:#b8470a;cursor:pointer}',
     '.vbWrap .vbB.o:hover{background:#ffd9c0}',
@@ -49,7 +49,7 @@
     '#vuBox .vuL{text-align:left;margin-top:14px}#vuBox .vuL div{display:flex;gap:12px;margin:12px 0}',
     '#vuBox .vuL .i{width:36px;height:36px;border-radius:11px;background:#eaf0ff;flex:none;display:flex;align-items:center;justify-content:center}',
     '#vuBox{position:relative}#vuBox .vuX{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:#f1f5f9;color:#475569;font-size:20px;line-height:1;cursor:pointer}',
-    '.hrft .vbF{display:flex;justify-content:center;margin-top:6px}.hrft .vbF .vbB{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;font-weight:700}',
+    '.hrft .vbF{display:flex;justify-content:center;margin-top:6px}.hrft .vbF .vbB{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;font-weight:400}',
     '.hrft .vbF .vbB.g{background:#d3f0df;color:#0a6f33}.hrft .vbF .vbB.o{background:#ffe3d1;color:#b8470a;cursor:pointer}',
     '#vuBox .vuL b{display:block;font-size:14px}#vuBox .vuL span.d{font-size:12.5px;color:#64748b;line-height:1.4}'
   ].join('');
@@ -60,7 +60,7 @@
   var CK = '<span class="vbK"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.6 5.3l2.3 2.3 4.5-4.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   function badge() {
     return '<div class="vbWrap"><span class="vbT">' + T('ver') + ': ' + esc(CUR) + '</span>' +
-      (newer() ? '<span role="button" tabindex="0" class="vbB o" data-vb="up">' + T('upd') + '</span>' : '<span class="vbB g">' + T('latest') + ' ' + CK + '</span>') + '</div>';
+      (newer() ? '<span role="button" tabindex="0" class="vbB o" data-vb="up">' + T('upd') + '</span>' : '<span class="vbB g">' + T('latest') + '</span>') + '</div>';
   }
   function loggedIn() { try { return !!(sessionStorage.getItem('loggedInAccountName') || sessionStorage.getItem('isLoggedIn') === 'true' || sessionStorage.getItem('empLoggedInId') || sessionStorage.getItem('loggedInRole')); } catch (e) { return false; } }
   function put() {
@@ -69,7 +69,7 @@
       var v = f.querySelector('.v'); if (v) { var s = 'Version ' + CUR; if (v.textContent !== s) v.textContent = s; }
       var p = f.querySelector('.vbF');
       if (!inApp) { if (p) p.remove(); return; }
-      var inner = newer() ? '<span role="button" tabindex="0" class="vbB o" data-vb="up">' + T('upd') + '</span>' : '<span class="vbB g">' + T('latest') + ' ' + CK + '</span>';
+      var inner = newer() ? '<span role="button" tabindex="0" class="vbB o" data-vb="up">' + T('upd') + '</span>' : '<span class="vbB g">' + T('latest') + '</span>';
       if (!p) { p = document.createElement('div'); p.className = 'vbF'; f.appendChild(p); }
       if (p.getAttribute('data-h') !== inner) { p.innerHTML = inner; p.setAttribute('data-h', inner); }
     });
