@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="8.07">
+ <meta name="app-version" content="8.08">
  <meta name="app-date" content="2026-12-16">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -31284,7 +31284,10 @@ function elExport() {
     'html.fresh #chooserApp .header h2,html.fresh #chooserApp .header span{color:#0f172a!important}',
     'html.fresh #chooserApp .header .lang-btn{background:#fff!important;color:#0f172a!important;border:1px solid #e2e8f0!important;border-radius:10px}',
     '#frDash,#frSide,#frBot,#frSi,#frDrw,#frDrwBg{display:none}',
-    'html.fresh .fr-stk{position:sticky;top:calc(var(--frstk,70px) - 14px);margin-top:-14px;z-index:60;background:#f5f7fb;padding-top:20px}',
+    'html.fresh .fr-stk{position:sticky;top:calc(var(--frstk,70px) - 2px);margin-top:-14px;z-index:60;background:transparent;padding-top:20px}',
+    'html.fresh .fr-stk.fr-on{background:#f5f7fb}',
+    'html.fresh .fr-stk.fr-on::before{content:"";position:absolute;left:-20px;right:-20px;top:0;height:14px;background:#f5f7fb;pointer-events:none}',
+    'html.fresh .fr-stk.fr-on::after{content:"";position:absolute;left:-19px;right:-19px;top:14px;height:14px;border:1px solid #c3cddc;border-bottom:0;border-radius:10px 10px 0 0;pointer-events:none}',
     'html.fresh .fr-mm{display:none!important}',
     '#frDash .fr-pins{padding:14px}#frDash .fr-pins .fr-qa{margin-top:0;grid-template-columns:repeat(6,1fr)}',
     '.lang-option.fr-soon{opacity:.7}.fr-st{margin-left:8px;background:#e0f2fe;color:#0369a1;border-radius:20px;font-size:10px;font-weight:700;padding:1px 7px}',
@@ -31774,6 +31777,20 @@ function elExport() {
       });
     } catch (e) {}
   }
+  /* ---- v8.08: when the head bar is stuck under the top bar, draw the card's top line and keep a gap ---- */
+  var mkq = 0;
+  function mkStuck() {
+    mkq = 0;
+    try {
+      var f = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--frstk')) || 70;
+      Array.prototype.forEach.call(document.querySelectorAll('#adminApp .fr-stk'), function (w) {
+        var r = w.parentNode.getBoundingClientRect();
+        w.classList.toggle('fr-on', r.top < f + 6 && r.bottom > f + 80);
+      });
+    } catch (e) {}
+  }
+  window.addEventListener('scroll', function () { if (!mkq) { mkq = 1; requestAnimationFrame(mkStuck); } }, { passive: true });
+  setInterval(mkStuck, 700);
   /* ---- phone: Main Menu shows 9 buttons per page (3 x 3) ---- */
   var mmCur = 0, mmWired = false;
   function mmPaging() {
@@ -32294,6 +32311,9 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"8.08","date":"2026-12-16","items":[
+{"ic":"star","en":["Page card lines fixed","Employee, Master Sheet, Monthly Report, Daily Attendance and other pages now keep the thin top line of the card, with clear space under the top bar."],"km":["កែបន្ទាត់កាតទំព័រ","ទំព័របុគ្គលិក Master Sheet របាយការណ៍ប្រចាំខែ និងវត្តមានប្រចាំថ្ងៃ ឥឡូវមានបន្ទាត់ស្តើងខាងលើកាត ហើយមានចន្លោះច្បាស់ក្រោមរបារខាងលើ។"],"zh":["修复页面卡片线条","员工、总表、月报、每日考勤等页面现在保留卡片顶部细线，并与顶栏保持清晰间距。"],"sys":["admin"]}
+]},
 {"v":"8.07","date":"2026-12-16","items":[
 {"ic":"star","en":["Menu bottom spacing","The version badge and the hide-menu button now sit on one line with clear space between them."],"km":["ចន្លោះផ្នែកខាងក្រោមម៉ឺនុយ","ស្លាកកំណែ និងប៊ូតុងលាក់ម៉ឺនុយនៅលើបន្ទាត់តែមួយ ដោយមានចន្លោះច្បាស់លាស់។"],"zh":["菜单底部间距","版本徽章与隐藏菜单按钮现在在同一行，并留有清晰间距。"],"sys":["admin"]}
 ]},
