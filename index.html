@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.10">
+ <meta name="app-version" content="9.11">
  <meta name="app-date" content="2026-12-16">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -32373,6 +32373,9 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.11","date":"2026-12-16","items":[
+{"ic":"book","en":["AL Monthly Record from 2026-2027","The 2025-2026 tab is removed. The page opens on 2026-2027."],"km":["AL ប្រចាំខែ ចាប់ពី 2026-2027","បានលុបផ្ទាំង 2025-2026។ ទំព័របើកនៅ 2026-2027។"],"zh":["年假月记录从2026-2027开始","已移除2025-2026标签，页面默认打开2026-2027。"]}
+]},
 {"v":"9.10","date":"2026-12-16","items":[
 {"ic":"book","en":["Quieter version label","The Version and Latest / Update Now labels use normal text, with no bold and no green tick."],"km":["ស្លាកកំណែស្ងប់ជាងមុន","ស្លាក Version និង Latest / Update Now ប្រើអក្សរធម្មតា គ្មានអក្សរដិត និងគ្មានសញ្ញាត្រូវពណ៌បៃតង។"],"zh":["更简洁的版本标签","版本及“最新/立即更新”标签改为普通字体，不加粗，也没有绿色对勾。"]}
 ]},
@@ -32447,7 +32450,7 @@ function elExport() {
 /* v9.01: AL MONTHLY RECORD - read only. Each month = sum of Annual Leave hours in leaveHistory (by date) inside the employee's AL year. */
 (function () {
   var MN = { en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], km: ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'], zh: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'] };
-  var Y = 2025, YEARS = [2025, 2026], last = null, ADJ = {};
+  var Y = 2026, YEARS = [2026], last = null, ADJ = {};
   var st = document.createElement('style');
   st.textContent = '#almrTable{border-collapse:collapse;width:100%;font-size:10px}#almrTable th,#almrTable td{border:1px solid #333;padding:3px 1px;text-align:center;color:#0f172a}#almrTable th{background:#fff;font-size:9px;white-space:nowrap;padding:3px 1px}#almrTable th.yr{font-size:14px}#almrTable td.no{background:#a9d18e}#almrTable td.nm{text-align:left;font-weight:700;padding-left:4px;white-space:nowrap;font-size:10px}#almrTable td.mo{min-width:0;background:#fff}#almrTable td.out{background:#00b0f0}#almrTable td.end{background:#ff0000}#almrTable td.sep,#almrTable th.sep{background:#00b050;width:8px;min-width:8px;padding:0}#almrTable td.used{background:#92d050;font-weight:700;min-width:0}#almrTable td.left{background:#ffff00;font-weight:700;min-width:0}#almrTable td small{display:block;font-size:7px;color:#7a3b00;font-weight:700}#almrTable td.end small{color:#000}#almrTable .ok{font-size:9px;color:#0a6f33;font-weight:400}#almrTable .bad{font-size:9px;color:#b00020;font-weight:700}#almrTable td.dt{white-space:nowrap}#almrTabs button{padding:6px 16px;border-radius:16px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}#almrTabs button.on{background:#0f172a;color:#fff;border-color:#0f172a}#almrLegend .sw{display:inline-block;width:12px;height:12px;border:1px solid #333;vertical-align:middle;margin:0 4px 0 12px}#almrLegend .sw:first-child{margin-left:0}#almrTable td.adm{cursor:pointer}#almrTable td.adm:hover{outline:2px solid #f59e0b;outline-offset:-2px}#almrTable td.adj{position:relative}#almrBox{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100002;display:flex;align-items:center;justify-content:center;padding:16px}#almrBox .bx{background:#fff;border-radius:14px;padding:18px;max-width:380px;width:100%;color:#0f172a}#almrBox h4{margin:0 0 6px;font-size:16px}#almrBox .ln{font-size:13px;color:#475569;margin:4px 0}#almrBox input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;margin:6px 0 10px}#almrBox .bt{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#almrBox button{padding:8px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;font-family:inherit}#almrBox button.pri{background:#0f172a;color:#fff;border-color:#0f172a}';
   document.head.appendChild(st);
