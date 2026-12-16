@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.00">
+ <meta name="app-version" content="9.02">
  <meta name="app-date" content="2026-12-16">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -1438,6 +1438,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
  <!-- nav-monthly and nav-employee buttons were moved off the top bar in v5.00 (still reachable from Main Menu below) -->
  <button id="nav-monthly" onclick="switchTab('tab-monthly', this)" data-i18n="navMonthlyReport" style="display:none;">Monthly Report</button>
  <button id="nav-monthlyal" onclick="switchTab('tab-monthlyal', this)" data-i18n="navMonthlyAL" style="display:none;">Monthly Annual Leave</button>
+ <button id="nav-almr" onclick="switchTab('tab-almr', this)" data-i18n="navAlmr" style="display:none;">AL Monthly Record</button>
  <button id="nav-meeting" onclick="switchTab('tab-meeting', this)" style="display:none;">Call Meeting</button>
  <button id="nav-health" onclick="switchTab('tab-health', this)" style="display:none;">Health Check</button>
 <button id="nav-missing" onclick="switchTab('tab-missing', this)" style="display:none;">Missing Records</button>
@@ -1577,6 +1578,10 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
      <div class="quick-actions" id="menuPage1">
 <button class="quick-btn" onclick="triggerNav('tab-master', 'nav-master')">
              <span class="quick-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg></span><span class="quick-btn-label" data-i18n="navMaster">Master Sheet</span>
+         </button>
+<button class="quick-btn green" onclick="triggerNav('tab-almr', 'nav-almr')">
+             <span class="quick-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="22"/><line x1="15" y1="4" x2="15" y2="22"/></svg></span>
+             <span data-i18n="navAlmr">AL Monthly Record</span>
          </button>
 <button class="quick-btn teal" onclick="triggerNav('tab-monthly', 'nav-monthly')">
              <span class="quick-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="quick-btn-label" data-i18n="navMonthlyReport">Monthly Report</span>
@@ -1998,6 +2003,25 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
  </div>
 
  <!-- TAB 4: LEAVE RECORDS -->
+<div id="tab-almr" class="tab-panel">
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap:10px;">
+         <div>
+             <h3 data-i18n="navAlmr">AL Monthly Record</h3>
+             <p style="font-size:11px; color:#64748b;" data-i18n="almrSub">Read only. Each month is added up automatically from Leave Records (Annual Leave).</p>
+         </div>
+         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+             <button class="quick-btn green" onclick="almrExport()" data-i18n="btnExport">Export to Excel (.xlsx)</button>
+         </div>
+     </div>
+     <div class="search-bar-wrapper">
+         <label style="margin:0; font-weight:bold; color:#0f172a;" data-i18n="lblSearch">Search Employee:</label>
+         <input type="text" id="almrSearchInput" onkeyup="filterAlmrTable()" placeholder="Enter ID or Name...">
+     </div>
+     <div id="almrTabs" style="display:flex; gap:8px; margin:6px 0 10px; flex-wrap:wrap;"></div>
+     <div class="table-responsive"><table id="almrTable"></table></div>
+     <div id="almrLegend" style="margin-top:10px; font-size:12px; color:#334155; line-height:1.9;"></div>
+ </div>
+
  <div id="tab-leave" class="tab-panel">
      <h3 data-i18n="leaveRecordsTitle">Leave Records</h3>
      <form id="leaveForm" style="max-width: 900px; margin: 10px auto 0 auto;">
@@ -4854,6 +4878,14 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          navMaster: "Master Sheet",
          navMonthlyReport: "Monthly Report",
          navMonthlyAL: "Monthly Annual Leave",
+         navAlmr: "AL Monthly Record",
+         almrSub: "Read only. Each month is added up automatically from Leave Records (Annual Leave).",
+         almrNo: "No.", almrYr: "AL year", almrEnt: "Entitled", almrCar: "Carried", almrUsed: "Total used", almrLeft: "Left",
+         almrWeb: "website: {n}", almrOk: "matches website", almrNone: "No employees to show.",
+         almrLgIn: "month in this AL year (from Leave Records)", almrLgOut: "outside this AL year", almrLgEnd: "AL year ends in this month", almrLgSep: "year divider", almrLgUsed: "total used", almrLgLeft: "left (Entitled + Carried - Used)",
+         almrNote: "The first and last month of each AL year show only the days inside that year (small text). If the months do not add up to the website total, the red note shows the website number so you can correct it in Leave Records.",
+         almrLgAdj: "corner mark = corrected by Administration (click a month to correct, Administration only)",
+         almrEdT: "Correct AL hours", almrEdWeb: "Number from Leave Records", almrEdNew: "Number to show", almrSave: "Save", almrReset: "Reset", almrCancel: "Cancel", almrSaved: "Saved", almrEdNote: "This changes only this page. Master Sheet and balances are not changed.",
          navLeaveRecords: "Leave Records",
          navAttendance: "Daily Attendance",
          navEmployee: "Employee",
@@ -7279,6 +7311,14 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          navMaster: "បញ្ជីចម្បង",
          navMonthlyReport: "របាយការណ៍ប្រចាំខែ",
          navMonthlyAL: "ច្បាប់ឈប់សម្រាកប្រចាំឆ្នាំប្រចាំខែ",
+         navAlmr: "កំណត់ត្រា AL ប្រចាំខែ",
+         almrSub: "មើលតែប៉ុណ្ណោះ។ ខែនីមួយៗត្រូវបូកដោយស្វ័យប្រវត្តិពីកំណត់ត្រាច្បាប់ (ច្បាប់ឈប់សម្រាកប្រចាំឆ្នាំ)។",
+         almrNo: "ល.រ", almrYr: "ឆ្នាំ AL", almrEnt: "សិទ្ធិសរុប", almrCar: "ផ្ទេរមក", almrUsed: "ប្រើសរុប", almrLeft: "នៅសល់",
+         almrWeb: "គេហទំព័រ៖ {n}", almrOk: "ត្រូវនឹងគេហទំព័រ", almrNone: "គ្មានបុគ្គលិកត្រូវបង្ហាញទេ។",
+         almrLgIn: "ខែក្នុងឆ្នាំ AL នេះ (ពីកំណត់ត្រាច្បាប់)", almrLgOut: "ក្រៅឆ្នាំ AL នេះ", almrLgEnd: "ឆ្នាំ AL បញ្ចប់ក្នុងខែនេះ", almrLgSep: "បន្ទាត់ញែកឆ្នាំ", almrLgUsed: "ប្រើសរុប", almrLgLeft: "នៅសល់ (សិទ្ធិ + ផ្ទេរមក - ប្រើ)",
+         almrNote: "ខែដំបូង និងខែចុងក្រោយនៃឆ្នាំ AL បង្ហាញតែថ្ងៃក្នុងឆ្នាំនោះ (អក្សរតូច)។ ប្រសិនបើផលបូកខែមិនស្មើនឹងចំនួនសរុបនៃគេហទំព័រ ចំណាំក្រហមនឹងបង្ហាញលេខរបស់គេហទំព័រ ដើម្បីអ្នកកែនៅកំណត់ត្រាច្បាប់។",
+         almrLgAdj: "សញ្ញាជ្រុង = ត្រូវបានកែដោយអ្នកគ្រប់គ្រង (ចុចលើខែដើម្បីកែ សម្រាប់តែអ្នកគ្រប់គ្រង)",
+         almrEdT: "កែម៉ោង AL", almrEdWeb: "លេខពីកំណត់ត្រាច្បាប់", almrEdNew: "លេខដែលត្រូវបង្ហាញ", almrSave: "រក្សាទុក", almrReset: "កំណត់ឡើងវិញ", almrCancel: "បោះបង់", almrSaved: "បានរក្សាទុក", almrEdNote: "នេះប្តូរតែទំព័រនេះប៉ុណ្ណោះ។ តារាងមេ និងសមតុល្យមិនផ្លាស់ប្តូរទេ។",
          monthlyReportSub: "ការសង្ខេបប្រមូលផ្តុំប្រចាំខែ និងការធ្វើបច្ចុប្បន្នភាពវត្តមាន",
          lblLeaveDate: "កាលបរិច្ឆេទឈប់សម្រាក",
          lblEmpId: "អត្តលេខបុគ្គលិក",
@@ -9694,6 +9734,14 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          navMaster: "主控表",
          navMonthlyReport: "月度报告",
          navMonthlyAL: "月度年假",
+         navAlmr: "年假月度记录",
+         almrSub: "仅供查看。每月数据根据请假记录（年假）自动汇总。",
+         almrNo: "序号", almrYr: "年假年度", almrEnt: "年假数量", almrCar: "结转", almrUsed: "总使用", almrLeft: "剩余",
+         almrWeb: "网站：{n}", almrOk: "与网站一致", almrNone: "没有可显示的员工。",
+         almrLgIn: "本年假年度内的月份（来自请假记录）", almrLgOut: "不在本年假年度内", almrLgEnd: "年假年度在本月结束", almrLgSep: "年度分隔", almrLgUsed: "总使用", almrLgLeft: "剩余（年假数量 + 结转 - 已用）",
+         almrNote: "每个年假年度的第一个月和最后一个月只显示该年度内的天数（小字）。如果各月合计与网站总数不一致，红色提示会显示网站的数字，方便在请假记录中更正。",
+         almrLgAdj: "角标 = 管理员已更正（点击月份可更正，仅管理员）",
+         almrEdT: "更正年假小时", almrEdWeb: "请假记录中的数字", almrEdNew: "要显示的数字", almrSave: "保存", almrReset: "重置", almrCancel: "取消", almrSaved: "已保存", almrEdNote: "只会更改本页面。总表和余额不会改变。",
          monthlyReportTitle: "月度报告",
          monthlyReportSub: "月度汇总摘要与考勤更新",
          monthlyALTitle: "月度年假",
@@ -13153,6 +13201,7 @@ async function deleteAnnouncement(firebaseKey, btnEl) {
      if(tabId === 'tab-master') renderMaster();
      if(tabId === 'tab-monthly') renderMonthlyReport();
      if(tabId === 'tab-monthlyal') renderMonthlyALReport();
+     if(tabId === 'tab-almr') { try { renderAlmr(); } catch (e) {} }
      if(tabId === 'tab-employee') renderEmployeeList();
      if(tabId === 'tab-home') { updateDashboardStats(); renderDashboardCharts(); }
      if(tabId === 'tab-add') document.getElementById('newId').focus();
@@ -21709,6 +21758,7 @@ function dgRefresh() {
     try { if (document.getElementById('shiftCalendarTable') && typeof renderShiftCalendarTable === 'function') renderShiftCalendarTable(); } catch (e) {}
     try { if (document.getElementById('attCalTable') && typeof renderAttCalTable === 'function') renderAttCalTable(); } catch (e) {}
     try { populateDeptDropdowns(); } catch (e) {}
+    try { if (typeof renderAlmr === 'function') renderAlmr(); } catch (e) {}
 }
 /* ================= v7.73: EXPORT SCOPE (Department + Group) =================
    Every export picks its employees with the same two boxes: Department (All / a department / None = groups that have no
@@ -21813,7 +21863,7 @@ function dgDom(sel, col) {
 /* put the filter bar into every tab that lists employees */
 function dgInstall() {
     const spots = [
-        ['masterSearchInput', true], ['monthlySearchInput', true], ['monthlyALSearchInput', true], ['employeeSearchInput', true],
+        ['masterSearchInput', true], ['almrSearchInput', true], ['monthlySearchInput', true], ['monthlyALSearchInput', true], ['employeeSearchInput', true],
         ['shiftCalSearchInput', true], ['attCalSearchInput', true], ['makeupSearchInput', true]
     ];
     spots.forEach(function (s) {
@@ -31235,7 +31285,7 @@ function elExport() {
   /* sidebar groups: [label key, items]. item = [key, icon, tab, nav, fn, adminOnly] */
   var GROUPS = [
     ['gOv', [['dash', 'home', 'tab-home', 'nav-home']]],
-    ['gPe', [['emp', 'emp', 'tab-employee', 'nav-employee'], ['mst', 'grid', 'tab-master', 'nav-master'], ['add', 'add', 'tab-add', 'nav-add'], ['sta', 'stat', 'tab-fr-emps', 'nav-fr-emps']]],
+    ['gPe', [['emp', 'emp', 'tab-employee', 'nav-employee'], ['mst', 'grid', 'tab-master', 'nav-master'], ['alm', 'cal', 'tab-almr', 'nav-almr'], ['add', 'add', 'tab-add', 'nav-add'], ['sta', 'stat', 'tab-fr-emps', 'nav-fr-emps']]],
     ['gTi', [['att', 'clock', 'tab-att', 'nav-att'], ['lea', 'cal', 'tab-leave', 'nav-leave'], ['shf', 'shift', 'tab-shift', 'nav-shift'], ['qry', 'search', 'tab-query', 'nav-query']]],
     ['gRe', [['mon', 'rep', 'tab-monthly', 'nav-monthly'], ['hub', 'hub', 'tab-opshub', 'nav-opshub', null, 1], ['pay', 'pay', null, null, 'payOpen', 1], ['num', 'nums', 'tab-fr-nums', 'nav-fr-nums']]],
     ['gAd', [['pen', 'ok', null, null, 'openPendingApprovalsModal', 1], ['mgt', 'box', null, null, 'openManagementModal', 1], ['set', 'cog', null, null, 'openSettingsModal']]]
@@ -31481,7 +31531,7 @@ function elExport() {
   var TX = {
     en: { classic: 'Classic', fresh: 'Fresh', attn: 'Needs your attention', pend: 'Pending approvals', exc: 'Over monthly limit', ren: 'Leave renews this month', open: 'Open', none: 'Nothing needs your attention.',
       gOv: 'OVERVIEW', gPe: 'PEOPLE', gTi: 'TIME', gRe: 'REPORTS', gAd: 'ADMIN',
-      dash: 'Dashboard', emp: 'Employee', mst: 'Master Sheet', add: 'Add Employee', qry: 'Check Record', att: 'Daily Attendance', lea: 'Leave Records', shf: 'Shift Roster', mon: 'Monthly Report', hub: 'Operations Hub', pay: 'Payroll', pen: 'Pending Approvals', mgt: 'Management', set: 'Settings',
+      dash: 'Dashboard', emp: 'Employee', mst: 'Master Sheet', alm: 'AL Monthly Record', add: 'Add Employee', qry: 'Check Record', att: 'Daily Attendance', lea: 'Leave Records', shf: 'Shift Roster', mon: 'Monthly Report', hub: 'Operations Hub', pay: 'Payroll', pen: 'Pending Approvals', mgt: 'Management', set: 'Settings',
       gm: 'Good Morning!', ga: 'Good Afternoon!', ge: 'Good Evening!', prT: 'My Profile', prUp: 'Upload new photo', prRm: 'Remove photo', prName: 'Display name', prShown: 'Shown on the card as', crT: 'Drag to move, slide to zoom', crOk: 'Use this photo', seeAll: 'See all', sta: 'Employee Status', num: 'All numbers', back: 'Back', prSave: 'Save', prCancel: 'Cancel', prErr: 'Could not save. Ask the administrator to publish the new Firebase rules.',
       ov: 'Overview', exp: 'Export', addB: '+ Add Employee', tStaff: 'Total staff', soon: 'Coming soon', tOff: 'On leave today', tOffY: 'On leave yesterday', tMiss: 'Missing records', tPend: 'Pending approvals', tRes: 'Resigned this year',
       chart: 'Leave taken, by month', unit: 'hours', qa: 'Quick actions', allNum: 'All numbers', allMenu: 'All menu',
@@ -31489,7 +31539,7 @@ function elExport() {
       mo: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], loc: 'en-GB' },
     km: { classic: 'ធម្មតា', fresh: 'ថ្មី', attn: 'ត្រូវការការយកចិត្តទុកដាក់', pend: 'រង់ចាំការអនុម័ត', exc: 'លើសកម្រិតប្រចាំខែ', ren: 'ច្បាប់ឆ្នាំបន្តខែនេះ', open: 'បើក', none: 'គ្មានអ្វីត្រូវការយកចិត្តទុកដាក់ទេ។',
       gOv: 'ទិដ្ឋភាពទូទៅ', gPe: 'បុគ្គលិក', gTi: 'ពេលវេលា', gRe: 'របាយការណ៍', gAd: 'រដ្ឋបាល',
-      dash: 'ផ្ទាំងព័ត៌មាន', emp: 'បុគ្គលិក', mst: 'តារាងមេ', add: 'បន្ថែមបុគ្គលិក', qry: 'ពិនិត្យកំណត់ត្រា', att: 'វត្តមានប្រចាំថ្ងៃ', lea: 'កំណត់ត្រាច្បាប់', shf: 'តារាងវេន', mon: 'របាយការណ៍ប្រចាំខែ', hub: 'មជ្ឈមណ្ឌលប្រតិបត្តិការ', pay: 'ប្រាក់ខែ', pen: 'រង់ចាំការអនុម័ត', mgt: 'ការគ្រប់គ្រង', set: 'ការកំណត់',
+      dash: 'ផ្ទាំងព័ត៌មាន', emp: 'បុគ្គលិក', mst: 'តារាងមេ', alm: 'កំណត់ត្រា AL ប្រចាំខែ', add: 'បន្ថែមបុគ្គលិក', qry: 'ពិនិត្យកំណត់ត្រា', att: 'វត្តមានប្រចាំថ្ងៃ', lea: 'កំណត់ត្រាច្បាប់', shf: 'តារាងវេន', mon: 'របាយការណ៍ប្រចាំខែ', hub: 'មជ្ឈមណ្ឌលប្រតិបត្តិការ', pay: 'ប្រាក់ខែ', pen: 'រង់ចាំការអនុម័ត', mgt: 'ការគ្រប់គ្រង', set: 'ការកំណត់',
       gm: 'អរុណសួស្តី!', ga: 'ទិវាសួស្តី!', ge: 'សាយណ្ហសួស្តី!', prT: 'ប្រវត្តិរូបរបស់ខ្ញុំ', prUp: 'ផ្ទុករូបថតថ្មី', prRm: 'លុបរូបថត', prName: 'ឈ្មោះបង្ហាញ', prShown: 'បង្ហាញលើកាតជា', crT: 'អូសដើម្បីផ្លាស់ទី រុញដើម្បីពង្រីក', crOk: 'ប្រើរូបថតនេះ', seeAll: 'មើលទាំងអស់', sta: 'ស្ថានភាពបុគ្គលិក', num: 'លេខទាំងអស់', back: 'ត្រឡប់ក្រោយ', prSave: 'រក្សាទុក', prCancel: 'បោះបង់', prErr: 'រក្សាទុកមិនបាន។ សូមឱ្យអ្នកគ្រប់គ្រងផ្សព្វផ្សាយច្បាប់ Firebase ថ្មី។',
       ov: 'ទិដ្ឋភាពទូទៅ', exp: 'នាំចេញ', addB: '+ បន្ថែមបុគ្គលិក', tStaff: 'បុគ្គលិកសរុប', soon: 'ឆាប់ៗនេះ', tOff: 'ឈប់សម្រាកថ្ងៃនេះ', tOffY: 'ឈប់សម្រាកម្សិលមិញ', tMiss: 'កំណត់ត្រាដែលខ្វះ', tPend: 'រង់ចាំការអនុម័ត', tRes: 'ឈប់ពីការងារឆ្នាំនេះ',
       chart: 'ច្បាប់ដែលបានឈប់ តាមខែ', unit: 'ម៉ោង', qa: 'ចូលរហ័ស', allNum: 'លេខទាំងអស់', allMenu: 'ម៉ឺនុយទាំងអស់',
@@ -31497,7 +31547,7 @@ function elExport() {
       mo: ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'], loc: 'km-KH' },
     zh: { classic: '经典', fresh: '清新', attn: '需要您处理', pend: '待审批', exc: '超出本月额度', ren: '本月年假更新', open: '打开', none: '暂无需要处理的事项。',
       gOv: '概览', gPe: '人员', gTi: '考勤', gRe: '报表', gAd: '管理',
-      dash: '仪表板', emp: '员工', mst: '总表', add: '添加员工', qry: '查询记录', att: '每日考勤', lea: '请假记录', shf: '排班表', mon: '月报表', hub: '运营中心', pay: '工资', pen: '待审批', mgt: '管理', set: '设置',
+      dash: '仪表板', emp: '员工', mst: '总表', alm: '年假月度记录', add: '添加员工', qry: '查询记录', att: '每日考勤', lea: '请假记录', shf: '排班表', mon: '月报表', hub: '运营中心', pay: '工资', pen: '待审批', mgt: '管理', set: '设置',
       gm: '早上好！', ga: '下午好！', ge: '晚上好！', prT: '我的资料', prUp: '上传新照片', prRm: '删除照片', prName: '显示名称', prShown: '卡片上显示为', crT: '拖动移动，滑动缩放', crOk: '使用此照片', seeAll: '查看全部', sta: '员工状态', num: '全部数字', back: '返回', prSave: '保存', prCancel: '取消', prErr: '无法保存。请让管理员发布新的 Firebase 规则。',
       ov: '概览', exp: '导出', addB: '+ 添加员工', tStaff: '员工总数', soon: '即将推出', tOff: '今日请假', tOffY: '昨日请假', tMiss: '缺失记录', tPend: '待审批', tRes: '今年离职',
       chart: '每月请假时数', unit: '小时', qa: '快捷操作', allNum: '全部数字', allMenu: '全部菜单',
@@ -32153,7 +32203,7 @@ function elExport() {
   function svg(d, sz) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:' + (sz || 26) + 'px;height:' + (sz || 26) + 'px"><path d="' + d + '"/></svg>'; }
   /* folders: items are found by the menu button the site already has (tab id or function name) */
   var FOLDERS = [
-    ['people', '#3b82f6', ['tab-employee', 'tab-master', 'tab-add', 'tab-certificates', 'tab-handover', 'tab-fr-emps']],
+    ['people', '#3b82f6', ['tab-employee', 'tab-master', 'tab-almr', 'tab-add', 'tab-certificates', 'tab-handover', 'tab-fr-emps']],
     ['time', '#10b981', ['tab-att', 'tab-leave', 'tab-shift', 'tab-query', 'tab-makeup', 'tab-attcal', 'tab-calendar', 'tab-faceatt', 'tab-missing']],
     ['reports', '#f59e0b', ['tab-monthly', 'tab-monthlyal', 'tab-opshub', 'tab-export', 'payOpen', 'tab-meeting', 'tab-health']],
     ['admin', '#8b5cf6', ['openPendingApprovalsModal', 'openManagementModal', 'openSettingsModal', 'tab-auditlog', 'tab-dept', 'tab-storage', 'tab-fr-manual']]
@@ -32317,6 +32367,12 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.02","date":"2026-12-16","items":[
+{"ic":"book","en":["Correct AL months","Administration can click a month on AL Monthly Record to correct the number. Only that page changes. New leave still adds up by itself."],"km":["កែខែ AL","អ្នកគ្រប់គ្រងអាចចុចលើខែនៅទំព័រកំណត់ត្រា AL ប្រចាំខែ ដើម្បីកែលេខ។ ប្តូរតែទំព័រនោះប៉ុណ្ណោះ។ ច្បាប់ថ្មីនៅតែបូកដោយខ្លួនឯង។"],"zh":["更正年假月份","管理员可在年假月度记录页面点击某个月份更正数字，只影响该页面。新的请假仍会自动累加。"],"sys":["admin"]}
+]},
+{"v":"9.01","date":"2026-12-16","items":[
+{"ic":"book","en":["AL Monthly Record","New page under Master Sheet. It shows each employee's Annual Leave hours month by month for 2025-2026 and 2026-2027, added up automatically from Leave Records."],"km":["កំណត់ត្រា AL ប្រចាំខែ","ទំព័រថ្មីនៅក្រោមតារាងមេ បង្ហាញម៉ោងច្បាប់ឈប់សម្រាកប្រចាំឆ្នាំរបស់បុគ្គលិកម្នាក់ៗតាមខែ សម្រាប់ឆ្នាំ 2025-2026 និង 2026-2027 ដោយបូកស្វ័យប្រវត្តិពីកំណត់ត្រាច្បាប់។"],"zh":["年假月度记录","主表下方的新页面，按月显示每位员工 2025-2026 和 2026-2027 年的年假小时数，数据根据请假记录自动汇总。"],"sys":["admin"]}
+]},
 {"v":"9.00","date":"2026-12-16","items":[
 {"ic":"star","en":["Clear card lines everywhere","Pending Approvals, Management, Settings and the other pages now have the same clear thin card line, with round corners."],"km":["បន្ទាត់កាតច្បាស់គ្រប់ទំព័រ","ការអនុម័តដែលរង់ចាំ ការគ្រប់គ្រង ការកំណត់ និងទំព័រផ្សេងៗ ឥឡូវមានបន្ទាត់កាតស្តើងច្បាស់ដូចគ្នា ហើយជ្រុងមូល។"],"zh":["所有页面卡片线条清晰","待审批、管理、设置及其他页面现在都有同样清晰的卡片细线和圆角。"],"sys":["admin"]},
 {"ic":"ver","en":["Who has updated","Maintenance shows which devices are on the newest version and which are not yet."],"km":["អ្នកដែលបានអាប់ដេត","ការថែទាំបង្ហាញថាឧបករណ៍ណាប្រើកំណែថ្មីបំផុត និងឧបករណ៍ណាមិនទាន់។"],"zh":["谁已更新","维护页显示哪些设备已是最新版本，哪些还没有。"],"sys":["admin"]}
@@ -32356,6 +32412,130 @@ function elExport() {
 {"ic": "ver", "en": ["Version and updates", "See your version at the bottom of the menu. Tap Update Now when a new one is ready."], "km": ["កំណែ និងការអាប់ដេត", "មើលកំណែនៅខាងក្រោមម៉ឺនុយ។ ចុច Update Now នៅពេលមានកំណែថ្មី។"], "zh": ["版本与更新", "在菜单底部查看版本。有新版本时点击“立即更新”。"]}
 ]}
 ]
+</script>
+<script>
+/* v9.01: AL MONTHLY RECORD - read only. Each month = sum of Annual Leave hours in leaveHistory (by date) inside the employee's AL year. */
+(function () {
+  var MN = { en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], km: ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'], zh: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'] };
+  var Y = 2025, YEARS = [2025, 2026], last = null, ADJ = {};
+  var st = document.createElement('style');
+  st.textContent = '#almrTable{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px}#almrTable th,#almrTable td{border:1px solid #333;padding:4px 3px;text-align:center;color:#0f172a}#almrTable th{background:#fff;font-size:11px;white-space:nowrap}#almrTable th.yr{font-size:14px}#almrTable td.no{background:#a9d18e}#almrTable td.nm{text-align:left;font-weight:700;padding-left:6px;white-space:nowrap}#almrTable td.mo{min-width:38px;background:#fff}#almrTable td.out{background:#00b0f0}#almrTable td.end{background:#ff0000}#almrTable td.sep,#almrTable th.sep{background:#00b050;width:8px;min-width:8px;padding:0}#almrTable td.used{background:#92d050;font-weight:700;min-width:84px}#almrTable td.left{background:#ffff00;font-weight:700;min-width:52px}#almrTable td small{display:block;font-size:9px;color:#7a3b00;font-weight:700}#almrTable td.end small{color:#000}#almrTable .ok{font-size:9px;color:#0a6f33;font-weight:400}#almrTable .bad{font-size:9px;color:#b00020;font-weight:700}#almrTable td.dt{white-space:nowrap}#almrTabs button{padding:6px 16px;border-radius:16px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}#almrTabs button.on{background:#0f172a;color:#fff;border-color:#0f172a}#almrLegend .sw{display:inline-block;width:12px;height:12px;border:1px solid #333;vertical-align:middle;margin:0 4px 0 12px}#almrLegend .sw:first-child{margin-left:0}#almrTable td.adm{cursor:pointer}#almrTable td.adm:hover{outline:2px solid #f59e0b;outline-offset:-2px}#almrTable td.adj{position:relative}#almrTable td.adj::after{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0 9px 9px 0;border-color:transparent #f97316 transparent transparent}#almrBox{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100002;display:flex;align-items:center;justify-content:center;padding:16px}#almrBox .bx{background:#fff;border-radius:14px;padding:18px;max-width:380px;width:100%;color:#0f172a}#almrBox h4{margin:0 0 6px;font-size:16px}#almrBox .ln{font-size:13px;color:#475569;margin:4px 0}#almrBox input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;margin:6px 0 10px}#almrBox .bt{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#almrBox button{padding:8px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;font-family:inherit}#almrBox button.pri{background:#0f172a;color:#fff;border-color:#0f172a}';
+  document.head.appendChild(st);
+  function L() { return currentLang && MN[currentLang] ? currentLang : 'en'; }
+  function esc(s) { return escapeHtmlText(String(s == null ? '' : s)); }
+  function num(v) { var n = Math.round((parseFloat(v) || 0) * 100) / 100; return String(n); }
+  function dim(y, m) { return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); }
+  function build(yr) {
+    var key = yr + '-' + (yr + 1), by = {};
+    (typeof leaveHistory !== 'undefined' ? leaveHistory : []).forEach(function (h) {
+      if (!h || h.leaveType !== 'thMasterAnnualLeave' || !h.date) return;
+      (by[String(h.empId)] = by[String(h.empId)] || []).push(h);
+    });
+    var rows = [], no = 0;
+    (typeof employees !== 'undefined' ? employees : []).forEach(function (e) {
+      if (typeof dgOk === 'function' && !dgOk(e)) return;
+      var sd = mlParse(e.startDate) || mlParse(e.joinDate); if (!sd) return;
+      var start = Date.UTC(yr, sd.m - 1, sd.d), end = Date.UTC(yr + 1, sd.m - 1, sd.d) - ML_DAY;
+      var jd = mlParse(e.joinDate); if (jd && jd.t > end) return;
+      var cells = []; for (var i = 0; i < 24; i++) cells.push(0);
+      var any = false, ad = (ADJ[e.firebaseKey] && ADJ[e.firebaseKey][key]) || {};
+      (by[String(e.id)] || []).forEach(function (h) {
+        var d = mlParse(h.date); if (!d || d.t < start || d.t > end) return;
+        var ix = (d.y - yr) * 12 + (d.m - 1); if (ix < 0 || ix > 23) return;
+        cells[ix] += parseFloat(h.hours) || 0; any = true;
+      });
+      if (String(e.status || 'Active') !== 'Active' && !any) return;
+      var ed = new Date(end), a = sd.m - 1, b = (ed.getUTCFullYear() - yr) * 12 + ed.getUTCMonth();
+      var curKey = e.yearRange || (mlParse(e.startDate) ? (mlParse(e.startDate).y + '-' + (mlParse(e.startDate).y + 1)) : '');
+      var src = null;
+      if (curKey === key) src = e; else if (e.alYears && e.alYears[key]) src = e.alYears[key];
+      var auto = cells.slice(); for (var q = 0; q < 24; q++) { var dv = parseFloat(ad[q]); if (dv && q >= a && q <= b) cells[q] = Math.max(0, cells[q] + dv); }
+      var used = 0; for (var k = a; k <= b; k++) used += cells[k];
+      var ent = src ? (parseFloat(src.entitled) || 0) : null, car = src ? (parseFloat(src.carried) || 0) : 0;
+      var web = src ? (parseFloat(src.prevUsed) || 0) + (parseFloat(src.monthUsed) || 0) - (parseFloat(src.exceeded) || 0) : null;
+      rows.push({ no: ++no, e: e, sd: sd, start: start, end: end, a: a, b: b, ed: ed, cells: cells, auto: auto, ad: ad, key: key, used: used, ent: ent, car: car, web: web });
+    });
+    return rows;
+  }
+  window.renderAlmr = function () {
+    var tb = document.getElementById('almrTable'); if (!tb || !isTabActive('tab-almr')) return;
+    var lg = L(), M = MN[lg];
+    document.getElementById('almrTabs').innerHTML = YEARS.map(function (y) { return '<button type="button" data-y="' + y + '" class="' + (y === Y ? 'on' : '') + '">' + y + ' – ' + (y + 1) + '</button>'; }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#almrTabs button'), function (b) { b.onclick = function () { Y = +b.getAttribute('data-y'); renderAlmr(); }; });
+    var rows = build(Y); last = { Y: Y, rows: rows }; var isAdm = mlIsAdminLoggedIn();
+    var h1 = '<tr><th rowspan="2">' + t('almrNo') + '</th><th rowspan="2">' + t('tblId') + '</th><th rowspan="2">' + t('tblName') + '</th><th rowspan="2">' + t('tblJoin') + '</th><th rowspan="2">' + t('tblStart') + '</th><th rowspan="2">' + t('tblEnd') + '</th><th rowspan="2">' + t('almrEnt') + '</th><th rowspan="2">' + t('almrCar') + '</th><th colspan="12" class="yr">' + Y + '</th><th class="sep" rowspan="2"></th><th colspan="12" class="yr">' + (Y + 1) + '</th><th rowspan="2">' + t('almrUsed') + '</th><th rowspan="2">' + t('almrLeft') + '</th></tr>';
+    var h2 = '<tr>'; for (var i = 0; i < 24; i++) h2 += '<th>' + M[i % 12] + '</th>'; h2 += '</tr>';
+    var body = rows.map(function (r) {
+      var e = r.e, cs = '';
+      for (var i = 0; i < 24; i++) {
+        if (i === 12) cs += '<td class="sep"></td>';
+        if (i < r.a || i > r.b) { cs += '<td class="out"></td>'; continue; }
+        var tag = '';
+        if (r.sd.d > 1) { if (i === r.a) tag = '<small>' + r.sd.d + '–' + dim(Y, r.sd.m - 1) + '</small>'; if (i === r.b) tag = '<small>1–' + r.ed.getUTCDate() + '</small>'; }
+        var hasAd = !!(parseFloat(r.ad[i]));
+        cs += '<td class="mo' + (i === r.b ? ' end' : '') + (hasAd ? ' adj' : '') + (isAdm ? ' adm' : '') + '" data-r="' + (r.no - 1) + '" data-i="' + i + '">' + tag + num(r.cells[i]) + '</td>';
+      }
+      var chk = '';
+      if (r.web !== null) chk = Math.abs(r.web - r.used) > 0.01 ? '<div class="bad">' + esc(t('almrWeb').replace('{n}', num(r.web))) + '</div>' : '<div class="ok">' + esc(t('almrOk')) + '</div>';
+      var left = r.ent === null ? '-' : num(r.ent + r.car - r.used);
+      return '<tr><td class="no">' + r.no + '</td><td>' + esc(e.id) + '</td><td class="nm">' + esc(e.name) + '</td><td class="dt">' + esc(e.joinDate) + '</td><td class="dt">' + esc(mlFmt(r.start)) + '</td><td class="dt">' + esc(mlFmt(r.end)) + '</td><td>' + (r.ent === null ? '-' : num(r.ent)) + '</td><td>' + (r.ent === null ? '-' : num(r.car)) + '</td>' + cs + '<td class="used">' + num(r.used) + chk + '</td><td class="left">' + left + '</td></tr>';
+    }).join('');
+    tb.innerHTML = '<thead>' + h1 + h2 + '</thead><tbody>' + (body || '<tr><td colspan="38" style="padding:14px">' + esc(t('almrNone')) + '</td></tr>') + '</tbody>';
+    var sw = function (c, k) { return '<span class="sw" style="background:' + c + '"></span>' + esc(t(k)); };
+    document.getElementById('almrLegend').innerHTML = sw('#fff', 'almrLgIn') + sw('#00b0f0', 'almrLgOut') + sw('#ff0000', 'almrLgEnd') + sw('#00b050', 'almrLgSep') + sw('#92d050', 'almrLgUsed') + sw('#ffff00', 'almrLgLeft') + '<span class="sw" style="background:#fff;border-color:#f97316;border-width:2px"></span>' + esc(t('almrLgAdj')) + '<br>' + esc(t('almrNote'));
+    filterAlmrTable();
+  };
+  window.filterAlmrTable = function () {
+    var inp = document.getElementById('almrSearchInput'), q = inp ? inp.value.toLowerCase() : '';
+    Array.prototype.forEach.call(document.querySelectorAll('#almrTable tbody tr'), function (row) {
+      if (row.cells.length < 3) return;
+      var id = row.cells[1].innerText.toLowerCase(), nm = row.cells[2].innerText.toLowerCase();
+      row.style.display = (id.indexOf(q) >= 0 || nm.indexOf(q) >= 0) ? '' : 'none';
+    });
+  };
+  window.almrExport = function () {
+    try {
+      if (!last || typeof XLSX === 'undefined') return;
+      var M = MN[L()], aoa = [], head = [t('almrNo'), t('tblId'), t('tblName'), t('tblJoin'), t('tblStart'), t('tblEnd'), t('almrEnt'), t('almrCar')];
+      for (var i = 0; i < 24; i++) head.push((last.Y + (i > 11 ? 1 : 0)) + ' ' + M[i % 12]);
+      head.push(t('almrUsed'), t('almrLeft')); aoa.push(head);
+      last.rows.forEach(function (r) {
+        var row = [r.no, r.e.id, r.e.name, r.e.joinDate, mlFmt(r.start), mlFmt(r.end), r.ent === null ? '' : r.ent, r.ent === null ? '' : r.car];
+        for (var i = 0; i < 24; i++) row.push(i < r.a || i > r.b ? '' : Math.round(r.cells[i] * 100) / 100);
+        row.push(Math.round(r.used * 100) / 100, r.ent === null ? '' : Math.round((r.ent + r.car - r.used) * 100) / 100); aoa.push(row);
+      });
+      var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), (last.Y + '-' + (last.Y + 1)));
+      XLSX.writeFile(wb, 'AL_Monthly_Record_' + last.Y + '-' + (last.Y + 1) + '.xlsx');
+    } catch (e) { console.error(e); }
+  };
+  function editCell(r, i) {
+    var e = r.e, M = MN[L()], yy = Y + (i > 11 ? 1 : 0), cur = Math.round(r.cells[i] * 100) / 100, au = Math.round(r.auto[i] * 100) / 100, has = !!(parseFloat(r.ad[i]));
+    var d = document.createElement('div'); d.id = 'almrBox';
+    d.innerHTML = '<div class="bx"><h4>' + esc(t('almrEdT')) + '</h4><div class="ln"><b>' + esc(e.name) + '</b> (' + esc(e.id) + ') - ' + esc(M[i % 12]) + ' ' + yy + '</div><div class="ln">' + esc(t('almrEdWeb')) + ': <b>' + au + '</b></div><div class="ln">' + esc(t('almrEdNew')) + '</div><input type="number" id="almrIn" step="0.5" min="0" value="' + cur + '"><div class="ln" style="font-size:11px">' + esc(t('almrEdNote')) + '</div><div class="bt">' + (has ? '<button type="button" id="almrRs">' + esc(t('almrReset')) + '</button>' : '') + '<button type="button" id="almrCn">' + esc(t('almrCancel')) + '</button><button type="button" class="pri" id="almrSv">' + esc(t('almrSave')) + '</button></div></div>';
+    document.body.appendChild(d);
+    var inp = d.querySelector('#almrIn'); inp.focus(); inp.select();
+    function close() { d.remove(); }
+    var path = 'alAdj/' + e.firebaseKey + '/' + r.key + '/' + i;
+    function done(p) { p.then(function () { try { showToast(true); } catch (x) {} close(); }).catch(function (er) { console.error(er); try { showToast(false); } catch (x) {} }); }
+    d.querySelector('#almrCn').onclick = close;
+    d.addEventListener('click', function (ev) { if (ev.target === d) close(); });
+    var rs = d.querySelector('#almrRs'); if (rs) rs.onclick = function () { done(db.ref(path).remove()); };
+    d.querySelector('#almrSv').onclick = function () {
+      var v = parseFloat(inp.value); if (isNaN(v) || v < 0) { inp.focus(); return; }
+      var delta = Math.round((v - au) * 100) / 100;
+      done(delta === 0 ? db.ref(path).remove() : db.ref(path).set(delta));
+    };
+  }
+  document.addEventListener('click', function (ev) {
+    var td = ev.target.closest && ev.target.closest('#almrTable td.adm'); if (!td || !last || !mlIsAdminLoggedIn()) return;
+    var r = last.rows[+td.getAttribute('data-r')]; if (r) editCell(r, +td.getAttribute('data-i'));
+  });
+  try { db.ref('alAdj').on('value', function (sn) { ADJ = sn.val() || {}; try { renderAlmr(); } catch (e) {} }, function () {}); } catch (e) {}
+  /* refresh when data changes */
+  try { db.ref('leaveHistory').on('value', function () { try { renderAlmr(); } catch (e) {} }); } catch (e) {}
+  try { db.ref('employees').on('value', function () { setTimeout(function () { try { renderAlmr(); } catch (e) {} }, 60); }); } catch (e) {}
+  var sl = window.setLanguage; if (typeof sl === 'function') window.setLanguage = function () { var r = sl.apply(this, arguments); try { renderAlmr(); } catch (e) {} return r; };
+})();
 </script>
 <script>
 /* v8.00: VERSION BADGE + UPDATE SCREEN. One version number per upload (the meta tags in the head).
