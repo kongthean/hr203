@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.02">
+ <meta name="app-version" content="9.03">
  <meta name="app-date" content="2026-12-16">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -28421,7 +28421,7 @@ window.OtpBoxes = window.OtpBoxes || function (cfg) {
   var inp = typeof cfg.input === 'string' ? document.getElementById(cfg.input) : cfg.input;
   if (!inp || inp.__otp) return null; inp.__otp = 1;
   var row = document.createElement('div'); row.className = 'otpRow'; row.setAttribute('role', 'group');
-  var bx = [], i, pending = false, pTimer = null;
+  var bx = [], i, pending = false, pTimer = null, lastMove = 0;
   for (i = 0; i < 6; i++) {
     var b = document.createElement('input'); b.type = 'text'; b.inputMode = 'numeric'; b.setAttribute('pattern', '[0-9]*'); b.maxLength = 6; b.placeholder = ' ';
     b.autocomplete = i === 0 ? 'one-time-code' : 'off'; b.setAttribute('aria-label', (i + 1) + '/6'); b.className = 'otpBox'; bx.push(b); row.appendChild(b);
@@ -28456,7 +28456,10 @@ window.OtpBoxes = window.OtpBoxes || function (cfg) {
       if (!d) return;
       row.classList.remove('bad');
       if (d.length > 1) { spread(idx, d); return; }
-      x.value = d; sync(); if (idx < 5) bx[idx + 1].focus(); else done();
+      var nw = Date.now();
+      if (idx > 0 && nw - lastMove < 60 && d === bx[idx - 1].value && !bx[idx].value) return; /* v9.03: keyboard echo of the same digit */
+      x.value = d; sync();
+      if (idx < 5) { var nx = bx[idx + 1]; setTimeout(function () { lastMove = Date.now(); nx.focus(); }, 0); lastMove = nw; } else done();
       if (val().length === 6) done();
     });
     x.addEventListener('keydown', function (e) {
@@ -32367,6 +32370,9 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.03","date":"2026-12-16","items":[
+{"ic":"book","en":["Authenticator code fix","Typing a digit in the code boxes no longer fills two boxes."],"km":["កែកូដ Authenticator","វាយលេខម្តង លែងចូលពីរប្រអប់។"],"zh":["验证码输入修复","输入一位数字不再同时填入两个格子。"]}
+]},
 {"v":"9.02","date":"2026-12-16","items":[
 {"ic":"book","en":["Correct AL months","Administration can click a month on AL Monthly Record to correct the number. Only that page changes. New leave still adds up by itself."],"km":["កែខែ AL","អ្នកគ្រប់គ្រងអាចចុចលើខែនៅទំព័រកំណត់ត្រា AL ប្រចាំខែ ដើម្បីកែលេខ។ ប្តូរតែទំព័រនោះប៉ុណ្ណោះ។ ច្បាប់ថ្មីនៅតែបូកដោយខ្លួនឯង។"],"zh":["更正年假月份","管理员可在年假月度记录页面点击某个月份更正数字，只影响该页面。新的请假仍会自动累加。"],"sys":["admin"]}
 ]},
