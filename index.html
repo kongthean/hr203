@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.05">
+ <meta name="app-version" content="9.06">
  <meta name="app-date" content="2026-12-16">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -32371,6 +32371,9 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.06","date":"2026-12-16","items":[
+{"ic":"book","en":["Enter key to save","In Correct AL hours, type the number and press Enter to save. Esc closes the box."],"km":["ចុច Enter ដើម្បីរក្សាទុក","នៅក្នុងប្រអប់កែម៉ោង AL វាយលេខ ហើយចុច Enter ដើម្បីរក្សាទុក។ ចុច Esc ដើម្បីបិទ។"],"zh":["回车键保存","在“修改年假小时”中输入数字后按回车即可保存，按 Esc 关闭。"]}
+]},
 {"v":"9.05","date":"2026-12-16","items":[
 {"ic":"book","en":["AL Monthly Record cleaner","The small day notes and the \"matches website\" note are gone. A red note shows only when the total does not match the website."],"km":["AL ប្រចាំខែ ស្អាតជាងមុន","លុបកំណត់ចំណាំថ្ងៃតូចៗ និង «ត្រូវនឹងគេហទំព័រ»។ ចំណាំក្រហមបង្ហាញតែពេលសរុបមិនត្រូវនឹងគេហទំព័រ។"],"zh":["年假月记录更简洁","去掉了小的日期标注和“与网站一致”。只有总数与网站不一致时才显示红色提示。"]}
 ]},
@@ -32531,6 +32534,7 @@ function elExport() {
     var path = 'alAdj/' + e.firebaseKey + '/' + r.key + '/' + i;
     function done(p) { p.then(function () { try { showToast(true); } catch (x) {} close(); }).catch(function (er) { console.error(er); try { showToast(false); } catch (x) {} }); }
     d.querySelector('#almrCn').onclick = close;
+    d.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); d.querySelector('#almrSv').click(); } else if (ev.key === 'Escape') { ev.preventDefault(); close(); } });
     d.addEventListener('click', function (ev) { if (ev.target === d) close(); });
     var rs = d.querySelector('#almrRs'); if (rs) rs.onclick = function () { done(db.ref(path).remove()); };
     d.querySelector('#almrSv').onclick = function () {
