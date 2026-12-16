@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.14">
+ <meta name="app-version" content="9.16">
  <meta name="app-date" content="2026-12-16">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -6187,6 +6187,23 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
         lfSWaitTop: "Waiting for Top Management",
         lfSApproved: "Approved",
         lfSRejected: "Rejected",
+        lfPrintPick: "Print or save as PDF as:",
+        lfVwPaper: "Form",
+        lfVwDetail: "Details",
+        lfDtSigs: "Signature status",
+        lfDtId: "ID",
+        lfDtGroup: "Group",
+        lfDtCreated: "Created",
+        lfDtEmp: "Employee",
+        lfDtDept: "Department",
+        lfDtHr: "HR",
+        lfDtAd: "Administration",
+        lfDtTop: "Top Management",
+        lfDtWait: "Waiting",
+        lfDtSigned: "Signed",
+        lfDtNotYet: "Not yet",
+        lfDtRej: "Rejected",
+        lfDtItem: "Item",
         lfSOpen: "Needs action",
         lfSAll: "All",
         lfFEmployee: "Employee",
@@ -8660,6 +8677,23 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
         lfSWaitTop: "រង់ចាំថ្នាក់ដឹកនាំជាន់ខ្ពស់",
         lfSApproved: "បានអនុម័ត",
         lfSRejected: "បានបដិសេធ",
+        lfPrintPick: "បោះពុម្ព ឬរក្សាទុកជា PDF ជា៖",
+        lfVwPaper: "ទម្រង់",
+        lfVwDetail: "ព័ត៌មានលម្អិត",
+        lfDtSigs: "ស្ថានភាពហត្ថលេខា",
+        lfDtId: "អត្តលេខ",
+        lfDtGroup: "ក្រុម",
+        lfDtCreated: "បង្កើតនៅ",
+        lfDtEmp: "និយោជិត",
+        lfDtDept: "នាយកដ្ឋាន",
+        lfDtHr: "ធនធានមនុស្ស",
+        lfDtAd: "រដ្ឋបាល",
+        lfDtTop: "អ្នកគ្រប់គ្រងកំពូល",
+        lfDtWait: "កំពុងរង់ចាំ",
+        lfDtSigned: "បានចុះហត្ថលេខា",
+        lfDtNotYet: "មិនទាន់ដល់វេន",
+        lfDtRej: "បានបដិសេធ",
+        lfDtItem: "ធាតុ",
         lfSOpen: "ត្រូវការសកម្មភាព",
         lfSAll: "ទាំងអស់",
         lfFEmployee: "និយោជិត",
@@ -11095,6 +11129,23 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
         lfSWaitTop: "等待最高主管",
         lfSApproved: "已批准",
         lfSRejected: "已拒绝",
+        lfPrintPick: "打印或另存为PDF的格式：",
+        lfVwPaper: "表单",
+        lfVwDetail: "详情",
+        lfDtSigs: "签名状态",
+        lfDtId: "工号",
+        lfDtGroup: "小组",
+        lfDtCreated: "创建时间",
+        lfDtEmp: "员工",
+        lfDtDept: "部门",
+        lfDtHr: "人事",
+        lfDtAd: "行政",
+        lfDtTop: "最高主管",
+        lfDtWait: "等待中",
+        lfDtSigned: "已签名",
+        lfDtNotYet: "尚未轮到",
+        lfDtRej: "已拒绝",
+        lfDtItem: "项目",
         lfSOpen: "待处理",
         lfSAll: "全部",
         lfFEmployee: "员工",
@@ -22939,7 +22990,7 @@ function lfPaper(r) {
     return '<div class="lf-paper"><div class="lf-head"><div class="lf-logo">' + logo + '</div><div class="lf-ttl"><div class="k">' + lfE(tt[0]) + '</div><div class="z">' + lfE(tt.slice(1).join(' ')) + '</div></div><div class="lf-dn"><div>' + lfE(lfTxt('docno')) + '</div></div></div>' +
         '<table><colgroup><col style="width:19%"><col style="width:16.3%"><col style="width:14.8%"><col style="width:21.1%"><col style="width:12.5%"><col style="width:16.3%"></colgroup>' +
         '<tr><td>' + lfL('l_id') + '</td><td class="lf-v">' + lfE(r.empId) + '</td><td>' + lfL('l_name') + '</td><td class="lf-v">' + lfE(r.empName) + '</td><td>' + lfL('l_dept') + '</td><td class="lf-v">' + lfE(r.deptGroup) + '</td></tr>' +
-        '<tr><td>' + lfL('l_type') + '</td><td colspan="5" class="lf-line" style="padding:6px 10px"><div>' + LF_TYPES.slice(0, 3).map(bx).join('') + '</div><div>' + LF_TYPES.slice(3).map(bx).join('') + '</div><div style="margin-top:4px;display:flex;align-items:flex-end;flex-wrap:nowrap"><span style="white-space:nowrap;flex:none">' + lfE(lfTxt('l_remark')) + '&nbsp;</span><span class="lf-dots lf-v" style="flex:1 1 auto;min-width:0;text-align:left;white-space:nowrap;overflow:hidden">' + (f.remark ? lfE(f.remark) : '&nbsp;') + '</span></div></td></tr>' +
+        '<tr><td>' + lfL('l_type') + '</td><td colspan="5" class="lf-line" style="padding:6px 10px"><div>' + LF_TYPES.slice(0, 3).map(bx).join('') + '</div><div>' + LF_TYPES.slice(3).map(bx).join('') + '</div><div style="margin-top:4px;display:flex;align-items:flex-start;flex-wrap:nowrap"><span style="white-space:nowrap;flex:none">' + lfE(lfTxt('l_remark')) + '&nbsp;</span><span class="lf-dots lf-v" style="flex:1 1 auto;min-width:0;text-align:left;white-space:normal;word-break:break-word;overflow:visible">' + (f.remark ? lfE(f.remark) : '&nbsp;') + '</span></div></td></tr>' +
         '<tr><td>' + lfL('l_period') + '</td><td colspan="5" class="lf-line" style="padding:6px 10px">' +
         '<div style="margin:3px 0">' + lfE(lfTxt('l_from')) + ' ' + lfDots(d1[0], 52) + ' / ' + lfDots(d1[1], 30) + ' / ' + lfDots(d1[2], 30) + ' &nbsp; ' + lfE(lfTxt('l_time')) + ' ' + lfDots(t1[0], 30) + ' : ' + lfDots(t1[1], 30) + '</div>' +
         '<div style="margin:3px 0">' + lfE(lfTxt('l_to')) + ' ' + lfDots(d2[0], 52) + ' / ' + lfDots(d2[1], 30) + ' / ' + lfDots(d2[2], 30) + ' &nbsp; ' + lfE(lfTxt('l_time')) + ' ' + lfDots(t2[0], 30) + ' : ' + lfDots(t2[1], 30) + '</div>' +
@@ -23092,6 +23143,33 @@ function lfActionsFor(r) {
     }
     return a;
 }
+function lfLabel(k) { return String(lfTxt(k)).split('\n').join(' / '); }
+function lfDetail(r) {
+    var f = r.f || {}, fr = f.from || {}, to = f.to || {}, s = r.sig || {};
+    var th = 'padding:7px 9px;border:1px solid #e2e8f0;text-align:left;vertical-align:top;';
+    var row = function (k, v) { return '<tr><td style="' + th + 'background:#f1f5f9;font-weight:600;width:38%;color:#334155">' + lfE(k) + '</td><td style="' + th + 'word-break:break-word">' + v + '</td></tr>'; };
+    var tbl = '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:8px">' +
+        row(t('lfDtId'), lfE(r.empId)) + row(t('lfCEmployee'), lfE(r.empName)) + row(t('lfDtGroup'), lfE(r.deptGroup)) +
+        row(t('lfCType'), lfE(f.type ? lfLabel('t_' + f.type) : '-')) +
+        row(t('lfFFrom'), lfE((fr.d || '-') + (fr.t ? ' ' + fr.t : ''))) + row(t('lfFTo'), lfE((to.d || '-') + (to.t ? ' ' + to.t : ''))) +
+        row(t('lfFDays'), lfE(f.days || '-')) + (f.hours ? row(t('lfFHours'), lfE(f.hours)) : '') +
+        row(t('lfFRemark'), lfE(f.remark || '-')) + row(t('lfDtCreated'), lfE(rqWhen(r.at))) + row(t('lfCStatus'), lfStatusTag(r)) + '</table>';
+    var fin = (r.status === 'rejected');
+    var steps = [['emp', t('lfDtEmp'), 0], ['dept', t('lfDtDept'), r.status === 'wait_dept'], ['hr', t('lfDtHr'), r.status === 'wait_staff'], ['ad', t('lfDtAd'), r.status === 'wait_staff']];
+    if (r.topNeeded || s.top || r.status === 'wait_top') steps.push(['top', t('lfDtTop'), r.status === 'wait_top']);
+    var st = steps.map(function (x) {
+        var g = s[x[0]], txt, col, bg;
+        if (g && g.s === 'rejected') { txt = t('lfDtRej'); col = '#b91c1c'; bg = '#fee2e2'; }
+        else if (g && g.s) { txt = t('lfDtSigned'); col = '#15803d'; bg = '#dcfce7'; }
+        else if (!fin && x[2]) { txt = t('lfDtWait'); col = '#b45309'; bg = '#ffedd5'; }
+        else { txt = t('lfDtNotYet'); col = '#64748b'; bg = '#f1f5f9'; }
+        var by = g && g.s ? lfE(g.by || g.name || '') + (g.at ? ' &middot; ' + lfE(rqWhen(g.at)) : '') : '';
+        var note = g && g.note ? '<div style="color:#b91c1c;font-size:13px">' + lfE(g.note) + '</div>' : '';
+        return '<tr><td style="' + th + 'font-weight:600;width:34%">' + lfE(x[1]) + '</td><td style="' + th + '"><span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:' + col + ';background:' + bg + '">' + lfE(txt) + '</span>' + (by ? '<div style="font-size:13px;color:#475569;margin-top:3px">' + by + '</div>' : '') + note + '</td></tr>';
+    }).join('');
+    return '<div id="lfDetail">' + tbl + '<h5 style="margin:14px 0 4px;font-size:15px">' + lfE(t('lfDtSigs')) + '</h5><table style="width:100%;border-collapse:collapse;font-size:14px">' + st + '</table></div>';
+}
+function lfSetMode(m) { LF.viewMode = m; lfViewRender(); }
 function lfViewRender() {
     var o = document.getElementById('lfView'); if (!o || !LF.viewId) return;
     var r = LF.rows[LF.viewId]; if (!r) { lfViewClose(); return; }
@@ -23110,23 +23188,28 @@ function lfViewRender() {
         var rj = (r.sig && (r.sig.dept && r.sig.dept.s === 'rejected' ? r.sig.dept : r.sig.hr && r.sig.hr.s === 'rejected' ? r.sig.hr : r.sig.ad && r.sig.ad.s === 'rejected' ? r.sig.ad : r.sig.top && r.sig.top.s === 'rejected' ? r.sig.top : null)) || null;
         if (rj && rj.note) hist = '<p style="color:#dc2626"><b>' + lfE(t('lfReject')) + ':</b> ' + lfE(rj.note) + '</p>';
     }
+    var paperMode = (LF.viewMode || (window.innerWidth < 700 ? 'detail' : 'paper')) === 'paper';
     var can = lfCanPrint(r);
     var btns = acts.map(function (b) { return '<button type="button" class="lf-b ' + b.cls + '" onclick="' + b.fn + '(\'' + lfE(r.key) + '\')">' + lfE(b.t) + '</button>'; }).join('');
     o.innerHTML = '<div class="lf-box" style="max-width:1060px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h4 style="margin:0">' + lfE(t('lfTitle')) + ' &nbsp;' + lfStatusTag(r) + '</h4><button type="button" class="lf-b s" onclick="lfViewClose()">' + lfE(t('lfClose')) + '</button></div>' +
-        '<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button type="button" class="lf-b s" style="padding:6px 14px;font-size:16px" onclick="lfZoom(-0.1)">&minus;</button><button type="button" class="lf-b s" style="padding:6px 14px;font-size:16px" onclick="lfZoom(0.1)">+</button></div>' + '<div class="lf-scroll" id="lfScroll" style="margin-top:6px">' + lfPaper(r) + '</div>' + hist + extra +
+        '<div style="display:flex;gap:6px;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap"><div style="display:flex;gap:6px"><button type="button" class="lf-b ' + (paperMode ? 'g' : 's') + '" style="padding:6px 14px" onclick="lfSetMode(\'paper\')">' + lfE(t('lfVwPaper')) + '</button><button type="button" class="lf-b ' + (paperMode ? 's' : 'g') + '" style="padding:6px 14px" onclick="lfSetMode(\'detail\')">' + lfE(t('lfVwDetail')) + '</button></div>' + (paperMode ? '<div style="display:flex;gap:6px"><button type="button" class="lf-b s" style="padding:6px 14px;font-size:16px" onclick="lfZoom(-0.1)">&minus;</button><button type="button" class="lf-b s" style="padding:6px 14px;font-size:16px" onclick="lfZoom(0.1)">+</button></div>' : '') + '</div>' + (paperMode ? '<div class="lf-scroll" id="lfScroll" style="margin-top:6px">' + lfPaper(r) + '</div>' : lfDetail(r)) + hist + extra +
         '<div class="lf-btns" style="justify-content:space-between"><div>' + (can ? '' : '<span style="font-size:13px;color:#64748b">' + lfE(t('lfPrintLocked')) + '</span>') + '</div><div style="display:flex;gap:8px;flex-wrap:wrap">' + btns +
-        '<button type="button" class="lf-b o" ' + (can ? '' : 'disabled') + ' onclick="lfPrint(\'' + lfE(r.key) + '\')">' + lfE(t('lfPrint')) + '</button></div></div></div>';
+        '<button type="button" class="lf-b o" ' + (can ? '' : 'disabled') + ' onclick="lfPrintAsk(\'' + lfE(r.key) + '\')">' + lfE(t('lfPrint')) + '</button></div></div></div>';
     var sc = document.getElementById('lfScroll'), pp = sc && sc.firstChild; if (pp) { var w = sc.clientWidth - 16; LF.fit = w > 0 && w < 1000 ? Math.max(w / 1000, 0.72) : 1; pp.style.zoom = (LF.zoom || LF.fit).toFixed(3); }
 }
-function lfPrint(id) {
+function lfPrintAsk(id) {
+    var r = LF.rows[id]; if (!r || !lfCanPrint(Object.assign({ key: id }, r)) || lfGate('print')) return;
+    lfDlg({ id: 'P', z: 6300, title: t('lfPrint'), html: '<p>' + lfE(t('lfPrintPick')) + '</p>', buttons: [{ t: t('lfCancel'), cls: 's' }, { t: t('lfVwDetail'), cls: 'g', fn: function () { lfPrint(id, 'detail'); } }, { t: t('lfVwPaper'), cls: 'g', fn: function () { lfPrint(id, 'paper'); } }] });
+}
+function lfPrint(id, mode) {
     var r = LF.rows[id]; if (!r || !lfCanPrint(Object.assign({ key: id }, r)) || lfGate('print')) return;
     /* printed from this same page (no pop-up window), so it also works on phones: "Print" -> "Save as PDF" */
     var old = document.getElementById('lfPrintRoot'); if (old) old.remove();
     var st = document.getElementById('lfPrintCss'); if (st) st.remove();
     st = document.createElement('style'); st.id = 'lfPrintCss';
-    st.textContent = '@page{size:A4 landscape;margin:8mm}@media print{html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}body>*:not(#lfPrintRoot){display:none!important}#lfPrintRoot{display:block!important;position:static!important}#lfPrintRoot .lf-paper{width:100%!important;zoom:1!important;font-size:13.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media screen{#lfPrintRoot{display:none}}' + LF_CSS;
+    st.textContent = '@page{size:A4 ' + (mode === 'detail' ? 'portrait' : 'landscape') + ';margin:8mm}@media print{html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}body>*:not(#lfPrintRoot){display:none!important}#lfPrintRoot{display:block!important;position:static!important}#lfPrintRoot .lf-paper{width:100%!important;zoom:1!important;font-size:13.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media screen{#lfPrintRoot{display:none}}' + LF_CSS;
     document.head.appendChild(st);
-    var root = document.createElement('div'); root.id = 'lfPrintRoot'; root.innerHTML = lfPaper(Object.assign({ key: id }, r)); document.body.appendChild(root);
+    var root = document.createElement('div'); root.id = 'lfPrintRoot'; root.innerHTML = mode === 'detail' ? '<div style="font-family:inherit;color:#000;max-width:700px;margin:0 auto"><h3 style="margin:0 0 4px">' + lfE(t('lfTitle')) + '</h3>' + lfDetail(Object.assign({ key: id }, r)) + '</div>' : lfPaper(Object.assign({ key: id }, r)); document.body.appendChild(root);
     var oldTitle = document.title, d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
     document.title = 'LeaveForm-' + (r.empId || '') + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
     var done = function () { document.title = oldTitle; if (root.parentNode) root.remove(); if (st.parentNode) st.remove(); window.removeEventListener('afterprint', done); };
@@ -32445,6 +32528,12 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.16","date":"2026-12-16","items":[
+{"ic":"book","en":["Leave Form remark and print","The full remark now shows on the form. Print / PDF lets you choose the paper form or the details table."],"km":["កំណត់សម្គាល់ និងការបោះពុម្ព Leave Form","កំណត់សម្គាល់បង្ហាញពេញលេញ។ ពេលបោះពុម្ព/PDF អាចជ្រើសរើសទម្រង់ក្រដាស ឬតារាងលម្អិត។"],"zh":["请假单备注与打印","备注现在完整显示。打印/PDF可选择纸质表单或详情表格。"]}
+]},
+{"v":"9.15","date":"2026-12-16","items":[
+{"ic":"book","en":["Leave Form details view","The Leave Form now has a Details button. It shows the leave information as a table and the signature status of Department, HR and Administration. On a phone it opens in Details by default."],"km":["ទិដ្ឋភាពលម្អិតនៃ Leave Form","Leave Form មានប៊ូតុង ព័ត៌មានលម្អិត បង្ហាញព័ត៌មានជាតារាង និងស្ថានភាពហត្ថលេខារបស់នាយកដ្ឋាន HR និងរដ្ឋបាល។ នៅលើទូរស័ព្ទបើកជាលំនាំដើម។"],"zh":["请假单详情视图","请假单新增“详情”按钮，以表格显示请假信息以及部门、人事和行政的签名状态。手机上默认打开详情。"]}
+]},
 {"v":"9.14","date":"2026-12-16","items":[
 {"ic":"book","en":["Department error detail","When Department shows Permission denied, it now also shows which data it could not read, so it can be fixed."],"km":["ព័ត៌មានកំហុសនាយកដ្ឋាន","ពេលនាយកដ្ឋានបង្ហាញ Permission denied វាបង្ហាញផងដែរថាទិន្នន័យណាអានមិនបាន ដើម្បីកែ។"],"zh":["部门错误详情","部门显示“权限被拒绝”时，现在会同时显示无法读取的数据位置，便于修复。"]}
 ]},
