@@ -48,7 +48,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.13">
+ <meta name="app-version" content="9.14">
  <meta name="app-date" content="2026-12-16">
 <title>Department System</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -1923,10 +1923,11 @@ let clears = [], notifs = [], notifShown = false, shifts = [], makeups = [], acM
 const NUM = ['entitled', 'carried', 'prevUsed', 'monthUsed', 'exceeded', 'workHours', 'otHours', 'leaveAL', 'leaveSpecial', 'leaveMaternity', 'leaveTravel', 'leavePersonal', 'leaveSick', 'leaveOther'];
 const TXT = ['startDate', 'endDate', 'yearRange', 'remarks'];
 function base() { return 'deptData/' + ctx.dept; }
-function sub(ref, ev, cb) { ref.on(ev, cb, onErr); subs.push({ ref: ref, ev: ev, cb: cb }); }
-function onErr(e) {
+function sub(ref, ev, cb) { ref.on(ev, cb, function (e) { onErr(e, ref); }); subs.push({ ref: ref, ev: ev, cb: cb }); }
+function onErr(e, ref) {
     console.error(e);
-    if (e && (e.code === 'PERMISSION_DENIED' || /permission/i.test(String(e.message)))) showToast(false, t('dpPermErr'));
+    var where = ''; try { if (ref) where = ' [' + String(ref.toString()).replace(/^https?:\/\/[^\/]+\//, '').slice(0, 70) + ']'; } catch (x) {}
+    if (e && (e.code === 'PERMISSION_DENIED' || /permission/i.test(String(e.message)))) showToast(false, t('dpPermErr') + where);
 }
 function stopData() {
     subs.forEach(function (s) { try { s.ref.off(s.ev, s.cb); } catch (e) {} }); subs = [];
@@ -1942,9 +1943,9 @@ function startData() {
         queueRender();
     });
     sub(db.ref(base() + '/book'), 'value', function (s) { book = s.val() || {}; state.book = true; ensureBook(); queueRender(); });
-    (function () { const q = db.ref('deptRequests').orderByChild('dept').equalTo(ctx.dept); const cb = function (s) { const v = s.val() || {}; reqs = Object.keys(v).map(function (k) { return Object.assign({ key: k }, v[k]); }); queueRender(); }; q.on('value', cb, onErr); subs.push({ ref: q, ev: 'value', cb: cb }); })();
-    (function () { const q = db.ref('deptInvest').orderByChild('dept').equalTo(ctx.dept); const cb = function (s) { const v = s.val() || {}; invs = Object.keys(v).map(function (k) { return Object.assign({ key: k }, v[k]); }); queueRender(); }; q.on('value', cb, onErr); subs.push({ ref: q, ev: 'value', cb: cb }); })();
-    (function () { const q = db.ref('deptClear').orderByChild('dept').equalTo(ctx.dept); const cb = function (s) { const v = s.val() || {}; clears = Object.keys(v).map(function (k) { return Object.assign({ key: k }, v[k]); }); }; q.on('value', cb, onErr); subs.push({ ref: q, ev: 'value', cb: cb }); })();
+    (function () { const q = db.ref('deptRequests').orderByChild('dept').equalTo(ctx.dept); const cb = function (s) { const v = s.val() || {}; reqs = Object.keys(v).map(function (k) { return Object.assign({ key: k }, v[k]); }); queueRender(); }; q.on('value', cb, function (e) { onErr(e, q); }); subs.push({ ref: q, ev: 'value', cb: cb }); })();
+    (function () { const q = db.ref('deptInvest').orderByChild('dept').equalTo(ctx.dept); const cb = function (s) { const v = s.val() || {}; invs = Object.keys(v).map(function (k) { return Object.assign({ key: k }, v[k]); }); queueRender(); }; q.on('value', cb, function (e) { onErr(e, q); }); subs.push({ ref: q, ev: 'value', cb: cb }); })();
+    (function () { const q = db.ref('deptClear').orderByChild('dept').equalTo(ctx.dept); const cb = function (s) { const v = s.val() || {}; clears = Object.keys(v).map(function (k) { return Object.assign({ key: k }, v[k]); }); }; q.on('value', cb, function (e) { onErr(e, q); }); subs.push({ ref: q, ev: 'value', cb: cb }); })();
     sub(db.ref('deptNotif/' + ctx.dept), 'value', function (s) { const v = s.val() || {}; notifs = Object.keys(v).map(function (k) { return Object.assign({ key: k }, v[k]); }); dpNotifCheck(); dpBellRender(); });
     sub(db.ref(base() + '/shifts'), 'value', function (s) { const v = s.val() || {}; shifts = Object.keys(v).map(function (k) { return Object.assign({ key: k }, v[k]); }); if (curTab === 'shift') dpRenderShift(); });
     sub(db.ref(base() + '/makeup'), 'value', function (s) { const v = s.val() || {}; makeups = Object.keys(v).map(function (k) { return Object.assign({ key: k }, v[k]); }); if (curTab === 'makeup') dpRenderMakeup(); });
@@ -1959,7 +1960,7 @@ function attachEmployees() {
     groups.forEach(function (g) {
         const q = db.ref('employees').orderByChild('department').equalTo(g);
         const cb = function (s) { empByGroup[g] = s.val() || {}; loadedG[g] = true; state.emp = groups.every(function (x) { return loadedG[x]; }); rebuildEmps(); ensureBook(); queueRender(); };
-        q.on('value', cb, onErr); empSubs.push({ q: q, cb: cb });
+        q.on('value', cb, function (e) { onErr(e, q); }); empSubs.push({ q: q, cb: cb });
     });
 }
 function idCmp(a, b) {
