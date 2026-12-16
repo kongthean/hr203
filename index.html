@@ -31286,8 +31286,8 @@ function elExport() {
     '#frDash,#frSide,#frBot,#frSi,#frDrw,#frDrwBg{display:none}',
     'html.fresh .fr-stk{position:sticky;top:calc(var(--frstk,70px) - 2px);margin-top:-14px;z-index:60;background:transparent;padding-top:20px}',
     'html.fresh .fr-stk.fr-on{background:#f5f7fb}',
-    'html.fresh .fr-stk.fr-on::before{content:"";position:absolute;left:-20px;right:-20px;top:0;height:14px;background:#f5f7fb;pointer-events:none}',
-    'html.fresh .fr-stk.fr-on::after{content:"";position:absolute;left:-19px;right:-19px;top:14px;height:14px;border:1px solid #c3cddc;border-bottom:0;border-radius:10px 10px 0 0;pointer-events:none}',
+    'html.fresh .fr-stk.fr-on::before{content:"";position:absolute;left:calc(-5px - var(--sx1,19px));right:calc(-5px - var(--sx2,19px));top:-6px;height:20px;background:#f5f7fb;pointer-events:none}',
+    'html.fresh .fr-stk.fr-on::after{content:"";position:absolute;left:calc(0px - var(--sx1,19px));right:calc(0px - var(--sx2,19px));top:14px;height:14px;border:1px solid #c3cddc;border-bottom:0;border-radius:0;pointer-events:none}',
     'html.fresh .fr-mm{display:none!important}',
     '#frDash .fr-pins{padding:14px}#frDash .fr-pins .fr-qa{margin-top:0;grid-template-columns:repeat(6,1fr)}',
     '.lang-option.fr-soon{opacity:.7}.fr-st{margin-left:8px;background:#e0f2fe;color:#0369a1;border-radius:20px;font-size:10px;font-weight:700;padding:1px 7px}',
@@ -31440,6 +31440,7 @@ function elExport() {
     'html.fresh #adminApp .header .gs-in{width:300px!important;opacity:1!important;padding:8px 14px!important;pointer-events:auto!important;border-radius:10px}',
     'html.fresh #adminApp .header #globalSearchBtn{display:none}',
     'html.fresh .modal.pgScr{left:var(--frw)!important}',
+    'html.fresh .modal.pgScr > .modal-content{border:1px solid #c3cddc!important;box-shadow:0 1px 3px rgba(15,23,42,.12)!important}',
     '#frSide{scrollbar-width:none}#frSide::-webkit-scrollbar{display:none}',
     '}',
     '@media (min-width:1024px) and (max-height:780px){',
@@ -31785,6 +31786,9 @@ function elExport() {
       var f = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--frstk')) || 70;
       Array.prototype.forEach.call(document.querySelectorAll('#adminApp .fr-stk'), function (w) {
         var r = w.parentNode.getBoundingClientRect();
+        var wr = w.getBoundingClientRect();
+        w.style.setProperty('--sx1', Math.round(wr.left - r.left) + 'px'); w.style.setProperty('--sx2', Math.round(r.right - wr.right) + 'px');
+        w.style.setProperty('--rad', (parseFloat(getComputedStyle(w.parentNode).borderTopLeftRadius) || 10) + 'px');
         w.classList.toggle('fr-on', r.top < f + 6 && r.bottom > f + 80);
       });
     } catch (e) {}
