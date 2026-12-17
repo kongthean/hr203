@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.21">
+ <meta name="app-version" content="9.25">
  <meta name="app-date" content="2026-12-17">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -2032,56 +2032,46 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
  <div id="tab-leave" class="tab-panel">
      <h3 data-i18n="leaveRecordsTitle">Leave Records</h3>
      <form id="leaveForm" style="max-width: 900px; margin: 10px auto 0 auto;">
-         <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-             <!-- Left Column -->
-             <div style="flex: 1; min-width: 320px;">
+         <div class="lvWrap">
+             <div class="lvCard lvL">
+                 <h4 class="lvH" data-i18n="lvEmpDate">Employee and date</h4>
                  <div class="form-group">
                      <label data-i18n="lblLeaveDate">Leave Date</label>
                      <input type="date" id="leaveDate" required>
                  </div>
                  <div class="form-group">
-                     <label data-i18n="lblEmpId">Employee ID</label>
+                     <label data-i18n="lvId">ID</label>
                      <input type="text" id="leaveEmpId" placeholder="e.g. 200001" oninput="onLeaveEmpIdInput()" required>
                  </div>
                  <div class="form-group">
-                     <label data-i18n="lblEmpName">Employee Name</label>
+                     <label data-i18n="lvName">Name</label>
                      <input type="text" id="leaveEmpName" placeholder="e.g. Sok Heng" oninput="onLeaveEmpNameInput()">
                  </div>
-                 <div class="form-group">
-                     <label data-i18n="leaveTypeAL">Annual Leave</label>
-                     <input type="number" id="leaveAL" step="0.5" min="0" placeholder="e.g. 0.00">
-                 </div>
-                 <div class="form-group">
-                     <label data-i18n="leaveTypePersonal">Personal Leave</label>
-                     <input type="number" id="leavePersonal" step="0.5" min="0" placeholder="e.g. 0.00">
-                 </div>
              </div>
-             <!-- Right Column -->
-             <div style="flex: 1; min-width: 320px;">
-                 <div class="form-group">
-                     <label data-i18n="leaveTypeMaternity">Maternity Leave</label>
-                     <input type="number" id="leaveMaternity" step="0.5" min="0" placeholder="e.g. 0.00">
+             <div class="lvCard lvR">
+                 <h4 class="lvH" data-i18n="lvHours">Hours per leave type</h4>
+                 <div class="lvGrid">
+                 <div class="form-group"><label data-i18n="leaveTypeAL">Annual Leave</label><input type="number" id="leaveAL" step="0.5" min="0" placeholder="0"></div>
+                 <div class="form-group"><label data-i18n="leaveTypePersonal">Personal Leave</label><input type="number" id="leavePersonal" step="0.5" min="0" placeholder="0"></div>
+                 <div class="form-group"><label data-i18n="leaveTypeSick">Sick Leave</label><input type="number" id="leaveSick" step="0.5" min="0" placeholder="0"></div>
+                 <div class="form-group"><label data-i18n="leaveTypeSpecial">Special Leave</label><input type="number" id="leaveSpecial" step="0.5" min="0" placeholder="0"></div>
+                 <div class="form-group"><label data-i18n="leaveTypeMaternity">Maternity Leave</label><input type="number" id="leaveMaternity" step="0.5" min="0" placeholder="0"></div>
+                 <div class="form-group"><label data-i18n="leaveTypeTravel">Travel Leave</label><input type="number" id="leaveTravel" step="0.5" min="0" placeholder="0"></div>
+                 <div class="form-group"><label data-i18n="leaveTypeOther">Other Leave</label><input type="number" id="leaveOther" step="0.5" min="0" placeholder="0"></div>
+                 <div class="form-group"><label data-i18n="lvTotal">Total today</label><input type="text" id="leaveTotalToday" readonly tabindex="-1" value="0"></div>
                  </div>
-                 <div class="form-group">
-                     <label data-i18n="leaveTypeTravel">Travel Leave</label>
-                     <input type="number" id="leaveTravel" step="0.5" min="0" placeholder="e.g. 0.00">
-                 </div>
-                 <div class="form-group">
-                     <label data-i18n="leaveTypeSpecial">Special Leave</label>
-                     <input type="number" id="leaveSpecial" step="0.5" min="0" placeholder="e.g. 0.00">
-                 </div>
-                 <div class="form-group">
-                     <label data-i18n="leaveTypeSick">Sick Leave</label>
-                     <input type="number" id="leaveSick" step="0.5" min="0" placeholder="e.g. 0.00">
-                 </div>
-                 <div class="form-group">
-                     <label data-i18n="leaveTypeOther">Other Leave</label>
-                     <input type="number" id="leaveOther" step="0.5" min="0" placeholder="e.g. 0.00">
+                 <div class="lvBtns">
+                     <button type="button" class="quick-btn slate" onclick="lvClear()" data-i18n="lvClearBtn">Clear</button>
+                     <button type="submit" class="btn-submit" style="background:#16a34a;width:auto;margin:0;" data-i18n="btnSubmitLeave">Save Leave Record</button>
                  </div>
              </div>
          </div>
-         <button type="submit" class="btn-submit" style="background:#16a34a; margin-top:14px;" data-i18n="btnSubmitLeave">Submit Leave Record</button>
      </form>
+     <div id="lvRecent" class="lvCard" style="max-width:900px;margin:14px auto 0 auto;">
+         <div class="lvRecTop"><h4 class="lvH" style="margin:0" data-i18n="lvRecTitle">Recent entries</h4>
+             <span class="lvSeg"><button type="button" data-d="1" onclick="lvRecSet(1)" data-i18n="lvRecToday">Today</button><button type="button" data-d="7" class="on" onclick="lvRecSet(7)" data-i18n="lvRec7">7 days</button><button type="button" data-d="30" onclick="lvRecSet(30)" data-i18n="lvRec30">30 days</button></span></div>
+         <div id="lvRecList"></div>
+     </div>
      <div id="lvPendBox" style="display:none; max-width:900px; margin:22px auto 0 auto;">
          <h4 style="margin-bottom:4px;"><span data-i18n="lvPendTitle">Leave forms not submitted yet</span><span id="lvPendCount"></span></h4>
          <p style="font-size:11px; color:#64748b; margin-bottom:8px;" data-i18n="lvPendHint">Click a line to fill the leave form above. A line disappears once its leave record is saved.</p>
@@ -4969,7 +4959,9 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          leaveTypePersonal: "Personal Leave",
          leaveTypeSick: "Sick Leave",
          leaveTypeOther: "Other Leave",
-         btnSubmitLeave: "Submit Leave Record",
+         btnSubmitLeave: "Save Leave Record",
+         lvEmpDate: "Employee and date", lvHours: "Hours per leave type", lvTotal: "Total today", lvClearBtn: "Clear", lvId: "ID", lvName: "Name",
+         lvRecTitle: "Recent entries", lvRecToday: "Today", lvRec7: "7 days", lvRec30: "30 days", lvRecNone: "No leave records saved in this period.", lvRecDate: "Date", lvRecType: "Type", lvRecHours: "Hours",
         btnSavingLabel: "Saving...",
          attTitle: "Daily Attendance",
          attSub: "Pick a department and date, then fill in working hours and overtime for everyone at once.",
@@ -7460,6 +7452,8 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          leaveTypeSick: "ច្បាប់ឈឺ",
          leaveTypeOther: "ច្បាប់ផ្សេងៗ",
          btnSubmitLeave: "រក្សាទុកកំណត់ត្រាច្បាប់",
+         lvEmpDate: "និយោជិត និងកាលបរិច្ឆេទ", lvHours: "ម៉ោងតាមប្រភេទច្បាប់", lvTotal: "សរុបថ្ងៃនេះ", lvClearBtn: "សម្អាត", lvId: "ID", lvName: "ឈ្មោះ",
+         lvRecTitle: "កំណត់ត្រាថ្មីៗ", lvRecToday: "ថ្ងៃនេះ", lvRec7: "៧ ថ្ងៃ", lvRec30: "៣០ ថ្ងៃ", lvRecNone: "មិនមានកំណត់ត្រាច្បាប់ក្នុងរយៈពេលនេះទេ។", lvRecDate: "កាលបរិច្ឆេទ", lvRecType: "ប្រភេទ", lvRecHours: "ម៉ោង",
         btnSavingLabel: "កំពុងរក្សាទុក...",
          attTitle: "វត្តមានប្រចាំថ្ងៃ",
          attSub: "ជ្រើសរើសនាយកដ្ឋាន និងកាលបរិច្ឆេទ រួចបំពេញម៉ោងធ្វើការ និងម៉ោងបន្ថែមសម្រាប់បុគ្គលិកទាំងអស់ក្នុងពេលតែមួយ។",
@@ -9911,7 +9905,9 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          leaveTypePersonal: "事假",
          leaveTypeSick: "病假",
          leaveTypeOther: "其他假",
-         btnSubmitLeave: "提交请假记录",
+         btnSubmitLeave: "保存请假记录",
+         lvEmpDate: "员工和日期", lvHours: "各类请假小时", lvTotal: "今日合计", lvClearBtn: "清除", lvId: "ID", lvName: "姓名",
+         lvRecTitle: "最近记录", lvRecToday: "今天", lvRec7: "7天", lvRec30: "30天", lvRecNone: "此期间没有请假记录。", lvRecDate: "日期", lvRecType: "类型", lvRecHours: "小时",
         btnSavingLabel: "保存中...",
          attTitle: "每日考勤",
          attSub: "选择部门和日期，一次性为所有员工填写工作时间和加班时间。",
@@ -16777,7 +16773,7 @@ function leaveSubmitCore(){
             }
 
             formEl.reset();
-            document.getElementById('leaveDate').valueAsDate = getDefaultRecordDate();
+            if (selectedDate) document.getElementById('leaveDate').value = selectedDate; else document.getElementById('leaveDate').valueAsDate = getDefaultRecordDate();
         }).catch(error => {
             window.__lvOk = false;
             showToast(false);
@@ -16796,7 +16792,26 @@ db.ref('leaveHistory').on('value', (snapshot) => {
     const data = snapshot.val();
     leaveHistory = data ? Object.keys(data).map(key => ({ firebaseKey: key, ...data[key] })) : [];
     window.__lhLoaded = true;
+    try { lvRecRender(); } catch (e) {}
 });
+var lvRecDays = 7;
+function lvTotUpd() { var n = 0; ['leaveAL','leavePersonal','leaveSick','leaveSpecial','leaveMaternity','leaveTravel','leaveOther'].forEach(function (k) { var e = document.getElementById(k); n += e ? (parseFloat(e.value) || 0) : 0; }); var o = document.getElementById('leaveTotalToday'); if (o) o.value = String(Math.round(n * 100) / 100); }
+function lvClear() { var f = document.getElementById('leaveForm'), d = document.getElementById('leaveDate').value; f.reset(); document.getElementById('leaveDate').value = d; lvTotUpd(); document.getElementById('leaveEmpId').focus(); }
+function lvRecSet(n) { lvRecDays = n; lvRecRender(); }
+function lvRecRender() {
+    var box = document.getElementById('lvRecList'); if (!box) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#lvRecent .lvSeg button'), function (b) { b.classList.toggle('on', +b.getAttribute('data-d') === lvRecDays); });
+    var cam = function (ms) { return new Date(ms + 7 * 3600 * 1000).toISOString().slice(0, 10); };
+    var cut = cam(Date.now() - (lvRecDays - 1) * 86400000);
+    var rows = (leaveHistory || []).filter(function (h) { return h.timestamp && cam(h.timestamp) >= cut && (parseFloat(h.hours) || 0) > 0; }).sort(function (a, b) { return (b.timestamp || 0) - (a.timestamp || 0); }).slice(0, 100);
+    if (!rows.length) { box.innerHTML = '<p class="lvNone">' + t('lvRecNone') + '</p>'; return; }
+    var esc2 = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    box.innerHTML = '<div class="lvTbWrap"><table class="lvTb"><thead><tr><th>' + t('lvRecDate') + '</th><th>' + t('lvId') + '</th><th>' + t('lvName') + '</th><th>' + t('lvRecType') + '</th><th>' + t('lvRecHours') + '</th></tr></thead><tbody>' + rows.map(function (h) {
+        var e = (employees || []).find(function (x) { return String(x.id) === String(h.empId); });
+        return '<tr><td>' + esc2(h.date) + '</td><td>' + esc2(h.empId) + '</td><td>' + esc2(e ? nmFull(e) : h.empName) + '</td><td>' + esc2(t(h.leaveType)) + '</td><td>' + esc2(h.hours) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+document.addEventListener('DOMContentLoaded', function () { var f = document.getElementById('leaveForm'); if (f) { f.addEventListener('input', lvTotUpd); f.addEventListener('reset', function () { setTimeout(lvTotUpd, 0); }); } });
 
 /* v6.44: attendanceHistory log - a dated record of each attendance-by-department batch entry,
    used only by the Leave & Attendance Calendar's Attendance Calendar view. Started fresh from
@@ -19351,7 +19366,7 @@ async function lvPendDismiss(i) {
     var f = window.switchTab; if (typeof f !== 'function') return;
     window.switchTab = function (tabId) {
         var r = f.apply(this, arguments);
-        if (tabId === 'tab-leave') { try { lvPendLoad(false); } catch (e) {} }
+        if (tabId === 'tab-leave') { try { lvPendLoad(false); } catch (e) {} try { lvRecRender(); } catch (e) {} }
         return r;
     };
 })();
@@ -31437,6 +31452,11 @@ function elExport() {
     more: 'M5 12h.01M12 12h.01M19 12h.01',
     off: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM18 8l5 5M23 8l-5 5',
     panel: 'M3 5h18v14H3zM9 5v14',
+    chev: 'M9 6l6 6-6 6',
+    gPeI: 'M12 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4.5 7a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM19.5 7a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM7 20v-2a5 5 0 0 1 10 0v2M1.5 18v-1.2a3.3 3.3 0 0 1 4-3.2M22.5 18v-1.2a3.3 3.3 0 0 0-4-3.2',
+    gTiI: 'M21 10V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6M16 2v4M8 2v4M3 10h18M17 12a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM17 14.5V17l1.7 1',
+    gReI: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3h6v4H9zM9 12h6M9 16h6',
+    gAdI: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
     exp: 'M12 3v12M7 10l5 5 5-5M4 20h16',
     book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M9 7h6M9 11h6',
     box: 'M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18M11 13v2h2v-2',
@@ -31453,6 +31473,20 @@ function elExport() {
   ];
   var CSS = [
     'html.fresh body{background:#f5f7fb;color:#0f172a}',
+    '.fr-ch{display:inline-flex;transition:transform .18s ease;color:#64748b}.fr-sgh.open .fr-ch{transform:rotate(90deg)}',
+    '.fr-gb{display:none}.fr-gb.open{display:block}',
+    '#tab-leave .lvWrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}#tab-leave .lvCard{background:#fff;border:1px solid #dbe2ec;border-radius:12px;padding:14px}',
+    '#tab-leave .lvL{flex:0 0 300px;max-width:100%}#tab-leave .lvR{flex:1;min-width:300px}#tab-leave .lvH{margin:0 0 10px;font-size:14px}',
+    '#tab-leave .lvGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 10px}#tab-leave .lvGrid .form-group{margin-bottom:6px}#tab-leave #leaveTotalToday{background:#eef2f8;font-weight:700}',
+    '#tab-leave .lvBtns{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:10px}',
+    '.frTools{display:none;position:relative;z-index:30}html.fresh .frTools{display:inline-block}html.fresh .frToolsHid{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}',
+    '.frTools>button.frTb{display:inline-flex;align-items:center;gap:8px;border:0;background:#0f1f3d;color:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}',
+    '.frTools .frTb .fr-ic{flex:none}.frTools .frTb .fr-ic:last-child{transform:rotate(90deg)}',
+    '.frTools .frTm{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:250px;background:#fff;border:1px solid #dbe2ec;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:6px;z-index:60}.frTools.open .frTm{display:block}',
+    '.frTools .frTm button{display:flex;white-space:nowrap;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#1e293b;font:inherit;font-size:13.5px;font-weight:500;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer}.frTools .frTm button:hover{background:#f1f5f9}',
+    '#tab-leave .lvRecTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}',
+    '#tab-leave .lvSeg{display:inline-flex;border:1px solid #dbe2ec;border-radius:10px;overflow:hidden}#tab-leave .lvSeg button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;color:#475569}#tab-leave .lvSeg button.on{background:#123a5c;color:#fff}',
+    '#tab-leave .lvTbWrap{overflow-x:auto}#tab-leave .lvTb{width:100%;border-collapse:collapse;font-size:13px}#tab-leave .lvTb th{text-align:left;font-size:11px;letter-spacing:.4px;color:#64748b;background:#eef2f8;padding:8px 10px}#tab-leave .lvTb td{padding:8px 10px;border-bottom:1px solid #e5eaf2}#tab-leave .lvNone{color:#64748b;font-size:13px;margin:6px 0}',
     /* phone: the strip under the clock gets the header colour (no blurry white) */
     'html{padding-top:env(safe-area-inset-top,0px)}',
     'body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#0b1d3a;z-index:2147483000;pointer-events:none}',
@@ -31645,6 +31679,10 @@ function elExport() {
     'html.fr-col #frSide .fr-gl{display:block;font-size:0;padding:0;margin:8px 12px;border-top:1px solid #e5eaf2;height:0}',
     'html.fr-col #frSide .fr-top{display:none}html.fr-col #frSide{padding-top:18px}html.fr-col #frSide .fr-bot{justify-content:center}',
     'html.fr-col #frSide button{justify-content:center;padding:0}',
+    '#frSide .fr-sgh{border-top:1px solid #e5eaf2;border-radius:0!important;font-weight:700!important;color:#0f172a!important;margin-top:2px}',
+    '#frSide .fr-sgh span,#frDrw .dl .fr-sgh span{flex:1;text-transform:none;letter-spacing:0}',
+    '#frSide .fr-gb button{font-weight:500;padding-left:22px}',
+    'html.fr-col #frSide .fr-sgh{display:none}html.fr-col #frSide .fr-gb{display:block}html.fr-col #frSide .fr-gb button{padding-left:0}',
     '#frSide .fr-gl{font-size:11px;font-weight:800;letter-spacing:.8px;color:#94a3b8;padding:12px 12px 4px}',
     '#frSide button{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#334155;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer;width:100%;transition:background-color .15s ease,color .15s ease}',
     '#frSide button:hover{background:#f1f5f9;color:#0f172a}',
@@ -31678,6 +31716,8 @@ function elExport() {
     '#frDrw .fr-av img{width:100%;height:100%;object-fit:cover;display:block}',
     '#frDrw .dn{font-size:17px;font-weight:700;line-height:1.25;word-break:break-word}#frDrw .dr{font-size:12px;opacity:.85;margin-top:2px}',
     '#frDrw .dl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 10px 24px}',
+    '#frDrw .dl .fr-sgh{border-top:1px solid #e5eaf2;border-radius:0;font-weight:700;color:#0f172a}#frDrw .dl .fr-sgh span{flex:1}',
+    '#frDrw .dl .fr-gb button{font-weight:500;padding-left:24px}',
     '#frDrw .fr-gl{font-size:11px;font-weight:800;letter-spacing:.8px;color:#94a3b8;padding:12px 10px 4px}',
     '#frDrw .dl button{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#334155;font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}',
     '#frDrw .dl button:active{background:#f1f5f9}#frDrw .dl button.on{background:#e8eef5;color:#123a5c}',
@@ -31691,7 +31731,7 @@ function elExport() {
 
   var TX = {
     en: { classic: 'Classic', fresh: 'Fresh', attn: 'Needs your attention', pend: 'Pending approvals', exc: 'Over monthly limit', ren: 'Leave renews this month', open: 'Open', none: 'Nothing needs your attention.',
-      gOv: 'OVERVIEW', gPe: 'PEOPLE', gTi: 'TIME', gRe: 'REPORTS', gAd: 'ADMIN',
+      gOv: 'Overview', gPe: 'People', gTi: 'Time', gRe: 'Reports', gAd: 'Admin',
       dash: 'Dashboard', emp: 'Employee', mst: 'Master Sheet', alm: 'AL Monthly Record', add: 'Add Employee', qry: 'Check Record', att: 'Daily Attendance', lea: 'Leave Records', shf: 'Shift Roster', mon: 'Monthly Report', hub: 'Operations Hub', pay: 'Payroll', pen: 'Pending Approvals', mgt: 'Management', set: 'Settings',
       gm: 'Good Morning!', ga: 'Good Afternoon!', ge: 'Good Evening!', prT: 'My Profile', prUp: 'Upload new photo', prRm: 'Remove photo', prName: 'Display name', prShown: 'Shown on the card as', crT: 'Drag to move, slide to zoom', crOk: 'Use this photo', seeAll: 'See all', sta: 'Employee Status', num: 'All numbers', back: 'Back', prSave: 'Save', prCancel: 'Cancel', prErr: 'Could not save. Ask the administrator to publish the new Firebase rules.',
       ov: 'Overview', exp: 'Export', addB: '+ Add Employee', tStaff: 'Total staff', soon: 'Coming soon', tOff: 'On leave today', tOffY: 'On leave yesterday', tMiss: 'Missing records', tPend: 'Pending approvals', tRes: 'Resigned this year',
@@ -31745,17 +31785,29 @@ function elExport() {
   }
 
   /* ---- left menu + phone menu ---- */
+  var GIC = { gPe: 'gPeI', gTi: 'gTiI', gRe: 'gReI', gAd: 'gAdI' }, frOpenG = {}, frLastAct = null;
+  function grpHtml(x, adm, sz) {
+    var h = '';
+    GROUPS.forEach(function (g) {
+      var items = g[1].filter(function (i) { return !i[5] || adm; });
+      if (!items.length) return;
+      var btns = items.map(function (i) { return '<button type="button" data-k="' + i[0] + '" data-t="' + (i[2] || '') + '" data-n="' + (i[3] || '') + '" data-f="' + (i[4] || '') + '" data-adm="' + (i[5] ? 1 : 0) + '" title="' + esc(x[i[0]]) + '">' + sv(P[i[1]], sz) + '<span>' + esc(x[i[0]]) + '</span></button>'; }).join('');
+      if (g[0] === 'gOv') { h += btns; return; }
+      var op = frOpenG[g[0]] ? ' open' : '';
+      h += '<button type="button" class="fr-sgh' + op + '" data-g="' + g[0] + '" aria-expanded="' + (op ? 'true' : 'false') + '">' + sv(P[GIC[g[0]] || 'box'], sz) + '<span>' + esc(x[g[0]]) + '</span><i class="fr-ch">' + sv(P.chev, 16) + '</i></button><div class="fr-gb' + op + '" data-g="' + g[0] + '">' + btns + '</div>';
+    });
+    return h;
+  }
+  function toggleGrp(root, gh) {
+    var g = gh.getAttribute('data-g'), on = !gh.classList.contains('open'); frOpenG[g] = on;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-g="' + g + '"]'), function (e) { e.classList.toggle('open', on); if (e.classList.contains('fr-sgh')) e.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+  }
   function buildNav() {
     var x = L(), adm = isAdm();
     var s = document.getElementById('frSide');
     if (!s) { s = document.createElement('div'); s.id = 'frSide'; document.body.appendChild(s); s.addEventListener('click', onNav); }
     var html = '<div class="fr-top"><span class="hrLogo fr-lg" role="img" aria-label="HR203"><i>H</i><i>R</i><s></s><i>2</i><i>0</i><i>3</i></span></div>';
-    GROUPS.forEach(function (g) {
-      var items = g[1].filter(function (i) { return !i[5] || adm; });
-      if (!items.length) return;
-      html += '<div class="fr-gl">' + esc(x[g[0]]) + '</div>';
-      items.forEach(function (i) { html += '<button type="button" data-k="' + i[0] + '" data-t="' + (i[2] || '') + '" data-n="' + (i[3] || '') + '" data-f="' + (i[4] || '') + '" data-adm="' + (i[5] ? 1 : 0) + '" title="' + esc(x[i[0]]) + '">' + sv(P[i[1]], 20) + '<span>' + esc(x[i[0]]) + '</span></button>'; });
-    });
+    html += grpHtml(x, adm, 20);
     html += '<div class="fr-bot"><button type="button" class="fr-tgl" data-f="collapse" title="">' + sv(P.panel, 20) + '</button></div>';
     s.innerHTML = html;
     var b = document.getElementById('frBot');
@@ -31767,6 +31819,7 @@ function elExport() {
   }
   function onNav(ev) {
     var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
+    if (b.classList.contains('fr-sgh')) { toggleGrp(ev.currentTarget || document.getElementById('frSide'), b); return; }
     if (b.getAttribute('data-adm') === '1' && !isAdm()) return;
     var f = b.getAttribute('data-f');
     if (f === 'more') { drwOpen(); return; }
@@ -31784,6 +31837,7 @@ function elExport() {
       d = document.createElement('div'); d.id = 'frDrw'; document.body.appendChild(d);
       d.addEventListener('click', function (ev) {
         if (ev.target.closest && ev.target.closest('[data-me]')) { drwClose(); setTimeout(goSet, 80); return; }
+        var gh = ev.target.closest && ev.target.closest('button.fr-sgh'); if (gh) { toggleGrp(d, gh); return; }
         var b = ev.target.closest && ev.target.closest('button[data-k]'); if (!b) return;
         if (b.getAttribute('data-adm') === '1' && !isAdm()) return;
         var t = b.getAttribute('data-t'), n = b.getAttribute('data-n'), f = b.getAttribute('data-f') || null;
@@ -31796,11 +31850,7 @@ function elExport() {
     var x = L(), adm = isAdm(), d = drwEl(), nm = (prof && prof.name) || ''; if (!nm) { try { nm = sessionStorage.getItem('loggedInAccountName') || ''; } catch (e) {} }
     var rl = ''; try { rl = sessionStorage.getItem('loggedInRole') === 'hr' ? x.dRoleH : x.dRoleA; } catch (e) { rl = x.dRoleA; }
     var h = '<div class="dh"><button type="button" class="me" data-me="1"><span class="fr-av">' + avHtml() + '</span><span><div class="dn">' + esc(nm) + '</div><div class="dr">' + esc(rl) + '</div></span></button></div><div class="dl">';
-    GROUPS.forEach(function (g) {
-      var items = g[1].filter(function (i) { return !i[5] || adm; }); if (!items.length) return;
-      h += '<div class="fr-gl">' + esc(x[g[0]]) + '</div>';
-      items.forEach(function (i) { h += '<button type="button" data-k="' + i[0] + '" data-t="' + (i[2] || '') + '" data-n="' + (i[3] || '') + '" data-f="' + (i[4] || '') + '" data-adm="' + (i[5] ? 1 : 0) + '">' + sv(P[i[1]], 22) + '<span>' + esc(x[i[0]]) + '</span></button>'; });
-    });
+    h += grpHtml(x, adm, 22);
     h += '<div class="fr-gl">&nbsp;</div><button type="button" data-k="man" data-t="tab-fr-manual" data-n="nav-fr-manual" data-f="" data-adm="0">' + sv(P.stat, 22) + '<span>' + esc(x.man) + '</span></button></div>';
     d.innerHTML = h; sync();
   }
@@ -31822,6 +31872,50 @@ function elExport() {
     window.addEventListener('resize', function () { if (window.innerWidth >= 1024) drwClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drwClose(); });
   })();
+  /* ---- Tools menu: the page's extra buttons are listed in one menu (Fresh only; the real buttons stay where they are, hidden) ---- */
+  var TOOL_IC = { dl: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3', up: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12', file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8', chk: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', sl: P.sliders, tr: 'M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2', us: P.emp, ac: 'M22 12h-4l-3 9L9 3l-3 9H2', cp: 'M9 9h11v11H9zM5 15H4V4h11v1', al: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v5M12 16h.01' };
+  /* each group: the real buttons (CSS selectors). They stay in place, hidden in Fresh; the Tools menu clicks them. */
+  var TOOL_CFG = [
+    ['#tab-master button[onclick*="openExportLangModal"]', '#tab-master button[onclick*="openLeaveReportModal"]', '#mlSettingsBtn', '#mlStatusBtn'],
+    ['#tab-employee #mhBtns > button'],
+    ['#dlExBtn', '#mrxBtn2'],
+    ['#tab-shift button[onclick*="openClr"]', '#tab-shift button[onclick*="openShiftImport"]', '#tab-shift button[onclick*="openShiftTemplate"]', '#tab-shift button[onclick*="openExportLangModal"]'],
+    ['#tab-monthly button[onclick*="mrUseSuggested"]', '#tab-monthly button[onclick*="mrCheckMonth"]', '#tab-monthly button[onclick*="openExportLangModal"]', '#tab-monthly button[onclick*="hrSettings"]']
+  ];
+  function toolIcon(b) {
+    var o = (b.getAttribute('onclick') || '') + ' ' + (b.textContent || '') + ' ' + (b.id || '');
+    if (/Leave|Report/i.test(o) && /Export|Report/i.test(o) && !/Daily/i.test(o)) return 'file';
+    if (/Import/i.test(o)) return 'up'; if (/Template/i.test(o)) return 'file'; if (/openClr|Clear/i.test(o)) return 'tr';
+    if (/Export|dlExport/i.test(o)) return 'dl'; if (/mlSt|Check/i.test(o)) return /Health/i.test(o) ? 'ac' : 'chk';
+    if (/Meeting/i.test(o)) return 'us'; if (/Health/i.test(o)) return 'ac'; if (/Copy/i.test(o)) return 'cp'; if (/Missing|mrx/i.test(o)) return 'al';
+    return 'sl';
+  }
+  function toolBtns(c) { var o = []; c.forEach(function (sel) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) { if (o.indexOf(b) < 0) o.push(b); }); }); return o; }
+  function toolsInstall() {
+    TOOL_CFG.forEach(function (c, gi) {
+      var bs = toolBtns(c); if (!bs.length) return;
+      if (gi === 2 && !(bs.length === 2 && bs[0].parentNode === bs[1].parentNode)) return;
+      bs.forEach(function (b) { b.classList.add('frToolsHid'); });
+      if (document.getElementById('frTools' + gi)) return;
+      var host = bs[0].parentNode, w = document.createElement('div'); w.className = 'frTools'; w.id = 'frTools' + gi;
+      w.innerHTML = '<button type="button" class="frTb">' + sv(P.sliders, 16) + '<span class="frTl"></span>' + sv(P.chev, 14) + '</button><div class="frTm"></div>';
+      host.appendChild(w);
+      w.querySelector('.frTb').addEventListener('click', function (e) { e.stopPropagation(); var op = !w.classList.contains('open'); Array.prototype.forEach.call(document.querySelectorAll('.frTools.open'), function (x) { x.classList.remove('open'); }); if (op) { toolsFill(w, c); w.classList.add('open'); } });
+      w.querySelector('.frTm').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; w.classList.remove('open'); var l = toolBtns(c); l[+b.getAttribute('data-i')].click(); });
+      toolsLabel(w);
+    });
+  }
+  function toolsLabel(w) { var lbl = { en: 'Tools', km: 'ឧបករណ៍', zh: '工具' }, lg = 'en'; try { if (lbl[currentLang]) lg = currentLang; } catch (e) {} w.querySelector('.frTl').textContent = lbl[lg]; }
+  function toolsFill(w, c) {
+    toolsLabel(w);
+    w.querySelector('.frTm').innerHTML = toolBtns(c).map(function (b, i) {
+      if (getComputedStyle(b).display === 'none') return '';
+      var tx = (b.textContent || '').trim().replace(/^[^\p{L}\p{N}]+/u, '') || b.getAttribute('title') || '';
+      return '<button type="button" data-i="' + i + '">' + sv(TOOL_IC[toolIcon(b)], 17) + '<span>' + esc(tx) + '</span></button>';
+    }).join('');
+  }
+  document.addEventListener('click', function (e) { Array.prototype.forEach.call(document.querySelectorAll('.frTools.open'), function (x) { if (!x.contains(e.target)) x.classList.remove('open'); }); });
+  setInterval(function () { try { toolsInstall(); } catch (e) {} }, 1200);
   window.frSync = function () { try { sync(); } catch (e) {} };
   var SCR = { pendingApprovalsModal: 'openPendingApprovalsModal', managementModal: 'openManagementModal', settingsModal: 'openSettingsModal' };
   function sync() {
@@ -31832,6 +31926,15 @@ function elExport() {
       var r = document.getElementById(id); if (!r) return;
       Array.prototype.forEach.call(r.querySelectorAll('button'), function (b) { b.classList.toggle('on', fn ? b.getAttribute('data-f') === fn : (!!act && b.getAttribute('data-t') === act)); });
     });
+    var key = fn || act;
+    if (key !== frLastAct) {
+      frLastAct = key;
+      ['frSide', 'frDrw'].forEach(function (id) {
+        var r = document.getElementById(id), on = r && r.querySelector('.fr-gb button.on'); if (!on) return;
+        var g = on.parentNode.getAttribute('data-g'); frOpenG[g] = true;
+        Array.prototype.forEach.call(r.querySelectorAll('[data-g="' + g + '"]'), function (e) { e.classList.add('open'); if (e.classList.contains('fr-sgh')) e.setAttribute('aria-expanded', 'true'); });
+      });
+    }
   }
   Object.keys(SCR).forEach(function (id) { var m = document.getElementById(id); if (m) new MutationObserver(function () { setTimeout(sync, 0); }).observe(m, { attributes: true, attributeFilter: ['class', 'style'] }); });
 
@@ -32528,6 +32631,10 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.25","date":"2026-12-17","items":[{"ic":"book","en":["New menu icons","People and Time groups in the side menu have new icons that match their names."],"km":["រូបតំណាងម៉ឺនុយថ្មី","ក្រុមបុគ្គលិក និងពេលវេលា ក្នុងម៉ឺនុយចំហៀង មានរូបតំណាងថ្មីដែលត្រូវនឹងឈ្មោះ។"],"zh":["新的菜单图标","侧边菜单中“人员”和“考勤”分组使用了与名称相符的新图标。"]}]},
+{"v":"9.24","date":"2026-12-17","items":[{"ic":"book","en":["Tools menu on more pages","Employee, Daily Attendance, Shift Roster and Monthly Report now have one Tools menu for their extra buttons. Side menu group icons are different from the item icons."],"km":["ម៉ឺនុយឧបករណ៍ក្នុងទំព័របន្ថែម","ទំព័របុគ្គលិក វត្តមានប្រចាំថ្ងៃ តារាងវេន និងរបាយការណ៍ប្រចាំខែ មានម៉ឺនុយឧបករណ៍មួយសម្រាប់ប៊ូតុងបន្ថែម។ រូបតំណាងក្រុមក្នុងម៉ឺនុយចំហៀងខុសពីរូបតំណាងធាតុ។"],"zh":["更多页面使用工具菜单","员工、每日考勤、排班表和月报表的额外按钮合并到一个工具菜单。侧边菜单分组图标与项目图标不同。"]}]},
+{"v":"9.23","date":"2026-12-17","items":[{"ic":"book","en":["New side menu and Tools","The side menu now has groups with arrows (People, Time, Reports, Admin). Leave Records has a cleaner layout with Recent entries. Master Sheet buttons are in one Tools menu."],"km":["ម៉ឺនុយចំហៀងថ្មី និងឧបករណ៍","ម៉ឺនុយចំហៀងមានក្រុមដែលមានព្រួញ។ ទំព័រកំណត់ត្រាច្បាប់ស្អាតជាងមុន មានកំណត់ត្រាថ្មីៗ។ ប៊ូតុងតារាងមេនៅក្នុងម៉ឺនុយឧបករណ៍មួយ។"],"zh":["新侧边菜单和工具","侧边菜单现在有带箭头的分组。请假记录页面更简洁，并有最近记录。总表按钮合并到一个工具菜单。"]}]},
+{"v":"9.22","date":"2026-12-17","items":[{"ic":"book","en":["Leave date stays","After you save a leave record, the date you chose stays, so you do not need to change it again for the next employee."],"km":["កាលបរិច្ឆេទនៅដដែល","បន្ទាប់ពីរក្សាទុកកំណត់ត្រាច្បាប់ ថ្ងៃដែលអ្នកជ្រើសនៅដដែល មិនចាំបាច់ប្តូរម្តងទៀតសម្រាប់និយោជិតបន្ទាប់ទេ។"],"zh":["请假日期保持不变","保存请假记录后，所选日期会保留，无需为下一位员工重新选择。"]}]},
 {"v":"9.21","date":"2026-12-17","items":[
 {"ic":"book","en":["Daily Attendance cleaner","The small instruction line under the title is removed."],"km":["វត្តមានប្រចាំថ្ងៃ ស្អាតជាងមុន","លុបអក្សរណែនាំតូចក្រោមចំណងជើង។"],"zh":["每日考勤更简洁","去掉了标题下方的小说明文字。"]}
 ]},
