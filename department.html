@@ -49,8 +49,8 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.16">
- <meta name="app-date" content="2026-12-16">
+ <meta name="app-version" content="9.21">
+ <meta name="app-date" content="2026-12-17">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -2058,7 +2058,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
              </div>
              <div class="form-group">
                  <label data-i18n="lblTodayHours">Today's Hours (Optional)</label>
-                 <input type="number" id="chkHours" placeholder="e.g. 0.00">
+                 <input type="number" id="chkHours" step="any" min="0" inputmode="decimal" placeholder="e.g. 0.00">
              </div>
              <button type="submit" class="btn-submit" style="background:#0e7490;" data-i18n="btnCheckDetails">Check Details</button>
          </form>

@@ -50,8 +50,8 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.16">
- <meta name="app-date" content="2026-12-16">
+ <meta name="app-version" content="9.21">
+ <meta name="app-date" content="2026-12-17">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -2256,7 +2256,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
              </div>
              <div class="form-group">
                  <label data-i18n="lblTodayHours">Today's Hours (Optional)</label>
-                 <input type="number" id="chkHours" placeholder="e.g. 0.00">
+                 <input type="number" id="chkHours" step="any" min="0" inputmode="decimal" placeholder="e.g. 0.00">
              </div>
              <button type="submit" class="btn-submit" style="background:#0e7490;" data-i18n="btnCheckDetails">Check Details</button>
          </form>
@@ -31970,7 +31970,7 @@ function elExport() {
 
   /* ---- freeze each page's head bar (title + search + filters) under the top bar while the page scrolls ---- */
   (function () { var rq = 0, f = function () { rq = 0; try { var st = document.getElementById('stickyTop'); if (st) document.documentElement.style.setProperty('--frstk', Math.ceil(st.getBoundingClientRect().bottom) + 'px'); } catch (e) {} }; var go = function () { if (!rq) rq = requestAnimationFrame(f); }; window.addEventListener('scroll', go, { passive: true }); window.addEventListener('resize', go); })();
-  var SKIP = { 'tab-fr-manual': 1, 'tab-home': 1, 'tab-fr-emps': 1, 'tab-fr-nums': 1 };
+  var SKIP = { 'tab-fr-manual': 1, 'tab-home': 1, 'tab-fr-emps': 1, 'tab-fr-nums': 1, 'tab-att': 1 };
   function stick() {
     try {
       var fresh = document.documentElement.classList.contains('fresh');
@@ -32528,6 +32528,21 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.21","date":"2026-12-17","items":[
+{"ic":"book","en":["Daily Attendance cleaner","The small instruction line under the title is removed."],"km":["វត្តមានប្រចាំថ្ងៃ ស្អាតជាងមុន","លុបអក្សរណែនាំតូចក្រោមចំណងជើង។"],"zh":["每日考勤更简洁","去掉了标题下方的小说明文字。"]}
+]},
+{"v":"9.20","date":"2026-12-17","items":[
+{"ic":"book","en":["Daily Attendance filter centered","The Department, Group, Date row is centered under the title and menu."],"km":["តម្រងវត្តមានប្រចាំថ្ងៃនៅកណ្តាល","ជួរ Department, Group, Date នៅកណ្តាលក្រោមចំណងជើង និងម៉ឺនុយ។"],"zh":["每日考勤筛选栏居中","部门、小组、日期一行在标题和菜单下方居中。"]}
+]},
+{"v":"9.19","date":"2026-12-17","items":[
+{"ic":"book","en":["Daily Attendance title line","The back arrow and title are on the same line as Export and Missing Records. The small instruction text is centered again."],"km":["បន្ទាត់ចំណងជើងវត្តមានប្រចាំថ្ងៃ","ព្រួញត្រឡប់ និងចំណងជើងនៅបន្ទាត់ជាមួយ Export និង Missing Records។ អក្សរណែនាំតូចនៅកណ្តាលវិញ។"],"zh":["每日考勤标题行","返回箭头和标题与“导出”“缺失记录”在同一行，说明文字重新居中。"]}
+]},
+{"v":"9.18","date":"2026-12-17","items":[
+{"ic":"book","en":["Daily Attendance header","The Daily Attendance header no longer sticks and overlaps. The page looks clean again."],"km":["ក្បាលទំព័រវត្តមានប្រចាំថ្ងៃ","ក្បាលទំព័រវត្តមានប្រចាំថ្ងៃលែងជាប់ និងលែងត្រួតគ្នា។ ទំព័រមើលទៅស្អាតវិញ។"],"zh":["每日考勤页头","每日考勤页头不再固定和重叠，页面恢复整洁。"]}
+]},
+{"v":"9.17","date":"2026-12-17","items":[
+{"ic":"book","en":["Check Record hours","Today's Hours now accepts half hours like 1.5 and 2.5."],"km":["ម៉ោងក្នុង Check Record","ម៉ោងថ្ងៃនេះ អាចបញ្ចូលកន្លះម៉ោងបាន ដូចជា 1.5 និង 2.5។"],"zh":["查询记录小时数","“今日请假”现在可以输入半小时，如1.5和2.5。"]}
+]},
 {"v":"9.16","date":"2026-12-16","items":[
 {"ic":"book","en":["Leave Form remark and print","The full remark now shows on the form. Print / PDF lets you choose the paper form or the details table."],"km":["កំណត់សម្គាល់ និងការបោះពុម្ព Leave Form","កំណត់សម្គាល់បង្ហាញពេញលេញ។ ពេលបោះពុម្ព/PDF អាចជ្រើសរើសទម្រង់ក្រដាស ឬតារាងលម្អិត។"],"zh":["请假单备注与打印","备注现在完整显示。打印/PDF可选择纸质表单或详情表格。"]}
 ]},
@@ -33988,12 +34003,13 @@ html.fresh .pgArBtn:active{opacity:.55}
 html.fresh .pgArBtn svg{display:block;width:22px;height:22px}
 html.fresh .pgArRow{display:flex;align-items:flex-start;gap:0;min-width:0}
 html.fresh .pgArRow > h1,html.fresh .pgArRow > h2,html.fresh .pgArRow > h3,html.fresh .pgArRow > h4{margin-top:0;margin-bottom:0}
-html.fresh #tab-att{margin-top:-18px}
-html.fresh #tab-att > form{margin-top:4px!important}
+html.fresh #tab-att{margin-top:0}
+html.fresh #tab-att > form .dg-clear[style*="hidden"]{display:none!important}
+html.fresh #tab-att > form{margin:12px auto 0!important;justify-content:center!important;align-self:center!important}
 /* v8: pages start higher, and Employee Status shows its title once (arrow icon instead of the word Back) */
 html.fresh .tab-panel{padding-top:4px!important}
 html.fresh #tab-shift > .dash-card:first-child,html.fresh #tab-attcal > .dash-card:first-child{margin-top:0!important}
-html.fresh #tab-att .pgArRow{margin-top:-30px;position:relative;z-index:1}
+html.fresh #tab-att .pgArRow{margin-top:-29px;position:relative;z-index:1}html.fresh #tab-att .pgArSub{display:none!important}
 html.fresh #tab-fr-emps .fr-bk,html.fresh #tab-fr-nums .fr-bk{font-size:0!important;width:34px;min-width:34px;height:34px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
 html.fresh #tab-fr-emps .fr-bk::before,html.fresh #tab-fr-nums .fr-bk::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat}
 html.fresh #frEmpsBody > .dash-card > h4:first-child,html.fresh #frNumsBody > .dash-card > h4:first-child{display:none}
