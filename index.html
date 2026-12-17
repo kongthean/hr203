@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.27">
+ <meta name="app-version" content="9.28">
  <meta name="app-date" content="2026-12-17">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -31582,8 +31582,8 @@ function elExport() {
     '#frDash .fr-h p{margin:2px 0 0;color:#64748b;font-size:13px}',
     '#frDash .fr-me{display:inline-flex;align-items:center;gap:14px;padding:2px 14px 2px 2px;margin:2px 0 10px;border:0;background:transparent;font:inherit;color:#0f172a;cursor:pointer;text-align:left;border-radius:40px}',
     '#frDash .fr-sep{height:1px;background:#e2e8f0;margin:2px 0 14px}',
-    '#frDash .fr-av{width:48px;height:48px;border-radius:50%;flex:none;background:#c9d0da;border:3px solid #fff;box-shadow:0 0 0 1px #d5dce6,0 2px 6px rgba(15,23,42,.18);overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
-    '#frDash .fr-av img{width:100%;height:100%;object-fit:cover;display:block}',
+    '#frDash .fr-av{width:48px;height:48px;border-radius:50%;isolation:isolate;transform:translateZ(0);flex:none;background:#c9d0da;border:3px solid #fff;box-shadow:0 0 0 1px #d5dce6,0 2px 6px rgba(15,23,42,.18);overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
+    '#frDash .fr-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}',
     '#frDash .fr-me:hover,#frDash .fr-me:focus,#frDash .fr-me:active{background:transparent!important;box-shadow:none!important;filter:none!important;transform:none!important;outline:none}',
     '#frDash .fr-me small{display:block;font-size:13px;color:#475569}#frDash .fr-me strong{display:block;font-size:20px;line-height:1.2}',
     /* v9: profile in the top bar, search = icon that slides open (Fresh only) */
@@ -31592,8 +31592,8 @@ function elExport() {
     '#frTopMe{display:none}',
     'html.fresh #adminApp #frTopMe{display:inline-flex;align-items:center;gap:10px;margin:0 auto 0 0;padding:0;border:0;background:transparent;font:inherit;color:#0f172a;cursor:pointer;text-align:left;min-width:0}',
     'html.fresh #adminApp #frTopMe:hover,html.fresh #adminApp #frTopMe:focus,html.fresh #adminApp #frTopMe:active{background:transparent!important;box-shadow:none!important;outline:none;transform:none!important;filter:none!important}',
-    '#frTopMe .fr-av{width:40px;height:40px;border-radius:50%;flex:none;background:#c9d0da;border:2px solid #fff;box-shadow:0 0 0 1px #d5dce6,0 1px 4px rgba(15,23,42,.18);overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
-    '#frTopMe .fr-av img{width:100%;height:100%;object-fit:cover;display:block}#frTopMe .fr-av svg{width:24px;height:24px}',
+    '#frTopMe .fr-av{width:40px;height:40px;border-radius:50%;isolation:isolate;transform:translateZ(0);flex:none;background:#c9d0da;border:2px solid #fff;box-shadow:0 0 0 1px #d5dce6,0 1px 4px rgba(15,23,42,.18);overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
+    '#frTopMe .fr-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}#frTopMe .fr-av svg{width:24px;height:24px}',
     '#frTopMe small{display:block;font-size:11px;color:#64748b;font-weight:500;line-height:1.2}#frTopMe strong{display:block;font-size:15px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}',
     'html.fresh #adminApp .header #gsWrap{margin-right:0}',
     'html.fresh #adminApp .header .header-right #gsWrap #globalSearchBtn{display:inline-flex}',
@@ -31604,7 +31604,7 @@ function elExport() {
     '#frProf{position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px}',
     '#frProf .pc{background:#fff;border-radius:16px;width:100%;max-width:360px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-size:14px;color:#0f172a}',
     '#frProf h3{margin:0 0 12px;font-size:17px}#frProf label{display:block;color:#64748b;font-size:12px;margin:12px 0 4px}',
-    '#frProf .pr{display:flex;align-items:center;gap:14px}#frProf .fr-av{width:64px;height:64px;border-radius:50%;flex:none;background:#c9d0da;border:3px solid #fff;box-shadow:0 0 0 1px #d5dce6,0 2px 6px rgba(15,23,42,.18);overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}#frProf .fr-av img{width:100%;height:100%;object-fit:cover;display:block}',
+    '#frProf .pr{display:flex;align-items:center;gap:14px}#frProf .fr-av{width:64px;height:64px;border-radius:50%;isolation:isolate;transform:translateZ(0);flex:none;background:#c9d0da;border:3px solid #fff;box-shadow:0 0 0 1px #d5dce6,0 2px 6px rgba(15,23,42,.18);overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}#frProf .fr-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}',
     '#frProf input[type=text]{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;font:inherit}',
     '#frProf .pb{display:inline-block;border:0;border-radius:9px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;background:#1d4ed8;color:#fff;margin:0 6px 6px 0}#frProf .pb.g{background:#e2e8f0;color:#334155}',
     '#frProf .pe{color:#be123c;font-size:12px;margin-top:8px}',
@@ -31712,8 +31712,8 @@ function elExport() {
     'html.fresh.fr-in #frDrw.on{transform:none;visibility:visible}',
     '#frDrw .dh{flex:none;background:linear-gradient(160deg,#0b1d3a,#123a5c);color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) 16px 18px}',
     '#frDrw button.me{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#fff;font:inherit;text-align:left;padding:0;cursor:pointer}',
-    '#frDrw .fr-av{width:54px;height:54px;border-radius:50%;flex:none;background:#c9d0da;border:2px solid #fff;overflow:hidden;display:flex;align-items:center;justify-content:center}',
-    '#frDrw .fr-av img{width:100%;height:100%;object-fit:cover;display:block}',
+    '#frDrw .fr-av{width:54px;height:54px;border-radius:50%;isolation:isolate;transform:translateZ(0);flex:none;background:#c9d0da;border:2px solid #fff;overflow:hidden;display:flex;align-items:center;justify-content:center}',
+    '#frDrw .fr-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}',
     '#frDrw .dn{font-size:17px;font-weight:700;line-height:1.25;word-break:break-word}#frDrw .dr{font-size:12px;opacity:.85;margin-top:2px}',
     '#frDrw .dl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 10px 24px}',
     '#frDrw .dl .fr-sgh{border-top:1px solid #e5eaf2;border-radius:0;font-weight:700;color:#0f172a}#frDrw .dl .fr-sgh span{flex:1}',
@@ -32631,6 +32631,7 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.28","date":"2026-12-17","items":[{"ic":"book","en":["Profile picture fix","The round profile picture no longer shows square corners on iPhone."],"km":["កែរូបប្រវត្តិរូប","រូបប្រវត្តិរូបមូល លែងមានជ្រុងការ៉េនៅលើ iPhone ទៀតហើយ។"],"zh":["头像修复","圆形头像在 iPhone 上不再显示方形边角。"]}]},
 {"v":"9.27","date":"2026-12-17","items":[{"ic":"book","en":["User Manual pictures updated","New pictures for Employee, Master Sheet, Daily Attendance, Leave Records, Shift Roster and Monthly Report, showing the new menu and Tools."],"km":["រូបភាពក្នុងសៀវភៅណែនាំ ត្រូវបានធ្វើបច្ចុប្បន្នភាព","រូបភាពថ្មីសម្រាប់ បុគ្គលិក តារាងមេ វត្តមានប្រចាំថ្ងៃ កំណត់ត្រាច្បាប់ តារាងវេន និងរបាយការណ៍ប្រចាំខែ បង្ហាញម៉ឺនុយថ្មី និងឧបករណ៍។"],"zh":["用户手册图片已更新","员工、总表、每日考勤、请假记录、排班表和月报表的新图片，显示新菜单和工具。"]}]},
 {"v":"9.26","date":"2026-12-17","items":[{"ic":"book","en":["What's new shows again","The list of what is new now appears before you update."],"km":["អ្វីដែលថ្មី បង្ហាញឡើងវិញ","បញ្ជីអ្វីដែលថ្មី បង្ហាញមុនពេលអ្នកធ្វើបច្ចុប្បន្នភាព។"],"zh":["更新内容重新显示","更新前会显示新内容列表。"]}]},
 {"v":"9.25","date":"2026-12-17","items":[{"ic":"book","en":["New menu icons","People and Time groups in the side menu have new icons that match their names."],"km":["រូបតំណាងម៉ឺនុយថ្មី","ក្រុមបុគ្គលិក និងពេលវេលា ក្នុងម៉ឺនុយចំហៀង មានរូបតំណាងថ្មីដែលត្រូវនឹងឈ្មោះ។"],"zh":["新的菜单图标","侧边菜单中“人员”和“考勤”分组使用了与名称相符的新图标。"]}]},
