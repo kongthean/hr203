@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.29">
+ <meta name="app-version" content="9.30">
  <meta name="app-date" content="2026-12-18">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -2308,7 +2308,11 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          <p style="font-size:13px; color:#334155; margin-bottom:14px;" data-i18n="renewExportSub">Choose how many months are left until the Annual Leave renews. Employees with fewer months left are included too.</p>
          <div class="form-group">
              <label data-i18n="renewWithinLbl">Renewing within</label>
-             <select id="renewExportMonths" onchange="updateRenewalExportCount()"></select>
+             <select id="renewExportMonths" onchange="renewalModeChange()"></select>
+         </div>
+         <div class="form-group" id="renewDateWrap" style="display:none;">
+             <label data-i18n="renewUntilLbl">Renewing on or before</label>
+             <input type="date" id="renewExportDate" onchange="updateRenewalExportCount()">
          </div>
          <div id="renewExportPick" style="margin-bottom:14px;"></div>
          <div class="form-group">
@@ -7001,6 +7005,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
         renewWithinLbl: "Renewing within",
         renewAllOpt: "All employees",
         renewMonthsOpt: "{n} month(s) or less",
+        renewDateOpt: "Until a specific date...", renewUntilLbl: "Renewing on or before", renewReportTitleDate: "Employees due for AL renewal on or before {until} (as of {date})",
         renewReportTitle: "Annual Leave Renewal List - renewing within {n} month(s) (as of {date})",
         renewReportTitleAll: "Annual Leave Renewal List - all employees (as of {date})",
         tblNo: "No.",
@@ -7391,6 +7396,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
         renewWithinLbl: "ត្រូវបន្តក្នុងរយៈពេល",
         renewAllOpt: "បុគ្គលិកទាំងអស់",
         renewMonthsOpt: "{n} ខែ ឬតិចជាង",
+        renewDateOpt: "រហូតដល់កាលបរិច្ឆេទជាក់លាក់...", renewUntilLbl: "បន្តនៅ ឬមុនថ្ងៃ", renewReportTitleDate: "និយោជិតដែលត្រូវបន្តច្បាប់ប្រចាំឆ្នាំ នៅ ឬមុនថ្ងៃ {until} (គិតត្រឹម {date})",
         renewReportTitle: "បញ្ជីបន្តច្បាប់ប្រចាំឆ្នាំ - ត្រូវបន្តក្នុងរយៈពេល {n} ខែ (គិតត្រឹម {date})",
         renewReportTitleAll: "បញ្ជីបន្តច្បាប់ប្រចាំឆ្នាំ - បុគ្គលិកទាំងអស់ (គិតត្រឹម {date})",
         tblNo: "ល.រ",
@@ -9816,6 +9822,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
         renewWithinLbl: "续期时间范围",
         renewAllOpt: "所有员工",
         renewMonthsOpt: "{n}个月内（含）",
+        renewDateOpt: "截至指定日期…", renewUntilLbl: "续期日期不晚于", renewReportTitleDate: "截至 {until} 前需续年假的员工（统计日期 {date}）",
         renewReportTitle: "年假续期名单 - {n}个月内续期（截至 {date}）",
         renewReportTitleAll: "年假续期名单 - 全部员工（截至 {date}）",
         tblNo: "序号",
@@ -15800,7 +15807,7 @@ function renewalLeftText(left, lang) {
     if (left.m > 0) return fillTemplate(tLang('renewMonthsLeft', lang), { m: left.m });
     return fillTemplate(tLang('renewDaysLeft', lang), { d: left.d });
 }
-function buildRenewalRows(maxMonths, dept) {
+function buildRenewalRows(maxMonths, dept, untilKey) {
     const now = new Date();
     const todayKey = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
     const rows = [];
@@ -15812,7 +15819,10 @@ function buildRenewalRows(maxMonths, dept) {
         const endStr = emp.endDate || cyc.endStr;
         if (!startStr || !endStr) return;
         const months = getRemainingCycleMonths(startStr, endStr, now);
-        if (maxMonths !== null && months > maxMonths) return;
+        if (untilKey && !(maxMonths !== null)) {
+            const nd0 = renewalNextDate(endStr).split('.').join('');
+            if (!nd0 || parseInt(nd0, 10) > untilKey) return;
+        } else if (maxMonths !== null && months > maxMonths) return;
         const ep = endStr.split('.');
         const endKey = ep.length === 3 ? (parseInt(ep[0], 10) * 10000 + parseInt(ep[1], 10) * 100 + parseInt(ep[2], 10)) : 0;
         const totalUsed = ((parseFloat(emp.prevUsed) || 0) + (parseFloat(emp.monthUsed) || 0)) - (parseFloat(emp.exceeded) || 0);
@@ -15825,31 +15835,49 @@ function buildRenewalRows(maxMonths, dept) {
 }
 function renewalSelectedMonths() {
     const v = document.getElementById('renewExportMonths').value;
-    return v === 'all' ? null : parseInt(v, 10);
+    return (v === 'all' || v === 'date') ? null : parseInt(v, 10);
+}
+/* v9.30: "Until a specific date" - lists everyone whose renewal date (the day after the AL end date) is on or before the chosen day. */
+function renewalSelectedUntil() {
+    if (document.getElementById('renewExportMonths').value !== 'date') return null;
+    const v = document.getElementById('renewExportDate').value;
+    return v ? parseInt(v.split('-').join(''), 10) : null;
+}
+function renewalModeChange() {
+    const isDate = document.getElementById('renewExportMonths').value === 'date';
+    document.getElementById('renewDateWrap').style.display = isDate ? '' : 'none';
+    const di = document.getElementById('renewExportDate');
+    if (isDate && !di.value) { const d = new Date(); d.setMonth(d.getMonth() + 3); di.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    updateRenewalExportCount();
 }
 function openRenewalExportModal() {
     const sel = document.getElementById('renewExportMonths');
     let opts = '<option value="all">' + escapeHtmlText(t('renewAllOpt')) + '</option>';
     for (let n = 1; n <= 12; n++) opts += '<option value="' + n + '"' + (n === 3 ? ' selected' : '') + '>' + escapeHtmlText(fillTemplate(t('renewMonthsOpt'), { n: n })) + '</option>';
+    opts += '<option value="date">' + escapeHtmlText(t('renewDateOpt')) + '</option>';
     sel.innerHTML = opts;
+    document.getElementById('renewDateWrap').style.display = 'none';
     dgPickMount('renewExportPick', 'updateRenewalExportCount()');
     updateRenewalExportCount();
     document.getElementById('renewalExportModal').style.display = 'flex';
 }
 function closeRenewalExportModal() { document.getElementById('renewalExportModal').style.display = 'none'; }
 function updateRenewalExportCount() {
-    const n = buildRenewalRows(renewalSelectedMonths(), dgPickScope('renewExportPick')).length;
+    const n = buildRenewalRows(renewalSelectedMonths(), dgPickScope('renewExportPick'), renewalSelectedUntil()).length;
     document.getElementById('renewExportCount').textContent = fillTemplate(t('renewMatchCount'), { n: n });
 }
 function confirmRenewalExport() {
-    exportRenewalList(renewalSelectedMonths(), document.getElementById('renewExportLang').value || 'en', dgPickScope('renewExportPick'));
+    exportRenewalList(renewalSelectedMonths(), document.getElementById('renewExportLang').value || 'en', dgPickScope('renewExportPick'), renewalSelectedUntil());
 }
-function exportRenewalList(maxMonths, lang, dept) {
-    const rows = buildRenewalRows(maxMonths, dept);
+function exportRenewalList(maxMonths, lang, dept, untilKey) {
+    const rows = buildRenewalRows(maxMonths, dept, untilKey);
     if (!rows.length) { showToast(false, t('renewNoneFound')); return; }
     const now = new Date();
     const dateLabel = now.getFullYear() + '.' + String(now.getMonth() + 1).padStart(2, '0') + '.' + String(now.getDate()).padStart(2, '0');
-    const title = maxMonths === null
+    const untilLabel = untilKey ? (String(untilKey).slice(0, 4) + '.' + String(untilKey).slice(4, 6) + '.' + String(untilKey).slice(6, 8)) : '';
+    const title = untilKey
+        ? fillTemplate(tLang('renewReportTitleDate', lang), { until: untilLabel, date: dateLabel })
+        : maxMonths === null
         ? fillTemplate(tLang('renewReportTitleAll', lang), { date: dateLabel })
         : fillTemplate(tLang('renewReportTitle', lang), { n: maxMonths, date: dateLabel });
     const header = [tLang('tblNo', lang), tLang('tblId', lang), tLang('tblName', lang), tLang('tblJoin', lang), tLang('tblStart', lang), tLang('tblEnd', lang),
@@ -15867,7 +15895,7 @@ function exportRenewalList(maxMonths, lang, dept) {
     ws['!cols'] = [{ wch: 6 }, { wch: 12 }, { wch: 24 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 28 }, { wch: 32 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, tLang('btnExportRenewal', lang).slice(0, 31).replace(/[\\\/?*\[\]:]/g, ' '));
-    const suffix = maxMonths === null ? 'All' : (maxMonths + 'm');
+    const suffix = untilKey ? ('until_' + untilLabel.split('.').join('-')) : (maxMonths === null ? 'All' : (maxMonths + 'm'));
     XLSX.writeFile(wb, 'AL_Renewal_List_' + suffix + '_' + now.toISOString().slice(0, 10) + '.xlsx');
     closeRenewalExportModal();
     showToast(true, t('toastBackupDone'));
@@ -32641,6 +32669,7 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.30","date":"2026-12-18","items":[{"ic":"book","en":["AL renewal by exact date","In Export Employees Due for AL Renewal, you can now choose Until a specific date and pick the exact day, for example 28 February 2027."],"km":["បន្តច្បាប់ប្រចាំឆ្នាំតាមកាលបរិច្ឆេទពិតប្រាកដ","នៅក្នុងការនាំចេញបុគ្គលិកដែលត្រូវបន្តច្បាប់ប្រចាំឆ្នាំ ឥឡូវអ្នកអាចជ្រើស រហូតដល់កាលបរិច្ឆេទជាក់លាក់ ហើយជ្រើសថ្ងៃពិតប្រាកដ ឧទាហរណ៍ ២៨ កុម្ភៈ ២០២៧។"],"zh":["按具体日期筛选年假续期","在导出需续年假员工时，现在可以选择“截至指定日期”，并选择确切日期，例如 2027年2月28日。"]}]},
 {"v":"9.29","date":"2026-12-18","items":[{"ic":"book","en":["Cleaner hidden menu","When the side menu is hidden, it shows only 5 icons. Tap one to open its list. The two Leave Records cards are now the same height."],"km":["ម៉ឺនុយបិទស្អាតជាងមុន","ពេលម៉ឺនុយចំហៀងត្រូវបានលាក់ វាបង្ហាញតែរូបតំណាង ៥។ ចុចមួយដើម្បីបើកបញ្ជីរបស់វា។ កាតពីរនៅទំព័រកំណត់ត្រាច្បាប់មានកម្ពស់ស្មើគ្នា។"],"zh":["更简洁的收起菜单","侧边菜单收起时只显示 5 个图标，点击即可打开列表。请假记录的两张卡片现在一样高。"]}]},
 {"v":"9.28","date":"2026-12-17","items":[{"ic":"book","en":["Profile picture fix","The round profile picture no longer shows square corners on iPhone."],"km":["កែរូបប្រវត្តិរូប","រូបប្រវត្តិរូបមូល លែងមានជ្រុងការ៉េនៅលើ iPhone ទៀតហើយ។"],"zh":["头像修复","圆形头像在 iPhone 上不再显示方形边角。"]}]},
 {"v":"9.27","date":"2026-12-17","items":[{"ic":"book","en":["User Manual pictures updated","New pictures for Employee, Master Sheet, Daily Attendance, Leave Records, Shift Roster and Monthly Report, showing the new menu and Tools."],"km":["រូបភាពក្នុងសៀវភៅណែនាំ ត្រូវបានធ្វើបច្ចុប្បន្នភាព","រូបភាពថ្មីសម្រាប់ បុគ្គលិក តារាងមេ វត្តមានប្រចាំថ្ងៃ កំណត់ត្រាច្បាប់ តារាងវេន និងរបាយការណ៍ប្រចាំខែ បង្ហាញម៉ឺនុយថ្មី និងឧបករណ៍។"],"zh":["用户手册图片已更新","员工、总表、每日考勤、请假记录、排班表和月报表的新图片，显示新菜单和工具。"]}]},
