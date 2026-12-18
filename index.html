@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.30">
+ <meta name="app-version" content="9.32">
  <meta name="app-date" content="2026-12-18">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -1061,7 +1061,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
          </div>
          <!-- Power Button: asks Log Out or Return to Choose System -->
          <div class="lang-dropdown">
-             <button class="lang-btn" onclick="toggleEmpPowerMenu(event)" title="Power" style="background:#dc2626;">⏻</button>
+             <button class="lang-btn" onclick="toggleEmpPowerMenu(event)" title="Power" style="background:#dc2626;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M12 3v8"/><path d="M6.4 6.8a8 8 0 1 0 11.2 0"/></svg></button>
              <div class="lang-menu" id="empPowerMenu">
                  <div class="lang-option" onclick="empLogout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; vertical-align:middle;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> <span data-i18n="empLogoutOption">Log Out</span></div>
                  <div class="lang-option" onclick="switchToDepartment()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; vertical-align:middle;"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg> <span data-i18n="switchToDeptOption">Switch to Department System</span></div>
@@ -1419,7 +1419,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
 
          <!-- Power Button / Menu (replaces old Lock System button) -->
          <div class="lang-dropdown">
-             <button class="lang-btn" onclick="toggleAdminPowerMenu(event)" title="Power" style="background:#dc2626;">⏻</button>
+             <button class="lang-btn" onclick="toggleAdminPowerMenu(event)" title="Power" style="background:#dc2626;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M12 3v8"/><path d="M6.4 6.8a8 8 0 1 0 11.2 0"/></svg></button>
              <div class="lang-menu" id="adminPowerMenu">
                  <div class="lang-option" onclick="lockSystem()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; vertical-align:middle;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> <span data-i18n="lockSystemOption">Log Out</span></div>
                  <div class="lang-option" id="switchToHRMenuOption" onclick="openRoleLogin('hr')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; vertical-align:middle;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> <span data-i18n="switchToHROption">Switch to HR System</span></div>
@@ -31712,6 +31712,7 @@ function elExport() {
     '#frSide .fr-gb button{font-weight:500;padding-left:22px}',
     'html.fr-col #frSide .fr-sgh .fr-ch,html.fr-col #frSide .fr-sgh span{display:none}html.fr-col #frSide .fr-sgh{border-top:0;margin-top:0;justify-content:center}html.fr-col #frSide .fr-sgh.gon{background:#e8eef7}',
     'html.fr-col #frSide .fr-gb,html.fr-col #frSide .fr-gb.open{display:none}html.fr-col #frSide .fr-gb.fly{display:block;position:fixed;width:230px;background:#fff;border:1px solid #dbe2ec;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:8px;z-index:200}',
+    'html.fr-col #frSide.flyon{z-index:2000!important}',
     'html.fr-col #frSide .fr-gb.fly::before{content:attr(data-title);display:block;font-weight:800;color:#0f1f3d;padding:6px 8px}',
     'html.fr-col #frSide .fr-gb.fly button{display:flex;width:100%;justify-content:flex-start;gap:10px;padding:8px;padding-left:8px}html.fr-col #frSide .fr-gb.fly button span{display:inline!important}',
     '#frSide .fr-gl{font-size:11px;font-weight:800;letter-spacing:.8px;color:#94a3b8;padding:12px 12px 4px}',
@@ -31829,11 +31830,11 @@ function elExport() {
     });
     return h;
   }
-  function closeFly() { Array.prototype.forEach.call(document.querySelectorAll('.fr-gb.fly'), function (e) { e.classList.remove('fly'); }); }
+  function closeFly() { Array.prototype.forEach.call(document.querySelectorAll('.fr-gb.fly'), function (e) { e.classList.remove('fly'); }); var sd = document.getElementById('frSide'); if (sd) sd.classList.remove('flyon'); }
   function toggleGrp(root, gh) {
     if (root.id === 'frSide' && document.documentElement.classList.contains('fr-col')) {
       var gb = root.querySelector('.fr-gb[data-g="' + gh.getAttribute('data-g') + '"]'), was = gb.classList.contains('fly');
-      closeFly(); if (!was) { var r = gh.getBoundingClientRect(); gb.style.top = Math.max(8, Math.min(r.top, window.innerHeight - gb.scrollHeight - 16)) + 'px'; gb.style.left = (r.right + 10) + 'px'; gb.classList.add('fly'); }
+      closeFly(); if (!was) { var r = gh.getBoundingClientRect(); gb.style.top = Math.max(8, Math.min(r.top, window.innerHeight - gb.scrollHeight - 16)) + 'px'; gb.style.left = (r.right + 10) + 'px'; gb.classList.add('fly'); root.classList.add('flyon'); }
       return;
     }
     var g = gh.getAttribute('data-g'), on = !gh.classList.contains('open'); frOpenG[g] = on;
@@ -32669,6 +32670,8 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.32","date":"2026-12-18","items":[{"ic":"book","en":["Power button icon fix","The red Power button in the top bar now shows a proper icon on every computer, not an empty box."],"km":["កែរូបតំណាងប៊ូតុងបិទ","ប៊ូតុងបិទពណ៌ក្រហមនៅរបារខាងលើ ឥឡូវបង្ហាញរូបតំណាងត្រឹមត្រូវលើគ្រប់កុំព្យូទ័រ មិនមែនប្រអប់ទទេទេ។"],"zh":["电源按钮图标修复","顶部栏的红色电源按钮现在在所有电脑上都显示正确图标，不再是空框。"]}]},
+{"v":"9.31","date":"2026-12-18","items":[{"ic":"book","en":["Menu box on top","When the side menu is hidden, the small menu box now opens on top of the profile card."],"km":["ប្រអប់ម៉ឺនុយនៅលើគេ","ពេលម៉ឺនុយចំហៀងត្រូវបានលាក់ ប្រអប់ម៉ឺនុយតូចបើកនៅលើកាតប្រវត្តិរូប។"],"zh":["菜单框置顶","侧边菜单隐藏时，小菜单框现在显示在个人资料卡片上方。"]}]},
 {"v":"9.30","date":"2026-12-18","items":[{"ic":"book","en":["AL renewal by exact date","In Export Employees Due for AL Renewal, you can now choose Until a specific date and pick the exact day, for example 28 February 2027."],"km":["បន្តច្បាប់ប្រចាំឆ្នាំតាមកាលបរិច្ឆេទពិតប្រាកដ","នៅក្នុងការនាំចេញបុគ្គលិកដែលត្រូវបន្តច្បាប់ប្រចាំឆ្នាំ ឥឡូវអ្នកអាចជ្រើស រហូតដល់កាលបរិច្ឆេទជាក់លាក់ ហើយជ្រើសថ្ងៃពិតប្រាកដ ឧទាហរណ៍ ២៨ កុម្ភៈ ២០២៧។"],"zh":["按具体日期筛选年假续期","在导出需续年假员工时，现在可以选择“截至指定日期”，并选择确切日期，例如 2027年2月28日。"]}]},
 {"v":"9.29","date":"2026-12-18","items":[{"ic":"book","en":["Cleaner hidden menu","When the side menu is hidden, it shows only 5 icons. Tap one to open its list. The two Leave Records cards are now the same height."],"km":["ម៉ឺនុយបិទស្អាតជាងមុន","ពេលម៉ឺនុយចំហៀងត្រូវបានលាក់ វាបង្ហាញតែរូបតំណាង ៥។ ចុចមួយដើម្បីបើកបញ្ជីរបស់វា។ កាតពីរនៅទំព័រកំណត់ត្រាច្បាប់មានកម្ពស់ស្មើគ្នា។"],"zh":["更简洁的收起菜单","侧边菜单收起时只显示 5 个图标，点击即可打开列表。请假记录的两张卡片现在一样高。"]}]},
 {"v":"9.28","date":"2026-12-17","items":[{"ic":"book","en":["Profile picture fix","The round profile picture no longer shows square corners on iPhone."],"km":["កែរូបប្រវត្តិរូប","រូបប្រវត្តិរូបមូល លែងមានជ្រុងការ៉េនៅលើ iPhone ទៀតហើយ។"],"zh":["头像修复","圆形头像在 iPhone 上不再显示方形边角。"]}]},
