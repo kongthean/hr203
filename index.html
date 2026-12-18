@@ -50,8 +50,8 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.28">
- <meta name="app-date" content="2026-12-17">
+ <meta name="app-version" content="9.29">
+ <meta name="app-date" content="2026-12-18">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -31475,10 +31475,10 @@ function elExport() {
     'html.fresh body{background:#f5f7fb;color:#0f172a}',
     '.fr-ch{display:inline-flex;transition:transform .18s ease;color:#64748b}.fr-sgh.open .fr-ch{transform:rotate(90deg)}',
     '.fr-gb{display:none}.fr-gb.open{display:block}',
-    '#tab-leave .lvWrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}#tab-leave .lvCard{background:#fff;border:1px solid #dbe2ec;border-radius:12px;padding:14px}',
+    '#tab-leave .lvWrap{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch}#tab-leave .lvCard{background:#fff;border:1px solid #dbe2ec;border-radius:12px;padding:14px}',
     '#tab-leave .lvL{flex:0 0 300px;max-width:100%}#tab-leave .lvR{flex:1;min-width:300px}#tab-leave .lvH{margin:0 0 10px;font-size:14px}',
     '#tab-leave .lvGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 10px}#tab-leave .lvGrid .form-group{margin-bottom:6px}#tab-leave #leaveTotalToday{background:#eef2f8;font-weight:700}',
-    '#tab-leave .lvBtns{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:10px}',
+    '#tab-leave .lvR{display:flex;flex-direction:column}#tab-leave .lvBtns{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:auto;padding-top:10px}',
     '.frTools{display:none;position:relative;z-index:30}html.fresh .frTools{display:inline-block}html.fresh .frToolsHid{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}',
     '.frTools>button.frTb{display:inline-flex;align-items:center;gap:8px;border:0;background:#0f1f3d;color:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}',
     '.frTools .frTb .fr-ic{flex:none}.frTools .frTb .fr-ic:last-child{transform:rotate(90deg)}',
@@ -31682,7 +31682,10 @@ function elExport() {
     '#frSide .fr-sgh{border-top:1px solid #e5eaf2;border-radius:0!important;font-weight:700!important;color:#0f172a!important;margin-top:2px}',
     '#frSide .fr-sgh span,#frDrw .dl .fr-sgh span{flex:1;text-transform:none;letter-spacing:0}',
     '#frSide .fr-gb button{font-weight:500;padding-left:22px}',
-    'html.fr-col #frSide .fr-sgh{display:none}html.fr-col #frSide .fr-gb{display:block}html.fr-col #frSide .fr-gb button{padding-left:0}',
+    'html.fr-col #frSide .fr-sgh .fr-ch,html.fr-col #frSide .fr-sgh span{display:none}html.fr-col #frSide .fr-sgh{border-top:0;margin-top:0;justify-content:center}html.fr-col #frSide .fr-sgh.gon{background:#e8eef7}',
+    'html.fr-col #frSide .fr-gb,html.fr-col #frSide .fr-gb.open{display:none}html.fr-col #frSide .fr-gb.fly{display:block;position:fixed;width:230px;background:#fff;border:1px solid #dbe2ec;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:8px;z-index:200}',
+    'html.fr-col #frSide .fr-gb.fly::before{content:attr(data-title);display:block;font-weight:800;color:#0f1f3d;padding:6px 8px}',
+    'html.fr-col #frSide .fr-gb.fly button{display:flex;width:100%;justify-content:flex-start;gap:10px;padding:8px;padding-left:8px}html.fr-col #frSide .fr-gb.fly button span{display:inline!important}',
     '#frSide .fr-gl{font-size:11px;font-weight:800;letter-spacing:.8px;color:#94a3b8;padding:12px 12px 4px}',
     '#frSide button{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#334155;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer;width:100%;transition:background-color .15s ease,color .15s ease}',
     '#frSide button:hover{background:#f1f5f9;color:#0f172a}',
@@ -31794,11 +31797,17 @@ function elExport() {
       var btns = items.map(function (i) { return '<button type="button" data-k="' + i[0] + '" data-t="' + (i[2] || '') + '" data-n="' + (i[3] || '') + '" data-f="' + (i[4] || '') + '" data-adm="' + (i[5] ? 1 : 0) + '" title="' + esc(x[i[0]]) + '">' + sv(P[i[1]], sz) + '<span>' + esc(x[i[0]]) + '</span></button>'; }).join('');
       if (g[0] === 'gOv') { h += btns; return; }
       var op = frOpenG[g[0]] ? ' open' : '';
-      h += '<button type="button" class="fr-sgh' + op + '" data-g="' + g[0] + '" aria-expanded="' + (op ? 'true' : 'false') + '">' + sv(P[GIC[g[0]] || 'box'], sz) + '<span>' + esc(x[g[0]]) + '</span><i class="fr-ch">' + sv(P.chev, 16) + '</i></button><div class="fr-gb' + op + '" data-g="' + g[0] + '">' + btns + '</div>';
+      h += '<button type="button" class="fr-sgh' + op + '" data-g="' + g[0] + '" aria-expanded="' + (op ? 'true' : 'false') + '">' + sv(P[GIC[g[0]] || 'box'], sz) + '<span>' + esc(x[g[0]]) + '</span><i class="fr-ch">' + sv(P.chev, 16) + '</i></button><div class="fr-gb' + op + '" data-g="' + g[0] + '" data-title="' + esc(x[g[0]]) + '">' + btns + '</div>';
     });
     return h;
   }
+  function closeFly() { Array.prototype.forEach.call(document.querySelectorAll('.fr-gb.fly'), function (e) { e.classList.remove('fly'); }); }
   function toggleGrp(root, gh) {
+    if (root.id === 'frSide' && document.documentElement.classList.contains('fr-col')) {
+      var gb = root.querySelector('.fr-gb[data-g="' + gh.getAttribute('data-g') + '"]'), was = gb.classList.contains('fly');
+      closeFly(); if (!was) { var r = gh.getBoundingClientRect(); gb.style.top = Math.max(8, Math.min(r.top, window.innerHeight - gb.scrollHeight - 16)) + 'px'; gb.style.left = (r.right + 10) + 'px'; gb.classList.add('fly'); }
+      return;
+    }
     var g = gh.getAttribute('data-g'), on = !gh.classList.contains('open'); frOpenG[g] = on;
     Array.prototype.forEach.call(root.querySelectorAll('[data-g="' + g + '"]'), function (e) { e.classList.toggle('open', on); if (e.classList.contains('fr-sgh')) e.setAttribute('aria-expanded', on ? 'true' : 'false'); });
   }
@@ -31914,7 +31923,7 @@ function elExport() {
       return '<button type="button" data-i="' + i + '">' + sv(TOOL_IC[toolIcon(b)], 17) + '<span>' + esc(tx) + '</span></button>';
     }).join('');
   }
-  document.addEventListener('click', function (e) { Array.prototype.forEach.call(document.querySelectorAll('.frTools.open'), function (x) { if (!x.contains(e.target)) x.classList.remove('open'); }); });
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.fr-sgh')) closeFly(); Array.prototype.forEach.call(document.querySelectorAll('.frTools.open'), function (x) { if (!x.contains(e.target)) x.classList.remove('open'); }); });
   setInterval(function () { try { toolsInstall(); } catch (e) {} }, 1200);
   window.frSync = function () { try { sync(); } catch (e) {} };
   var SCR = { pendingApprovalsModal: 'openPendingApprovalsModal', managementModal: 'openManagementModal', settingsModal: 'openSettingsModal' };
@@ -31926,6 +31935,7 @@ function elExport() {
       var r = document.getElementById(id); if (!r) return;
       Array.prototype.forEach.call(r.querySelectorAll('button'), function (b) { b.classList.toggle('on', fn ? b.getAttribute('data-f') === fn : (!!act && b.getAttribute('data-t') === act)); });
     });
+    Array.prototype.forEach.call(document.querySelectorAll('#frSide .fr-sgh'), function (h) { var b = document.querySelector('#frSide .fr-gb[data-g="' + h.getAttribute('data-g') + '"] button.on'); h.classList.toggle('gon', !!b); });
     var key = fn || act;
     if (key !== frLastAct) {
       frLastAct = key;
@@ -32631,6 +32641,7 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.29","date":"2026-12-18","items":[{"ic":"book","en":["Cleaner hidden menu","When the side menu is hidden, it shows only 5 icons. Tap one to open its list. The two Leave Records cards are now the same height."],"km":["ម៉ឺនុយបិទស្អាតជាងមុន","ពេលម៉ឺនុយចំហៀងត្រូវបានលាក់ វាបង្ហាញតែរូបតំណាង ៥។ ចុចមួយដើម្បីបើកបញ្ជីរបស់វា។ កាតពីរនៅទំព័រកំណត់ត្រាច្បាប់មានកម្ពស់ស្មើគ្នា។"],"zh":["更简洁的收起菜单","侧边菜单收起时只显示 5 个图标，点击即可打开列表。请假记录的两张卡片现在一样高。"]}]},
 {"v":"9.28","date":"2026-12-17","items":[{"ic":"book","en":["Profile picture fix","The round profile picture no longer shows square corners on iPhone."],"km":["កែរូបប្រវត្តិរូប","រូបប្រវត្តិរូបមូល លែងមានជ្រុងការ៉េនៅលើ iPhone ទៀតហើយ។"],"zh":["头像修复","圆形头像在 iPhone 上不再显示方形边角。"]}]},
 {"v":"9.27","date":"2026-12-17","items":[{"ic":"book","en":["User Manual pictures updated","New pictures for Employee, Master Sheet, Daily Attendance, Leave Records, Shift Roster and Monthly Report, showing the new menu and Tools."],"km":["រូបភាពក្នុងសៀវភៅណែនាំ ត្រូវបានធ្វើបច្ចុប្បន្នភាព","រូបភាពថ្មីសម្រាប់ បុគ្គលិក តារាងមេ វត្តមានប្រចាំថ្ងៃ កំណត់ត្រាច្បាប់ តារាងវេន និងរបាយការណ៍ប្រចាំខែ បង្ហាញម៉ឺនុយថ្មី និងឧបករណ៍។"],"zh":["用户手册图片已更新","员工、总表、每日考勤、请假记录、排班表和月报表的新图片，显示新菜单和工具。"]}]},
 {"v":"9.26","date":"2026-12-17","items":[{"ic":"book","en":["What's new shows again","The list of what is new now appears before you update."],"km":["អ្វីដែលថ្មី បង្ហាញឡើងវិញ","បញ្ជីអ្វីដែលថ្មី បង្ហាញមុនពេលអ្នកធ្វើបច្ចុប្បន្នភាព។"],"zh":["更新内容重新显示","更新前会显示新内容列表。"]}]},
