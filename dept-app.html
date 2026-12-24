@@ -48,7 +48,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.25">
+ <meta name="app-version" content="9.26">
  <meta name="app-date" content="2026-12-17">
 <title>Department System</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -57,7 +57,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <style>
-     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; }
+     * { box-sizing: border-box; font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif; margin: 0; padding: 0; }
      body { background: #f1f5f9; color: #1e293b; padding: 10px; font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
      .container { max-width: 1550px; margin: 0 auto; }
    
@@ -421,7 +421,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
        openDocWordEditor - it does not touch the editing engines themselves. The libraries' own
        default toolbars are hidden (not removed) so the same DOM/commands stay available; the
        ribbon below drives the real instance methods/commands directly. */
-    .office-ribbon { background:#f3f2f1; border:1px solid #d4d2d0; border-radius:4px; font-family: "Segoe UI", Arial, sans-serif; color:#1f2937; margin-bottom:10px; overflow:hidden; user-select:none; }
+    .office-ribbon { background:#f3f2f1; border:1px solid #d4d2d0; border-radius:4px; font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif; color:#1f2937; margin-bottom:10px; overflow:hidden; user-select:none; }
     .office-ribbon .ribbon-tabs { display:flex; background:#e9e8e7; border-bottom:1px solid #d4d2d0; overflow-x:auto; }
     .office-ribbon .ribbon-tab { padding:7px 16px; font-size:12.5px; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; color:#374151; }
     .office-ribbon .ribbon-tab:hover { background:#f6f5f4; }
@@ -508,7 +508,7 @@ button.quick-btn[style*="background:#e2e8f0"] .quick-btn-label{color:#334155!imp
 <style id="hrLogoCss">
 @media (max-width:600px){.header{flex-wrap:wrap;row-gap:8px}.header .header-right{margin-left:auto;gap:8px}.header .header-brand{display:none}#adminApp .header .hrLogo + h2,#dpApp .header .hrLogo + div{display:none}}
 
-.hrLogo{display:inline-flex;align-items:flex-end;flex:none;font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;font-weight:700;color:#fff;font-size:30px;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.hrLogo{display:inline-flex;align-items:flex-end;flex:none;font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif;font-weight:700;color:#fff;font-size:30px;line-height:1;letter-spacing:-.01em;white-space:nowrap}
 .hrLogo i{font-style:normal}
 .hrLogo s{display:inline-block;width:.2em;height:.36em;background:#ff3030;margin:.072em .2em 0 .03em;align-self:flex-start;text-decoration:none}
 @media (max-width:600px){.hrLogo{font-size:24px}}
@@ -517,7 +517,7 @@ button.quick-btn[style*="background:#e2e8f0"] .quick-btn-label{color:#334155!imp
 .header .hrLogo + div h2{font-size:14px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;line-height:1.3}
 @media (max-width:600px){.header .hrLogo + h2,.header .hrLogo + div h2{font-size:11px}.header .hrLogo + h2,.header .hrLogo + div{margin-left:10px;padding-left:10px}}
 </style><style id="hrFtCss">
-.hrft{text-align:center;padding:14px 0 18px;color:inherit;opacity:.62;line-height:1.2;font-family:Arial,Helvetica,sans-serif;width:100%}
+.hrft{text-align:center;padding:14px 0 18px;color:inherit;opacity:.62;line-height:1.2;font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif;width:100%}
 .hrft .hrftL{display:inline-flex;align-items:flex-end;font-weight:700;font-size:16px;line-height:1;letter-spacing:-.01em;white-space:nowrap}
 .hrft .hrftL i{font-style:normal}
 .hrft .hrftL s{display:inline-block;width:.2em;height:.36em;background:#ff3030;margin:.072em .2em 0 .03em;align-self:flex-start;text-decoration:none}
@@ -735,12 +735,12 @@ window.MTS={bar:setBar,gear:GEAR,bell:INFO,noteShow:noteShow,eff:eff,act:act,nex
 })();
 </script>
 <style id="topTint">/* status-bar strip: same colour as the header, so no light blur on phones */html{background:#0e7490!important}body{min-height:100vh;min-height:100dvh;box-sizing:border-box}</style>
-</head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Roboto:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap"><style id="fontFix">html,body,button,input,select,textarea,table,th,td{font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif}</style><script>(function(){var P='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Roboto:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap"><style>html body,html body *{font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif!important}</style>';var wo=window.open;window.open=function(){var w=wo.apply(this,arguments);try{var u=arguments[0];if(w&&w.document&&(!u||String(u).indexOf("about:blank")===0)){var d=w.document,ow=d.write;d.write=function(){var a=Array.prototype.slice.call(arguments);if(!d.__fl&&typeof a[0]==="string"){d.__fl=1;a[0]=P+a[0]}return ow.apply(d,a)}}}catch(e){}return w}})();</script></head>
 <body><!-- SPLASH-BEGIN --><style id="kbSplashCss">
 #kbSplash{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#102d4d;display:flex;align-items:center;justify-content:center;box-sizing:border-box;opacity:1;transition:opacity .5s ease;animation:kbsFail 0s linear 6s forwards}
 #kbSplash.out{opacity:0;pointer-events:none}
 @keyframes kbsFail{to{opacity:0;visibility:hidden;pointer-events:none}}
-#kbSplash .lg{display:flex;align-items:flex-end;font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;font-weight:700;color:#fff;font-size:min(17vw,84px);line-height:1;letter-spacing:-.01em;animation:kbsOut .5s ease 2.15s forwards}
+#kbSplash .lg{display:flex;align-items:flex-end;font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif;font-weight:700;color:#fff;font-size:min(17vw,84px);line-height:1;letter-spacing:-.01em;animation:kbsOut .5s ease 2.15s forwards}
 #kbSplash .lg i{font-style:normal;display:inline-block;opacity:0;will-change:transform,opacity}
 #kbSplash .h{animation:kbsL .7s cubic-bezier(.2,.9,.25,1) .1s forwards}
 #kbSplash .r{animation:kbsL .7s cubic-bezier(.2,.9,.25,1) .24s forwards}
@@ -1240,7 +1240,7 @@ const db = firebase.database();
 const fbAuth = firebase.auth();
 /* ===== shared by HR/Administration and the Department page: the request form shown like a paper form ===== */
 var RQ_FIELDS = [['id', 'tblId'], ['name', 'tblName'], ['sex', 'tblSex'], ['dob', 'tblDob'], ['pob', 'tblPob'], ['residence', 'tblResidence'], ['contact', 'tblContact'], ['emergencyContact', 'tblEmergencyContact'], ['joinDate', 'tblJoin']];
-var RQ_CSS = '.rq-doc{background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;padding:22px 26px;max-width:760px;margin:0 auto;font-family:Arial,sans-serif;font-size:13px;line-height:1.5}' +
+var RQ_CSS = '.rq-doc{background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;padding:22px 26px;max-width:760px;margin:0 auto;font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif;font-size:13px;line-height:1.5}' +
     '.rq-doc h2{text-align:center;font-size:20px;letter-spacing:1px;margin:0 0 4px}.rq-doc .rq-meta{display:flex;justify-content:space-between;font-size:12px;color:#475569;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px}' +
     '.rq-doc table{width:100%;border-collapse:collapse;margin:6px 0 12px}.rq-doc td,.rq-doc th{border:1px solid #94a3b8;padding:6px 8px;text-align:left;vertical-align:top;font-size:12px}.rq-doc th{background:#f1f5f9;width:34%}' +
     '.rq-doc h4{margin:12px 0 4px;font-size:13px;border-left:4px solid #123a5c;padding-left:8px}.rq-doc .rq-detail{border:1px solid #94a3b8;border-radius:4px;padding:8px 10px;min-height:48px;white-space:pre-wrap}' +
@@ -1350,7 +1350,7 @@ var LF_DEF = {
     note_zh: '備註: 員工如欲請(休)假，應填寫員工請假單並敘明請假理由及日期，經核定後始得請假，事後補假手續必須於回到工作崗位的當天下班前提交最高主管審核。'
 };
 var LF_CSS = '.lf-ovl{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:6000;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px}' +
-    '.lf-box{background:#fff;color:#0f172a;border-radius:12px;width:100%;max-width:760px;padding:18px 20px;margin:auto;box-shadow:0 14px 40px rgba(0,0,0,.35);text-align:left;font-family:Arial,sans-serif;font-size:15px}' +
+    '.lf-box{background:#fff;color:#0f172a;border-radius:12px;width:100%;max-width:760px;padding:18px 20px;margin:auto;box-shadow:0 14px 40px rgba(0,0,0,.35);text-align:left;font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif;font-size:15px}' +
     '.lf-box h4{margin:0 0 10px;font-size:18px;color:#123a5c}.lf-box p{margin:6px 0;line-height:1.5}' +
     '.lf-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:flex-end}' +
     '.lf-b{border:0;border-radius:8px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:#123a5c}.lf-b.g{background:#16a34a}.lf-b.r{background:#dc2626}.lf-b.s{background:#64748b}.lf-b.o{background:#b45309}.lf-b[disabled]{opacity:.45;cursor:not-allowed}' +
@@ -1359,7 +1359,7 @@ var LF_CSS = '.lf-ovl{position:fixed;inset:0;background:rgba(15,23,42,.55);z-ind
     '.lf-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}.lf-types label{display:flex;gap:6px;align-items:center;font-size:15px;font-weight:600;color:#0f172a;border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px;margin:0;cursor:pointer}.lf-types input{width:auto}' +
     '.lf-st{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff}' +
     '.lf-scroll{overflow-x:auto;background:#f1f5f9;border-radius:8px;padding:8px}' +
-    '.lf-paper{width:1000px;background:#fff;color:#000;font-family:"Khmer OS Battambang","Khmer OS",Arial,"Noto Sans Khmer","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.4;padding:8px 12px 12px;box-sizing:border-box}' +
+    '.lf-paper{width:1000px;background:#fff;color:#000;font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif;font-size:13px;line-height:1.4;padding:8px 12px 12px;box-sizing:border-box}' +
     '.lf-paper table{width:100%;border-collapse:collapse;table-layout:fixed}.lf-paper td{border:1px solid #000;text-align:center;vertical-align:middle;padding:5px 6px;word-wrap:break-word}' +
     '.lf-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;min-height:84px}.lf-logo{width:26%;text-align:left}.lf-logo img{display:block;height:auto;width:auto;max-height:48px;max-width:165px;object-fit:contain}' +
     '.lf-ttl{width:44%;text-align:center}.lf-ttl .k{font-size:21px;font-weight:700}.lf-ttl .z{font-size:23px;font-weight:700;letter-spacing:2px}' +
@@ -2989,7 +2989,7 @@ function ccUse(mode) { CC.mode = mode; CC.rows = CC.store[mode] || {}; }
 function ccFeed(mode, map) { CC.store[mode] = map || {}; if (CC.mode === mode) CC.rows = CC.store[mode]; if (CC['after_' + mode]) CC['after_' + mode](); }
 
 /* ---------- the card picture (dark navy + gold) ---------- */
-var CC_CSS = '.cc-card{position:relative;width:240px;height:381px;border-radius:20px;box-sizing:border-box;color:var(--tx,#fff);background:linear-gradient(160deg,var(--c1,#16305e) 0%,var(--c2,#050d1e) 100%);box-shadow:0 12px 30px rgba(5,13,30,.35),inset 0 0 0 1px var(--ac,#d4af37);font-family:Arial,sans-serif;overflow:hidden;margin:0 auto;text-align:center}' +
+var CC_CSS = '.cc-card{position:relative;width:240px;height:381px;border-radius:20px;box-sizing:border-box;color:var(--tx,#fff);background:linear-gradient(160deg,var(--c1,#16305e) 0%,var(--c2,#050d1e) 100%);box-shadow:0 12px 30px rgba(5,13,30,.35),inset 0 0 0 1px var(--ac,#d4af37);font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif;overflow:hidden;margin:0 auto;text-align:center}' +
     '.cc-card:before{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:var(--ac,#d4af37);opacity:.10}' +
     '.cc-card:after{content:"";position:absolute;left:-60px;bottom:-60px;width:160px;height:160px;border-radius:50%;border:1px solid var(--ac,#d4af37);opacity:.25}' +
     '.cc-slot{position:absolute;left:50%;top:11px;width:46px;height:8px;margin-left:-23px;border-radius:5px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}' +
@@ -3032,7 +3032,7 @@ var CC_CSS = '.cc-card{position:relative;width:240px;height:381px;border-radius:
     '.cc-fab{position:absolute;right:6px;bottom:6px;width:52px;height:52px;border-radius:50%;border:0;background:#e5685f;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.3)}' +
     '.cc-tile{background:#285b82;border-radius:18px;aspect-ratio:1.586;max-width:380px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;cursor:pointer;border:0;width:100%;font-size:17px}.cc-tile .pl{width:62px;height:62px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:200;line-height:1}' +
     '.cc-empty{text-align:center;padding:30px 10px;color:#6b7280}.cc-empty h5{font-size:18px;font-weight:600;margin:12px 0 6px;color:#6b7280}.cc-empty p{font-size:13px;color:#9ca3af;margin:0 auto;max-width:260px}' +
-    '@media print{.cc-rc{font-family:Arial,sans-serif;color:#000}}';
+    '@media print{.cc-rc{font-family:Roboto,Battambang,Noto Sans SC,Noto Sans Khmer,Microsoft YaHei,Khmer OS Battambang,Khmer OS,Segoe UI,Arial,sans-serif;color:#000}}';
 (function () { var st = document.createElement('style'); st.textContent = CC_CSS; document.head.appendChild(st); })();
 /* ---------- card colours (styles) ----------
    cardStyles/<id> = built-in: { on:false }  |  custom: { custom:1, name, c1, c2, ac, on }   (Administration writes, everyone signed in reads)
