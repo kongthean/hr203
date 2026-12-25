@@ -50,8 +50,8 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.36">
- <meta name="app-date" content="2026-12-24">
+ <meta name="app-version" content="9.37">
+ <meta name="app-date" content="2026-12-25">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -12785,6 +12785,7 @@ function computeQueryData(emp, queryDate, todayHours) {
 
      document.getElementById('cdTitleInfo').innerText = ': ' + (nmFull(emp) || '-') + ' (' + (emp.id || '-') + ')';
      renderCheckDetailsShift(emp.id, queryDateStr || cdLocalDateStr(new Date()));
+     rsCdBanner(emp, queryDateStr || cdLocalDateStr(new Date()));
      document.getElementById('cdId').innerText = emp.id || '-';
      document.getElementById('cdName').innerText = nmFull(emp) || '-';
      document.getElementById('cdDept').innerText = cdDeptText(emp);
@@ -12859,6 +12860,23 @@ function escapeHtmlText(s) {
      document.getElementById('checkDetailsModal').style.display = 'none';
  }
 
+/* v9.37 RESIGNED EMPLOYEES: an employee is resigned on every date AFTER his Resigned Date (or at once when the status is Resigned and no date is typed). Old records before that date stay. */
+function rsNorm(x) { var m = String(x || '').trim().match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/); return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : ''; }
+function rsToday() { return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); }
+function rsRaw(e) { return (e && e._rawStatus) || (e && e.status) || 'Active'; }
+function empResignedOn(e, d) { if (!e) return false; var r = rsNorm(e.resignedDate), day = d || rsToday(); if (r) return day > r; return rsRaw(e) === 'Resigned'; }
+function rsEverResigned(e) { return !!e && (!!rsNorm(e.resignedDate) || rsRaw(e) === 'Resigned'); }
+function rsApply(list) { (list || []).forEach(function (e) { try { Object.defineProperty(e, '_rawStatus', { value: e.status, writable: true, enumerable: false, configurable: true }); } catch (x) {} var gone = empResignedOn(e, rsToday()); if (gone) e.status = 'Resigned'; else if (rsNorm(e.resignedDate) && e.status === 'Resigned') e.status = 'Active'; }); }
+function rsShowInMonth(e, y, m) { var r = rsNorm(e.resignedDate); if (r) return r >= y + '-' + String(m).padStart(2, '0') + '-01'; return rsRaw(e) !== 'Resigned'; }
+function rsCdBanner(emp, dateStr) {
+    var box = document.getElementById('cdQueryShift'); if (!box || !emp) return;
+    if (box.getAttribute('data-rs0') === null) box.setAttribute('data-rs0', box.style.cssText);
+    if (empResignedOn(emp, dateStr)) {
+        var r = rsNorm(emp.resignedDate);
+        box.style.background = '#fef2f2'; box.style.borderColor = '#f87171'; box.style.color = '#991b1b';
+        box.innerHTML = escapeHtmlText(t('lblQueryDate')) + ': <b>' + escapeHtmlText(dateStr) + '</b> &nbsp;|&nbsp; <span style="color:#b91c1c;">' + escapeHtmlText(t('rsBanner').replace('{d}', r ? r.replace(/-/g, '.') : '-')) + '</span>';
+    } else box.style.cssText = box.getAttribute('data-rs0');
+}
  let employees = [];
  
  empListen((snapshot) => {
@@ -12892,6 +12910,7 @@ function escapeHtmlText(s) {
              leaveOther: data[key].leaveOther || 0,
              ...data[key]
          }));
+         rsApply(employees);
          /* v9.08: always list employees by ID, small to big */
          employees.sort(function (x, y) { var p = parseFloat(x.id), q = parseFloat(y.id); if (isNaN(p) || isNaN(q)) return String(x.id == null ? '' : x.id).localeCompare(String(y.id == null ? '' : y.id), undefined, { numeric: true }); return p - q; });
      } else {
@@ -14652,6 +14671,7 @@ function shMarkRemove() {
 
      const searchTerm = (document.getElementById('shiftCalSearchInput') ? document.getElementById('shiftCalSearchInput').value : '').toLowerCase();
      const rows = employees
+         .filter(e => rsShowInMonth(e, year, month))
          .filter(e => !searchTerm || (e.id || '').toLowerCase().includes(searchTerm) || (e.name || '').toLowerCase().includes(searchTerm))
          .slice()
          .sort((a, b) => (a.id || '').localeCompare(b.id || '', undefined, { numeric: true }));
@@ -14691,6 +14711,7 @@ function shMarkRemove() {
              const s = shiftByKey[emp.id + '|' + dateStr];
              const label = s ? s.type : '';
              const safeName = (emp.name || '').replace(/'/g, "\\'");
+             if (empResignedOn(emp, dateStr)) { cells += '<td style="padding:2px; background:#f1f5f9;" title="' + escapeHtmlText(t('rsBlocked')) + '"><input type="text" disabled value="" style="width:32px; text-align:center; background:#e2e8f0; border:1px solid #cbd5e1;"></td>'; continue; }
              cells += '<td style="padding:2px; ' + shDayStyle(dateStr, dow).cell + '">' +
                  '<input type="text" maxlength="1" class="' + shTintCls(label) + '" oninput="shTint(this)" value="' + label + '" style="width:32px; text-align:center; text-transform:uppercase; font-weight:700; border:1px solid #e2e8f0; border-radius:4px; padding:4px 0;" ' +
                  'onchange="updateShiftCell(\'' + emp.id + '\', \'' + safeName + '\', \'' + dateStr + '\', this.value, this)" title="' + t('shiftCellClickHint') + '"></td>';
@@ -14710,6 +14731,7 @@ function hrDropPlan(empId, date, ups, acc, keepOt) {
  function updateShiftCell(empId, empName, dateStr, rawVal, inputEl) {
      const val = (rawVal || '').trim().toUpperCase();
      const existing = shifts.find(s => s.empId === empId && s.date === dateStr);
+     if (empResignedOn(employees.find(e => e.id === empId), dateStr)) { showToast(false, t('rsBlocked')); if (inputEl) inputEl.value = existing ? existing.type : ''; return; }
 
      if (!val) {
          if (existing) {
@@ -14762,6 +14784,7 @@ function hrDropPlan(empId, date, ups, acc, keepOt) {
 
      const searchTerm = (document.getElementById('shiftCalSearchInput') ? document.getElementById('shiftCalSearchInput').value : '').toLowerCase();
      const rows = employees
+         .filter(e => rsShowInMonth(e, year, month))
          .filter(e => dgScopeOk(e, scope))
          .filter(e => !searchTerm || (e.id || '').toLowerCase().includes(searchTerm) || (e.name || '').toLowerCase().includes(searchTerm))
          .slice()
@@ -15036,6 +15059,7 @@ function hrDropPlan(empId, date, ups, acc, keepOt) {
 
      const searchTerm = (document.getElementById('attCalSearchInput') ? document.getElementById('attCalSearchInput').value : '').toLowerCase();
      const rows = employees
+         .filter(e => rsShowInMonth(e, year, month))
          .filter(e => !searchTerm || (e.id || '').toLowerCase().includes(searchTerm) || (e.name || '').toLowerCase().includes(searchTerm))
          .slice()
          .sort((a, b) => (a.id || '').localeCompare(b.id || '', undefined, { numeric: true }));
@@ -16660,6 +16684,7 @@ async function hrLeaveGate(form) {
     var g = function (k) { return parseFloat(document.getElementById(k).value) || 0; };
     var ent = g('leaveAL') + g('leaveSpecial') + g('leaveMaternity') + g('leaveTravel') + g('leaveSick') + g('leaveOther'), total = ent + g('leavePersonal');
     var emp = (employees || []).find(function (e) { return e.id === id; });
+    if (emp && date && empResignedOn(emp, date)) { showToast(false, t('rsBlocked')); return false; }
     if (!emp || !date || total <= 0) return true;
     if (!hrWorkOn(id, date)) { showToast(false, t(hrShiftOn(id, date) ? 'chkLeaveRest' : 'chkLeaveNoShift')); return false; }
     var d = hrDay(id, date);
@@ -17146,7 +17171,7 @@ function hrAttInput(el) { var mx = parseFloat(el.getAttribute('data-max')); var 
      if (!date) { showToast(false, t('attDateRequiredMsg')); return; }
 
      const list = employees
-         .filter(e => (e.department || '') === deptName && e.status !== 'Resigned')
+         .filter(e => (e.department || '') === deptName && !empResignedOn(e, date))
          .slice()
          .sort((a, b) => (a.id || '').localeCompare(b.id || '', undefined, { numeric: true }));
 
@@ -17317,6 +17342,8 @@ function attFillFromShift() {
          return uname === userIn && pwd === passIn && emp.status === 'Active';
      });
 
+     const rsEmp = found && employees.find(x => String(x.id) === String(found.id));
+     if (found && rsEmp && empResignedOn(rsEmp, rsToday())) { errorDiv.innerText = t('rsLoginBlocked'); errorDiv.style.display = 'block'; try { if (secure && window.firebase && firebase.auth) firebase.auth().signOut(); } catch (x) {} return; }
      if (found) {
          clearLockoutState(userIn);
          sessionStorage.setItem('empLoggedInId', found.id);
@@ -21564,6 +21591,7 @@ setTimeout(function () { mtReady = true; }, 6000);
 try { db.ref('.info/serverTimeOffset').on('value', function (s) { MTS.setOff(s.val()); }); } catch (e) {}
 setInterval(function () { try { mtData = MTS.eff(mtRaw); MTS.tick(mtRaw, function (sc) { var o = mtData; mtData = { scope: sc }; try { return mtScopeOk(); } finally { mtData = o; } }); if (MTS.chg(mtRaw)) mtRefresh(); } catch (e) {} }, 8000);
 try { Object.assign(translations.en, { mtA_att_export: 'Export Daily Attendance' }); Object.assign(translations.km, { mtA_att_export: 'នាំចេញវត្តមានប្រចាំថ្ងៃ' }); Object.assign(translations.zh, { mtA_att_export: '导出每日考勤' }); } catch (e) {}
+try { Object.assign(translations.en, { rsBanner: 'Resigned on {d} - all services paused', rsBlocked: 'This employee has resigned. Data cannot be added for this date.', rsLoginBlocked: 'This employee has resigned. Login is closed.' }); Object.assign(translations.km, { rsBanner: 'បានលាលែងនៅថ្ងៃ {d} - សេវាកម្មទាំងអស់ត្រូវផ្អាក', rsBlocked: 'បុគ្គលិកនេះបានលាលែងហើយ។ មិនអាចបញ្ចូលទិន្នន័យសម្រាប់ថ្ងៃនេះបានទេ។', rsLoginBlocked: 'បុគ្គលិកនេះបានលាលែងហើយ។ ការចូលប្រើត្រូវបានបិទ។' }); Object.assign(translations.zh, { rsBanner: '已于 {d} 离职 - 所有服务已暂停', rsBlocked: '该员工已离职，无法为此日期添加数据。', rsLoginBlocked: '该员工已离职，登录已关闭。' }); } catch (e) {}
 try { Object.assign(translations.en, { navStock: 'Stock Count' }); Object.assign(translations.km, { navStock: 'រាប់ស្តុក' }); Object.assign(translations.zh, { navStock: '库存盘点' }); } catch (e) {}
 try { Object.assign(translations.en, { navAssets: 'Asset Management' }); Object.assign(translations.km, { navAssets: 'គ្រប់គ្រងទ្រព្យសម្បត្តិ' }); Object.assign(translations.zh, { navAssets: '资产管理' }); } catch (e) {}
 /* "loading data" hint + timing (shown while the first lists are still arriving) */
@@ -32675,6 +32703,7 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.37","date":"2026-12-25","items":[{"ic":"user","en":["Resigned employees","After the Resigned Date an employee is paused everywhere: hidden in Shift Roster, Daily Attendance and Leave Records, no new data, no annual leave update, and no login. Check Details shows a red banner with the resigned date. Old records stay."],"km":["បុគ្គលិកលាលែង","បន្ទាប់ពីថ្ងៃលាលែង បុគ្គលិកត្រូវផ្អាកទាំងអស់៖ លាក់ក្នុងតារាងវេន វត្តមានប្រចាំថ្ងៃ និងកំណត់ត្រាច្បាប់ មិនអាចបញ្ចូលទិន្នន័យថ្មី មិនធ្វើបច្ចុប្បន្នភាពច្បាប់ប្រចាំឆ្នាំ និងមិនអាចចូលប្រើ។ ព័ត៌មានលម្អិតបង្ហាញបដាក្រហមជាមួយថ្ងៃលាលែង។ កំណត់ត្រាចាស់នៅដដែល។"],"zh":["离职员工","离职日期之后，该员工在所有地方暂停：从排班表、每日考勤和请假记录中隐藏，不能新增数据，年假不再更新，也不能登录。详情窗口显示带离职日期的红色横幅。旧记录保留。"]}]},
 {"v":"9.36","date":"2026-12-24","items":[{"ic":"book","en":["Check Details layout","Months of Service and Months Until AL Renewal changed places in the Check Details window."],"km":["ប្លង់ព័ត៌មានលម្អិត","ចំនួនខែបម្រើការងារ និង ចំនួនខែរហូតដល់បន្តច្បាប់ AL បានប្តូរកន្លែងគ្នា។"],"zh":["详情窗口布局","“服务月数”与“距年假更新月数”在详情窗口中互换了位置。"]}]},
 {"v":"9.35","date":"2026-12-24","items":[{"ic":"book","en":["Khmer font changed","Khmer text now uses the Siemreap font, so names like អ៊ិត and អុី show correctly."],"km":["ប្តូរពុម្ពអក្សរខ្មែរ","អក្សរខ្មែរឥឡូវប្រើពុម្ពអក្សរ Siemreap ដូច្នេះឈ្មោះដូចជា អ៊ិត និង អុី បង្ហាញត្រឹមត្រូវ។"],"zh":["更换高棉文字体","高棉文现在使用 Siemreap 字体，因此 អ៊ិត、អុី 等姓名显示正确。"]}]},
 {"v":"9.34","date":"2026-12-24","items":[{"ic":"book","en":["Better fonts on every computer","The website now brings its own fonts (Battambang for Khmer, Roboto for English, Noto Sans for Chinese), so it looks the same even on computers with only system fonts. Reports and printouts use them too."],"km":["ពុម្ពអក្សរស្អាតជាងមុនលើគ្រប់កុំព្យូទ័រ","គេហទំព័រនេះមានពុម្ពអក្សររបស់ខ្លួន (Battambang សម្រាប់ខ្មែរ Roboto សម្រាប់អង់គ្លេស Noto Sans សម្រាប់ចិន) ដូច្នេះមើលទៅដូចគ្នាទោះកុំព្យូទ័រមានតែពុម្ពអក្សរប្រព័ន្ធ។ របាយការណ៍ និងការបោះពុម្ពក៏ប្រើដែរ។"],"zh":["所有电脑上的字体更美观","网站现在自带字体（高棉文 Battambang，英文 Roboto，中文 Noto Sans），即使电脑只有系统字体，显示效果也一致。报表和打印也使用这些字体。"]}]},
@@ -33471,7 +33500,7 @@ window.__MAN_IMG={"add": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wB
   function cdStatus() {
     var emp = cdEmp(), date = $('cdLvDate') && $('cdLvDate').value; if (!emp || !date) return { bad: '', html: '' };
     var rm = hrRoom(emp.id, date), d = rm.d, has = hrShiftOn(emp.id, date), ty = hrType(emp.id, date), bad = '';
-    if (!has) bad = T('noShift'); else if (ty === 'H') bad = T('rest'); else if (!lvOpen()) bad = T('lvOff'); else if (rm.work <= 0 && (d.work + d.leave) > 0) bad = T('full');
+    var rsg = empResignedOn(emp, date); if (rsg) bad = t('rsBlocked'); else if (!has) bad = T('noShift'); else if (ty === 'H') bad = T('rest'); else if (!lvOpen()) bad = T('lvOff'); else if (rm.work <= 0 && (d.work + d.leave) > 0) bad = T('full');
     var l = parseFloat($('cdLvHrs') && $('cdLvHrs').value) || 0;
     var shl = '';
     try {
@@ -33480,7 +33509,7 @@ window.__MAN_IMG={"add": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wB
       else if (sx === 'H') shl = '<span style="color:#b91c1c">' + lab + 'H - ' + E(t('shiftHLabel')) + '</span>';
       else { var tb = shiftTimeBreakText(sx); shl = '<span style="color:#0e7490;font-weight:700">' + lab + E(sx) + ' (' + E(tb.time) + ')</span>' + (tb.brk && tb.brk !== '-' ? ' <span style="color:#475569">&middot; ' + E(t('cdBreakLbl')) + ' ' + E(tb.brk) + '</span>' : ''); }
     } catch (e) {}
-    var html = (shl ? '<div>' + shl + '</div>' : '') + (bad && has && ty !== 'H' ? '<div style="color:#dc2626">' + E(bad) + '</div>' : '') +
+    var html = (shl ? '<div>' + shl + '</div>' : '') + (bad && ((has && ty !== 'H') || rsg) ? '<div style="color:#dc2626">' + E(bad) + '</div>' : '') +
       ((d.work || d.ot || d.leave) ? '<div style="font-size:11px">' + E(T('rec')) + ': ' + sums(d.work, d.ot, d.leave) + (d.leave > 0 ? ' <span style="color:#64748b">(' + E(typesOn(emp.id, date).join(', ')) + ')</span>' : '') + '</div>' : '') +
       (l > 0 ? '<div style="font-size:11px">+ ' + sums(0, 0, l) + '</div>' : '');
     return { bad: bad, html: html, rm: rm };

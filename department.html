@@ -9837,6 +9837,7 @@ function computeQueryData(emp, queryDate, todayHours) {
 
      document.getElementById('cdTitleInfo').innerText = ': ' + nmFull(emp) + ' (' + (emp.id || '-') + ')';
      renderCheckDetailsShift(emp.id, queryDateStr || cdLocalDateStr(new Date()));
+     rsCdBanner(emp, queryDateStr || cdLocalDateStr(new Date()));
      document.getElementById('cdId').innerText = emp.id || '-';
      document.getElementById('cdName').innerText = nmFull(emp) || '-';
      document.getElementById('cdDept').innerText = emp.department || '-';
@@ -9909,6 +9910,24 @@ function computeQueryData(emp, queryDate, todayHours) {
      document.getElementById('checkDetailsModal').style.display = 'none';
  }
 
+/* v9.37 RESIGNED EMPLOYEES: an employee is resigned on every date AFTER his Resigned Date (or at once when the status is Resigned and no date is typed). Old records before that date stay. */
+function rsNorm(x) { var m = String(x || '').trim().match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/); return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : ''; }
+function rsToday() { return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); }
+function rsRaw(e) { return (e && e._rawStatus) || (e && e.status) || 'Active'; }
+function empResignedOn(e, d) { if (!e) return false; var r = rsNorm(e.resignedDate), day = d || rsToday(); if (r) return day > r; return rsRaw(e) === 'Resigned'; }
+function rsEverResigned(e) { return !!e && (!!rsNorm(e.resignedDate) || rsRaw(e) === 'Resigned'); }
+function rsApply(list) { (list || []).forEach(function (e) { try { Object.defineProperty(e, '_rawStatus', { value: e.status, writable: true, enumerable: false, configurable: true }); } catch (x) {} var gone = empResignedOn(e, rsToday()); if (gone) e.status = 'Resigned'; else if (rsNorm(e.resignedDate) && e.status === 'Resigned') e.status = 'Active'; }); }
+function rsShowInMonth(e, y, m) { var r = rsNorm(e.resignedDate); if (r) return r >= y + '-' + String(m).padStart(2, '0') + '-01'; return rsRaw(e) !== 'Resigned'; }
+function rsCdBanner(emp, dateStr) {
+    var box = document.getElementById('cdQueryShift'); if (!box || !emp) return;
+    if (box.getAttribute('data-rs0') === null) box.setAttribute('data-rs0', box.style.cssText);
+    if (empResignedOn(emp, dateStr)) {
+        var r = rsNorm(emp.resignedDate);
+        box.style.background = '#fef2f2'; box.style.borderColor = '#f87171'; box.style.color = '#991b1b';
+        box.innerHTML = escapeHtmlText(t('lblQueryDate')) + ': <b>' + escapeHtmlText(dateStr) + '</b> &nbsp;|&nbsp; <span style="color:#b91c1c;">' + escapeHtmlText(t('rsBanner').replace('{d}', r ? r.replace(/-/g, '.') : '-')) + '</span>';
+    } else box.style.cssText = box.getAttribute('data-rs0');
+}
+try { Object.assign(translations.en, { rsBanner: 'Resigned on {d} - all services paused', rsBlocked: 'This employee has resigned. Data cannot be added for this date.', rsLoginBlocked: 'This employee has resigned. Login is closed.' }); Object.assign(translations.km, { rsBanner: 'បានលាលែងនៅថ្ងៃ {d} - សេវាកម្មទាំងអស់ត្រូវផ្អាក', rsBlocked: 'បុគ្គលិកនេះបានលាលែងហើយ។ មិនអាចបញ្ចូលទិន្នន័យសម្រាប់ថ្ងៃនេះបានទេ។', rsLoginBlocked: 'បុគ្គលិកនេះបានលាលែងហើយ។ ការចូលប្រើត្រូវបានបិទ។' }); Object.assign(translations.zh, { rsBanner: '已于 {d} 离职 - 所有服务已暂停', rsBlocked: '该员工已离职，无法为此日期添加数据。', rsLoginBlocked: '该员工已离职，登录已关闭。' }); } catch (e) {}
  let employees = [];
  
  empListen((snapshot) => {
@@ -9940,6 +9959,7 @@ function computeQueryData(emp, queryDate, todayHours) {
              leaveOther: data[key].leaveOther || 0,
              ...data[key]
          }));
+         rsApply(employees);
      } else {
          employees = [];
      }
@@ -11529,6 +11549,7 @@ function filterMakeupTable() {
 
      const searchTerm = (document.getElementById('shiftCalSearchInput') ? document.getElementById('shiftCalSearchInput').value : '').toLowerCase();
      const rows = employees
+         .filter(e => rsShowInMonth(e, year, month))
          .filter(e => !searchTerm || (e.id || '').toLowerCase().includes(searchTerm) || (e.name || '').toLowerCase().includes(searchTerm))
          .slice()
          .sort((a, b) => (a.id || '').localeCompare(b.id || '', undefined, { numeric: true }));
@@ -11565,6 +11586,7 @@ function filterMakeupTable() {
              const s = shiftByKey[emp.id + '|' + dateStr];
              const label = s ? s.type : '';
              const safeName = (emp.name || '').replace(/'/g, "\\'");
+             if (empResignedOn(emp, dateStr)) { cells += '<td style="padding:2px; background:#f1f5f9;" title="' + escapeHtmlText(t('rsBlocked')) + '"><input type="text" disabled value="" style="width:32px; text-align:center; background:#e2e8f0; border:1px solid #cbd5e1;"></td>'; continue; }
              cells += '<td style="padding:2px; ' + (dow === 0 ? 'background:#f1f5f9;' : '') + '">' +
                  '<input type="text" maxlength="1" value="' + label + '" style="width:32px; text-align:center; text-transform:uppercase; font-weight:700; border:1px solid #e2e8f0; border-radius:4px; padding:4px 0;" ' +
                  'onchange="updateShiftCell(\'' + emp.id + '\', \'' + safeName + '\', \'' + dateStr + '\', this.value, this)" title="' + t('shiftCellClickHint') + '"></td>';
@@ -11584,6 +11606,7 @@ function hrDropPlan(empId, date, ups, acc, keepOt) {
  function updateShiftCell(empId, empName, dateStr, rawVal, inputEl) {
      const val = (rawVal || '').trim().toUpperCase();
      const existing = shifts.find(s => s.empId === empId && s.date === dateStr);
+     if (empResignedOn(employees.find(e => e.id === empId), dateStr)) { showToast(false, t('rsBlocked')); if (inputEl) inputEl.value = existing ? existing.type : ''; return; }
 
      if (!val) {
          if (existing) {
@@ -11636,6 +11659,7 @@ function hrDropPlan(empId, date, ups, acc, keepOt) {
 
      const searchTerm = (document.getElementById('shiftCalSearchInput') ? document.getElementById('shiftCalSearchInput').value : '').toLowerCase();
      const rows = employees
+         .filter(e => rsShowInMonth(e, year, month))
          .filter(e => !searchTerm || (e.id || '').toLowerCase().includes(searchTerm) || (e.name || '').toLowerCase().includes(searchTerm))
          .slice()
          .sort((a, b) => (a.id || '').localeCompare(b.id || '', undefined, { numeric: true }));
@@ -11745,6 +11769,7 @@ function hrDropPlan(empId, date, ups, acc, keepOt) {
 
      const searchTerm = (document.getElementById('attCalSearchInput') ? document.getElementById('attCalSearchInput').value : '').toLowerCase();
      const rows = employees
+         .filter(e => rsShowInMonth(e, year, month))
          .filter(e => !searchTerm || (e.id || '').toLowerCase().includes(searchTerm) || (e.name || '').toLowerCase().includes(searchTerm))
          .slice()
          .sort((a, b) => (a.id || '').localeCompare(b.id || '', undefined, { numeric: true }));
@@ -13309,6 +13334,7 @@ async function hrLeaveGate(form) {
     var g = function (k) { return parseFloat(document.getElementById(k).value) || 0; };
     var ent = g('leaveAL') + g('leaveSpecial') + g('leaveMaternity') + g('leaveTravel') + g('leaveSick') + g('leaveOther'), total = ent + g('leavePersonal');
     var emp = (employees || []).find(function (e) { return e.id === id; });
+    if (emp && date && empResignedOn(emp, date)) { showToast(false, t('rsBlocked')); return false; }
     if (!emp || !date || total <= 0) return true;
     if (!hrWorkOn(id, date)) { showToast(false, t(hrShiftOn(id, date) ? 'chkLeaveRest' : 'chkLeaveNoShift')); return false; }
     var d = hrDay(id, date);
@@ -14956,7 +14982,7 @@ function hrAttInput(el) { var mx = parseFloat(el.getAttribute('data-max')); var 
      if (!date) { showToast(false, t('attDateRequiredMsg')); return; }
 
      const list = employees
-         .filter(e => (e.department || '') === deptName && e.status !== 'Resigned')
+         .filter(e => (e.department || '') === deptName && !empResignedOn(e, date))
          .slice()
          .sort((a, b) => (a.id || '').localeCompare(b.id || '', undefined, { numeric: true }));
 
@@ -15071,6 +15097,8 @@ function hrAttInput(el) { var mx = parseFloat(el.getAttribute('data-max')); var 
          return uname === userIn && pwd === passIn && emp.status === 'Active';
      });
 
+     const rsEmp = found && employees.find(x => String(x.id) === String(found.id));
+     if (found && rsEmp && empResignedOn(rsEmp, rsToday())) { errorDiv.innerText = t('rsLoginBlocked'); errorDiv.style.display = 'block'; try { if (secure && window.firebase && firebase.auth) firebase.auth().signOut(); } catch (x) {} return; }
      if (found) {
          clearLockoutState(userIn);
          sessionStorage.setItem('empLoggedInId', found.id);

@@ -2004,6 +2004,8 @@ function idCmp(a, b) {
 function rebuildEmps() {
     const out = [];
     Object.keys(empByGroup).forEach(function (g) { const o = empByGroup[g]; Object.keys(o).forEach(function (k) { out.push(Object.assign({ firebaseKey: k }, o[k])); }); });
+    /* v9.37: resigned by date - after his Resigned Date the employee counts as Resigned */
+    out.forEach(function (e) { var m = String(e.resignedDate || '').trim().match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/); if (!m) return; var r = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2), td = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); e.status = td > r ? 'Resigned' : (e.status === 'Resigned' ? 'Active' : e.status); });
     out.sort(idCmp); emps = out;
 }
 /* the first time an employee shows up in this department, the entitled hours (and the other numbers) are COPIED once from the HR master */
