@@ -50,7 +50,7 @@ html.dk .header .lang-menu,html.dk .header [class*="menu"],html.dk .header [clas
  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
  <meta name="color-scheme" content="only light">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <meta name="app-version" content="9.38">
+ <meta name="app-version" content="9.39">
  <meta name="app-date" content="2026-12-25">
  <title>HR203</title>
  <!-- XLSX Library for Exporting to Excel -->
@@ -1460,6 +1460,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
 <button id="nav-auditlog" onclick="switchTab('tab-auditlog', this)" data-i18n="navAuditLog" style="display:none;">Activity Log</button>
 <button id="nav-storage" onclick="switchTab('tab-storage', this)" data-i18n="navStorage" style="display:none;">Storage</button>
 <button id="nav-opshub" onclick="switchTab('tab-opshub', this)" data-i18n="navOpsHub" style="display:none;">Operations Hub</button>
+<button id="nav-stockadm" onclick="switchTab('tab-stockadm', this)" style="display:none;">Stock Count</button>
 <button id="nav-certificates" onclick="switchTab('tab-certificates', this)" data-i18n="navCertificates" style="display:none;">Certificates</button>
 <button id="nav-handover" onclick="switchTab('tab-handover', this)" data-i18n="navHandover" style="display:none;">Document Handover</button>
 <!-- v6.98: Face Attendance (admin-only, reachable from Main Menu) -->
@@ -1623,7 +1624,7 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
 <button class="quick-btn admin-only" style="background:linear-gradient(135deg,#059669,#047857);" onclick="payOpen()">
              <span class="quick-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="quick-btn-label" data-i18n="payBtn">Payroll</span>
          </button>
-<button class="quick-btn" style="background:linear-gradient(135deg,#0e7490,#155e75);" onclick="stkOpen()">
+<button class="quick-btn" style="background:linear-gradient(135deg,#0e7490,#155e75);" onclick="skMenu()">
              <span class="quick-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><span class="quick-btn-label" data-i18n="navStock">Stock Count</span>
          </button>
 <button class="quick-btn" style="background:linear-gradient(135deg,#ea580c,#c2410c); position:relative;" onclick="tdOpen()">
@@ -3691,6 +3692,32 @@ setTimeout(hide,rm?900:2600);s.addEventListener('click',hide);s.addEventListener
 </div>
 
 <!-- v8.30: STORAGE (Administration can see; only the Owner can clear). One list of old data to clean now and then. -->
+<div id="tab-stockadm" class="tab-panel">
+    <style>
+        #tab-stockadm .skBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+        #tab-stockadm .skChip{border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+        #tab-stockadm .skChip.on{background:#0b1d3a;color:#fff;border-color:#0b1d3a}
+        #tab-stockadm .skBtn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;background:#e2e8f0;color:#334155;font-family:inherit}
+        #tab-stockadm .skBtn.g{background:#16a34a;color:#fff}#tab-stockadm .skBtn.b{background:#1e4f8f;color:#fff}
+        #tab-stockadm .skCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+        #tab-stockadm .skCard{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px}
+        #tab-stockadm .skCard span{display:block;font-size:12px;color:#64748b}#tab-stockadm .skCard b{font-size:26px}
+        #tab-stockadm .skTw{overflow:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:14px}
+        #tab-stockadm table.skT{border-collapse:collapse;width:100%;font-size:13px}
+        #tab-stockadm table.skT th{background:#0b1d3a;color:#fff;text-align:left;padding:8px 10px;white-space:nowrap}
+        #tab-stockadm table.skT td{padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}
+        #tab-stockadm table.skT tr.skClk{cursor:pointer}#tab-stockadm table.skT tr.skClk:hover td{background:#f1f5f9}
+        #tab-stockadm .skR{color:#dc2626;font-weight:700}#tab-stockadm .skG{color:#16a34a;font-weight:700}#tab-stockadm .skA{color:#d97706;font-weight:700}
+        #tab-stockadm .skTag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff;background:#94a3b8}
+        #tab-stockadm .skTag.ck{background:#f59e0b}#tab-stockadm .skTag.ok{background:#16a34a}
+        #tab-stockadm .skPb{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+        #tab-stockadm .skPb img{max-width:100%;max-height:320px;border-radius:10px;display:block;margin:8px 0}
+        #tab-stockadm .skMut{color:#64748b}
+    </style>
+    <h2 id="skTitle" style="margin:0 0 10px;">Stock Count</h2>
+    <div id="skBar" class="skBar"></div>
+    <div id="skBody"></div>
+</div>
 <div id="tab-storage" class="tab-panel" style="padding:0; background:transparent; border:0; box-shadow:none;">
     <style>
         #tab-storage .st-bar{display:flex;align-items:center;max-width:720px;margin:0 auto 8px;padding:0}
@@ -13342,6 +13369,7 @@ async function deleteAnnouncement(firebaseKey, btnEl) {
      }
      if(tabId === 'tab-export') xcInitTab();
      if(tabId === 'tab-opshub') { if (typeof ohIsAdmin === 'function' && !ohIsAdmin()) { switchTab('tab-home', document.getElementById('nav-home')); return; } ohInit(); }
+     if(tabId === 'tab-stockadm') { if (typeof ohIsAdmin === 'function' && !ohIsAdmin()) { switchTab('tab-home', document.getElementById('nav-home')); return; } skInit(); }
      if(tabId === 'tab-storage') { if (typeof ohIsAdmin === 'function' && !ohIsAdmin()) { switchTab('tab-home', document.getElementById('nav-home')); return; } stInit(); }
  }
  
@@ -25927,6 +25955,134 @@ function payOpenOld() {
     document.getElementById('payModal').style.display = 'flex';
 }
 function payOpen() { window.open('/payroll', '_blank'); }
+/* ===== v9.39 ADMINISTRATION: Stock Count page. Reads what every phone saved in Firebase (stockCount/state and stockCount/master). View only. ===== */
+var SKL = {
+ title: ['Stock Count', '库存盘点', 'រាប់ស្តុក'], wip: ['WIP', '在制品', 'WIP'], raw: ['Raw materials', '原材料', 'វត្ថុធាតុដើម'], old: ['Full count (old)', '完整盘点（旧版）', 'រាប់ពេញលេញ (ចាស់)'],
+ refresh: ['Refresh', '刷新', 'ផ្ទុកឡើងវិញ'], excel: ['Excel', 'Excel', 'Excel'], openApp: ['Open counting app', '打开盘点应用', 'បើកកម្មវិធីរាប់'], back: ['Back', '返回', 'ត្រឡប់'],
+ counters: ['Counters', '盘点人', 'អ្នករាប់'], items: ['Items', '物品', 'ទំនិញ'], counted: ['Counted', '已盘点', 'បានរាប់'], okc: ['No difference', '无差异', 'គ្មានភាពខុសគ្នា'], dfc: ['With difference', '有差异', 'មានភាពខុសគ្នា'], prc: ['Open problems', '未解决问题', 'បញ្ហាមិនទាន់ដោះស្រាយ'],
+ name: ['Name', '姓名', 'ឈ្មោះ'], role: ['Role', '角色', 'តួនាទី'], upd: ['Last update', '最后更新', 'ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ'], prob: ['Problems', '问题', 'បញ្ហា'], tap: ['Tap a name to see all items, differences, photos and voice.', '点击姓名查看所有物品、差异、照片和录音。', 'ចុចឈ្មោះដើម្បីមើលទំនិញ ភាពខុសគ្នា រូបថត និងសំឡេង។'],
+ no: ['No.', '编号', 'លេខ'], iname: ['Item', '物品', 'ទំនិញ'], loc: ['Location', '位置', 'ទីតាំង'], sys: ['System', '系统', 'ប្រព័ន្ធ'], act: ['Actual', '实际', 'ជាក់ស្តែង'], diff: ['Difference', '差异', 'ភាពខុសគ្នា'], st: ['Status', '状态', 'ស្ថានភាព'],
+ st0: ['Not checked', '未检查', 'មិនទាន់ពិនិត្យ'], st1: ['Checking', '检查中', 'កំពុងពិនិត្យ'], st2: ['Solved', '已解决', 'បានដោះស្រាយ'],
+ nodata: ['No data yet. Counters must open the counting app with internet so it saves to the cloud.', '还没有数据。盘点人需联网打开盘点应用才会保存到云端。', 'មិនទាន់មានទិន្នន័យ។ អ្នករាប់ត្រូវបើកកម្មវិធីរាប់ជាមួយអ៊ីនធឺណិតដើម្បីរក្សាទុកទៅ cloud។'],
+ loading: ['Loading...', '加载中...', 'កំពុងផ្ទុក...'], err: ['Cannot read the data:', '无法读取数据：', 'មិនអាចអានទិន្នន័យ៖'], denied: ['No permission. Log out and log in again as Administration.', '没有权限。请退出后重新以管理员登录。', 'គ្មានការអនុញ្ញាត។ សូមចាកចេញ ហើយចូលម្តងទៀតជាអ្នកគ្រប់គ្រង។'],
+ photo: ['Photo', '照片', 'រូបថត'], voice: ['Voice', '录音', 'សំឡេង'], show: ['Show', '查看', 'បង្ហាញ'], play: ['Load voice', '加载录音', 'ផ្ទុកសំឡេង'], place: ['Place', '位置', 'ទីតាំង'], note: ['Note', '备注', 'កំណត់ចំណាំ'], map: ['Open map', '打开地图', 'បើកផែនទី'],
+ noprob: ['No problems recorded', '没有问题记录', 'គ្មានបញ្ហាត្រូវបានកត់ត្រា'], building: ['Building', '楼栋', 'អគារ'], line: ['Line', '产线', 'ខ្សែ'], shelf: ['Shelf', '货架', 'ធ្នើរ'], zone: ['Zone', '区域', 'តំបន់'],
+ oldInfo: ['Full count (old): summary per person. For every photo and note open the counting app, Results tab.', '完整盘点（旧版）：每人汇总。照片和备注请在盘点应用的“结果”页查看。', 'រាប់ពេញលេញ (ចាស់)៖ សរុបតាមអ្នក។ សម្រាប់រូបថត និងកំណត់ចំណាំ សូមបើកកម្មវិធីរាប់ ផ្ទាំងលទ្ធផល។'],
+ nf: ['Not found', '未找到', 'រកមិនឃើញ'], paper: ['Paper', '纸面', 'ក្រដាស'], total: ['Counted qty', '盘点数量', 'បរិមាណរាប់'], cat: ['Category', '类别', 'ប្រភេទ'], miss: ['not counted', '未盘点', 'មិនទាន់រាប់']
+};
+var SKU = { pairs: ['pairs', '双', 'គូ'], rolls: ['rolls', '卷', 'រមូរ'], buckets: ['buckets', '桶', 'ធុង'], strips: ['strips', '条', 'បន្ទះ'], pieces: ['pieces', '件', 'ដុំ'] };
+var SK = { task: 'wip', sel: '', data: null, master: null, err: '', busy: false, at: 0 };
+function skLi() { return { en: 0, zh: 1, km: 2 }[(typeof currentLang === 'string') ? currentLang : 'en'] || 0; }
+function skT(k) { var a = SKL[k]; return a ? a[skLi()] : k; }
+function skE(x) { return escapeHtmlText(String(x == null ? '' : x)); }
+function skArr(v) { return v ? (Array.isArray(v) ? v.filter(Boolean) : Object.keys(v).map(function (k) { return v[k]; }).filter(Boolean)) : []; }
+function skN(x) { return Math.round(x * 100) / 100; }
+function skUnit(u, n, li) { var a = SKU[u]; if (!a) return u || ''; li = li == null ? skLi() : li; if (li === 0) return n === 1 ? a[0].replace(/s$/, '') : a[0]; return a[li]; }
+function skDt(d, u, li) { li = li == null ? skLi() : li; var dd = skN(d), n = Math.abs(dd), un = skUnit(u, n, li); if (dd === 0) return ['0, no difference', '0，没有差异', '0 គ្មានភាពខុសគ្នា'][li]; if (dd < 0) return [n + ' ' + un + ' short', '少 ' + n + ' ' + un, 'ខ្វះ ' + n + ' ' + un][li]; return [n + ' ' + un + ' over', '多 ' + n + ' ' + un, 'លើស ' + n + ' ' + un][li]; }
+function skTime(ts) { if (!ts) return '-'; try { return new Date(ts).toLocaleString('en-GB', { timeZone: 'Asia/Phnom_Penh', hour12: false }).replace(',', ''); } catch (e) { return String(ts); } }
+function skMenu() { if (typeof ohIsAdmin === 'function' && ohIsAdmin()) triggerNav('tab-stockadm', 'nav-stockadm'); else stkOpen(); }
+function skInit() {
+    document.getElementById('skTitle').textContent = skT('title');
+    skDraw();
+    if (!SK.data || Date.now() - SK.at > 60000) skLoad();
+}
+function skLoad() {
+    if (SK.busy) return; SK.busy = true; SK.err = ''; skDraw();
+    var r = firebase.database().ref('stockCount');
+    Promise.all([r.child('state').once('value'), r.child('master').once('value')]).then(function (a) {
+        SK.data = a[0].val() || {}; SK.master = a[1].val() || {}; SK.at = Date.now(); SK.busy = false; skDraw();
+    }).catch(function (e) { SK.busy = false; SK.err = String((e && e.code) || e); skDraw(); });
+}
+function skTask(k) { SK.task = k; SK.sel = ''; skDraw(); }
+function skSel(k) { SK.sel = k; skDraw(); window.scrollTo(0, 0); }
+function skBack() { SK.sel = ''; skDraw(); }
+function skNum(x) { var n = parseFloat(x); return isNaN(n) ? null : n; }
+/* new tasks (WIP / Raw): rows for one counter */
+function skRows(c, task) {
+    var T = c && c.tk && c.tk.t && c.tk.t[task]; if (!T) return [];
+    var act = T.act || {}, prob = T.prob || {};
+    return skArr(T.items).map(function (it) { var a = act[it.id], q = (a && a.q != null) ? +a.q : null; return { it: it, q: q, d: q == null ? null : skN(q - (+it.sys || 0)), p: prob[it.id] || null, at: a ? a.t : 0 }; })
+        .sort(function (x, y) { var a = skNum(x.it.no), b = skNum(y.it.no); if (a != null && b != null && a !== b) return a - b; return String(x.it.no).localeCompare(String(y.it.no), undefined, { numeric: true }); });
+}
+/* old full count: rows for one counter, using the master list */
+function skOldRows(c) {
+    var items = {}; skArr(SK.master && SK.master.items).forEach(function (i) { items[i.id] = i; });
+    var cats = {}; skArr(SK.master && SK.master.cats).forEach(function (x) { cats[x.id] = x; });
+    var mode = { shoes: 'grade', parts: 'grade', molds: 'cond', mach: 'cond', other: 'plain' };
+    var rows = []; var counts = (c && c.counts) || {};
+    Object.keys(counts).forEach(function (id) {
+        var k = counts[id]; if (!k || k.st === 'lbl') return; var it = items[id] || { id: id, name: id, code: '', unit: '', paper: 0, cat: '' };
+        var cat = cats[it.cat] || { mode: mode[it.cat] || 'plain' }, rowsK = cat.mode === 'grade' ? ['A', 'B', 'C'] : cat.mode === 'cond' ? ['G', 'R', 'X'] : ['T'], tot = 0;
+        rowsK.forEach(function (r) { var v = k.r && k.r[r]; if (v) tot += (+v.n || 0) * (+v.p || 0) + (+v.l || 0); });
+        rows.push({ it: it, nf: k.st === 'nf', pr: k.st === 'pr', tot: tot, d: k.st === 'nf' ? null : skN(tot - (+it.paper || 0)), z: k.z, t: k.t });
+    });
+    return rows;
+}
+function skStat(c, task) {
+    if (task === 'old') { var o = skOldRows(c), s = { cnt: o.length, ok: 0, df: 0, pr: 0, n: o.length }; o.forEach(function (r) { if (r.nf) s.df++; else if (r.d === 0) s.ok++; else s.df++; if (r.pr) s.pr++; }); return s; }
+    var rows = skRows(c, task), s2 = { n: rows.length, cnt: 0, ok: 0, df: 0, pr: 0 };
+    rows.forEach(function (r) { if (r.q != null) { s2.cnt++; if (r.d === 0) s2.ok++; else s2.df++; } if (r.p && r.p.st !== 'ok') s2.pr++; });
+    return s2;
+}
+function skDraw() {
+    var bar = document.getElementById('skBar'), el = document.getElementById('skBody'); if (!bar || !el) return;
+    var h = ''; [['wip', 'wip'], ['raw', 'raw'], ['old', 'old']].forEach(function (x) { h += '<button class="skChip' + (SK.task === x[0] ? ' on' : '') + '" onclick="skTask(\'' + x[0] + '\')">' + skE(skT(x[1])) + '</button>'; });
+    h += '<span style="flex:1"></span><button class="skBtn" onclick="skLoad()">' + skE(skT('refresh')) + '</button><button class="skBtn g" onclick="skCsv()">' + skE(skT('excel')) + '</button><button class="skBtn b" onclick="stkOpen()">' + skE(skT('openApp')) + '</button>';
+    bar.innerHTML = h;
+    if (SK.busy && !SK.data) { el.innerHTML = '<div class="skCard">' + skE(skT('loading')) + '</div>'; return; }
+    if (SK.err) { el.innerHTML = '<div class="skCard skR">' + skE(skT('err')) + ' ' + skE(SK.err) + (/permission/i.test(SK.err) ? '<br>' + skE(skT('denied')) : '') + '</div>'; return; }
+    var d = SK.data || {}, keys = Object.keys(d);
+    if (!keys.length) { el.innerHTML = '<div class="skCard">' + skE(skT('nodata')) + '</div>'; return; }
+    el.innerHTML = SK.sel && d[SK.sel] ? skDetail(SK.sel, d[SK.sel]) : skList(d, keys);
+}
+function skList(d, keys) {
+    var t = SK.task, tot = { c: 0, n: 0, ok: 0, df: 0, pr: 0 }, rows = '';
+    var list = keys.map(function (k) { return { k: k, c: d[k], s: skStat(d[k], t) }; }).filter(function (x) { return x.s.n > 0 || x.s.cnt > 0; }).sort(function (a, b) { return String(a.c.name || '').localeCompare(String(b.c.name || '')); });
+    list.forEach(function (x) { tot.c++; tot.n += x.s.n; tot.ok += x.s.ok; tot.df += x.s.df; tot.pr += x.s.pr; tot.cnt = (tot.cnt || 0) + x.s.cnt; });
+    list.forEach(function (x) { var s = x.s; rows += '<tr class="skClk" onclick="skSel(\'' + skE(x.k) + '\')"><td><b>' + skE(x.c.name || x.k) + '</b></td><td>' + skE(x.c.role || '') + '</td><td>' + skE(skTime(x.c.updated)) + '</td><td>' + s.n + '</td><td>' + s.cnt + '</td><td class="skG">' + s.ok + '</td><td class="skR">' + s.df + '</td><td class="' + (s.pr ? 'skA' : '') + '">' + s.pr + '</td></tr>'; });
+    var h = '<div class="skCards"><div class="skCard"><span>' + skE(skT('counters')) + '</span><b>' + tot.c + '</b></div><div class="skCard"><span>' + skE(skT('counted')) + '</span><b>' + (tot.cnt || 0) + '</b></div><div class="skCard"><span>' + skE(skT('okc')) + '</span><b class="skG">' + tot.ok + '</b></div><div class="skCard"><span>' + skE(skT('dfc')) + '</span><b class="skR">' + tot.df + '</b></div><div class="skCard"><span>' + skE(skT('prc')) + '</span><b class="skA">' + tot.pr + '</b></div></div>';
+    if (t === 'old') h += '<div class="skMut" style="margin-bottom:8px">' + skE(skT('oldInfo')) + '</div>';
+    if (!list.length) return h + '<div class="skCard">' + skE(skT('nodata')) + '</div>';
+    return h + '<div class="skTw"><table class="skT"><tr><th>' + skE(skT('name')) + '</th><th>' + skE(skT('role')) + '</th><th>' + skE(skT('upd')) + '</th><th>' + skE(skT('items')) + '</th><th>' + skE(skT('counted')) + '</th><th>' + skE(skT('okc')) + '</th><th>' + skE(skT('dfc')) + '</th><th>' + skE(skT('prob')) + '</th></tr>' + rows + '</table></div><div class="skMut">' + skE(skT('tap')) + '</div>';
+}
+function skStTag(s) { var m = { nc: ['st0', ''], ck: ['st1', 'ck'], ok: ['st2', 'ok'] }[s] || ['st0', '']; return '<span class="skTag ' + m[1] + '">' + skE(skT(m[0])) + '</span>'; }
+function skPlace(p) { var a = []; if (p.bld) a.push(skT('building') + ' ' + p.bld); if (p.line) a.push(skT('line') + ' ' + p.line); if (p.shelf) a.push(skT('shelf') + ' ' + p.shelf); if (p.z) a.push(skT('zone') + ' ' + p.z); return a.join(' · '); }
+function skDetail(k, c) {
+    var t = SK.task, h = '<div class="skBar"><button class="skBtn" onclick="skBack()">&larr; ' + skE(skT('back')) + '</button><b style="font-size:16px">' + skE(c.name || k) + '</b><span class="skMut">' + skE(skT('upd')) + ': ' + skE(skTime(c.updated)) + '</span></div>';
+    if (t === 'old') {
+        var o = skOldRows(c), rows = '';
+        o.forEach(function (r) { rows += '<tr><td>' + skE(r.it.code || '') + '</td><td>' + skE(r.it.name) + '</td><td>' + skE(r.it.cat || '') + '</td><td>' + skN(+r.it.paper || 0) + '</td><td>' + (r.nf ? skE(skT('nf')) : skN(r.tot)) + '</td><td class="' + (r.nf || r.d !== 0 ? 'skR' : 'skG') + '">' + (r.nf ? '-' : (r.d > 0 ? '+' : '') + r.d) + '</td><td>' + (r.pr ? '!' : '') + '</td><td>' + skE(r.z || '') + '</td></tr>'; });
+        return h + '<div class="skTw"><table class="skT"><tr><th>Code</th><th>' + skE(skT('iname')) + '</th><th>' + skE(skT('cat')) + '</th><th>' + skE(skT('paper')) + '</th><th>' + skE(skT('total')) + '</th><th>' + skE(skT('diff')) + '</th><th>' + skE(skT('prob')) + '</th><th>' + skE(skT('zone')) + '</th></tr>' + (rows || '<tr><td colspan="8" class="skMut">-</td></tr>') + '</table></div>';
+    }
+    var rs = skRows(c, t), body = '', pb = '';
+    rs.forEach(function (r) {
+        var it = r.it; body += '<tr><td>' + skE(it.no) + '</td><td><b>' + skE(it.name) + '</b><br><span class="skMut">' + skE([it.code, it.loc].filter(Boolean).join(' · ')) + '</span></td><td>' + skN(+it.sys || 0) + ' ' + skE(skUnit(it.unit, 2)) + '</td><td>' + (r.q == null ? '<span class="skMut">' + skE(skT('miss')) + '</span>' : skN(r.q)) + '</td><td class="' + (r.d == null ? '' : r.d === 0 ? 'skG' : 'skR') + '">' + (r.d == null ? '' : skE(skDt(r.d, it.unit))) + '</td><td>' + (r.p ? skStTag(r.p.st) : '') + '</td></tr>';
+        if (r.p) { var p = r.p, id = skE(k) + '_' + skE(it.id); pb += '<div class="skPb"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">' + skE(it.no + ' · ' + it.name) + '</b>' + skStTag(p.st) + '</div>' + (r.d != null ? '<div class="' + (r.d === 0 ? 'skG' : 'skR') + '">' + skE(skDt(r.d, it.unit)) + '</div>' : '') + (skPlace(p) ? '<div>' + skE(skT('place')) + ': ' + skE(skPlace(p)) + '</div>' : '') + (p.la ? '<div class="skMut">' + p.la + ', ' + p.lo + ' &middot; <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.la + ',' + p.lo + '">' + skE(skT('map')) + '</a></div>' : '') + (p.tx ? '<div>' + skE(skT('note')) + ': ' + skE(p.tx) + '</div>' : '') + (p.ph ? '<div id="skph_' + id + '"><button class="skBtn" onclick="skMedia(\'' + skE(k) + '\',\'' + skE(p.ph) + '\',\'skph_' + id + '\',\'img\')">' + skE(skT('photo')) + ': ' + skE(skT('show')) + '</button></div>' : '') + (p.au ? '<div id="skau_' + id + '" style="margin-top:6px"><button class="skBtn" onclick="skMedia(\'' + skE(k) + '\',\'' + skE(p.au) + '\',\'skau_' + id + '\',\'audio\')">' + skE(skT('voice')) + ': ' + skE(skT('play')) + '</button></div>' : '') + '</div>'; }
+    });
+    h += '<div class="skTw"><table class="skT"><tr><th>' + skE(skT('no')) + '</th><th>' + skE(skT('iname')) + '</th><th>' + skE(skT('sys')) + '</th><th>' + skE(skT('act')) + '</th><th>' + skE(skT('diff')) + '</th><th>' + skE(skT('st')) + '</th></tr>' + (body || '<tr><td colspan="6" class="skMut">-</td></tr>') + '</table></div>';
+    h += '<h3 style="margin:14px 0 8px">' + skE(skT('prob')) + '</h3>' + (pb || '<div class="skCard skMut">' + skE(skT('noprob')) + '</div>');
+    return h;
+}
+function skMedia(key, mid, boxId, kind) {
+    var box = document.getElementById(boxId); if (!box) return; box.innerHTML = '<span class="skMut">' + skE(skT('loading')) + '</span>';
+    firebase.database().ref('stockCount/media/' + key + '/' + mid).once('value').then(function (sn) {
+        var v = sn.val(); if (!v || !v.d) { box.innerHTML = '<span class="skMut">-</span>'; return; }
+        box.innerHTML = kind === 'img' ? '<img src="' + v.d + '" alt="">' : '<audio controls autoplay src="' + v.d + '" style="width:100%"></audio>';
+    }).catch(function (e) { box.innerHTML = '<span class="skR">' + skE((e && e.code) || e) + '</span>'; });
+}
+function skCsvCell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function skCsv() {
+    var d = SK.data || {}, keys = Object.keys(d), t = SK.task, out = [];
+    if (t === 'old') {
+        out.push(['Counter', 'Code', 'Item', 'Category', 'Paper', 'Counted qty', 'Difference', 'Status', 'Zone']);
+        keys.forEach(function (k) { skOldRows(d[k]).forEach(function (r) { out.push([d[k].name || k, r.it.code, r.it.name, r.it.cat, +r.it.paper || 0, r.nf ? '' : r.tot, r.nf ? '' : r.d, r.nf ? 'Not found' : r.pr ? 'Problem' : (r.d === 0 ? 'OK' : 'Difference'), r.z || '']); }); });
+    } else {
+        out.push(['Counter', 'No', 'Name', 'Code', 'Location', 'Unit', 'System qty', 'Actual qty', 'Difference', 'Result', '结果', 'លទ្ធផល', 'Problem status', 'Building', 'Line', 'Shelf', 'Zone', 'GPS', 'Note', 'Photo', 'Voice']);
+        keys.forEach(function (k) { skRows(d[k], t).forEach(function (r) { var it = r.it, p = r.p || {}; out.push([d[k].name || k, it.no, it.name, it.code, it.loc, it.unit, +it.sys || 0, r.q == null ? '' : r.q, r.d == null ? '' : r.d, r.d == null ? 'Not counted' : skDt(r.d, it.unit, 0), r.d == null ? '' : skDt(r.d, it.unit, 1), r.d == null ? '' : skDt(r.d, it.unit, 2), p.st ? { nc: 'Not checked', ck: 'Checking', ok: 'Solved' }[p.st] : '', p.bld || '', p.line || '', p.shelf || '', p.z || '', p.la ? p.la + ', ' + p.lo : '', p.tx || '', p.ph ? 'yes' : '', p.au ? 'yes' : '']); }); });
+    }
+    var csv = '\ufeff' + out.map(function (r) { return r.map(skCsvCell).join(','); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'stock-' + t.toUpperCase() + '-' + new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
+}
 function stkOpen() { window.open('/stock', '_blank'); }
 function payClose() { document.getElementById('payModal').style.display = 'none'; }
 function payBind() {
@@ -31529,7 +31685,7 @@ function elExport() {
     ['gOv', [['dash', 'home', 'tab-home', 'nav-home']]],
     ['gPe', [['emp', 'emp', 'tab-employee', 'nav-employee'], ['mst', 'grid', 'tab-master', 'nav-master'], ['alm', 'cal', 'tab-almr', 'nav-almr'], ['add', 'add', 'tab-add', 'nav-add'], ['sta', 'stat', 'tab-fr-emps', 'nav-fr-emps']]],
     ['gTi', [['att', 'clock', 'tab-att', 'nav-att'], ['lea', 'cal', 'tab-leave', 'nav-leave'], ['shf', 'shift', 'tab-shift', 'nav-shift'], ['qry', 'search', 'tab-query', 'nav-query']]],
-    ['gRe', [['mon', 'rep', 'tab-monthly', 'nav-monthly'], ['hub', 'hub', 'tab-opshub', 'nav-opshub', null, 1], ['pay', 'pay', null, null, 'payOpen', 1], ['stk', 'box', null, null, 'stkOpen'], ['num', 'nums', 'tab-fr-nums', 'nav-fr-nums']]],
+    ['gRe', [['mon', 'rep', 'tab-monthly', 'nav-monthly'], ['hub', 'hub', 'tab-opshub', 'nav-opshub', null, 1], ['pay', 'pay', null, null, 'payOpen', 1], ['stk', 'box', null, null, 'skMenu'], ['num', 'nums', 'tab-fr-nums', 'nav-fr-nums']]],
     ['gAd', [['pen', 'ok', null, null, 'openPendingApprovalsModal', 1], ['mgt', 'box', null, null, 'openManagementModal', 1], ['set', 'cog', null, null, 'openSettingsModal']]]
   ];
   var CSS = [
@@ -32703,6 +32859,7 @@ function elExport() {
 </script>
 
 <script id="appNews" type="application/json">[
+{"v":"9.39","date":"2026-12-26","items":[{"ic":"box","en":["Stock Count in Administration","Administration now has a Stock Count page inside the system. It shows what every counter saved: WIP, Raw materials and the old full count, with differences, problems, photos, voice and Excel export."],"km":["រាប់ស្តុកក្នុងផ្នែកគ្រប់គ្រង","ផ្នែកគ្រប់គ្រងមានទំព័ររាប់ស្តុកនៅក្នុងប្រព័ន្ធ។ វាបង្ហាញអ្វីដែលអ្នករាប់ម្នាក់ៗបានរក្សាទុក៖ WIP វត្ថុធាតុដើម និងការរាប់ពេញលេញចាស់ ជាមួយភាពខុសគ្នា បញ្ហា រូបថត សំឡេង និងការនាំចេញ Excel។"],"zh":["管理端库存盘点","管理端现在有系统内的库存盘点页面，显示每位盘点人保存的数据：在制品、原材料和旧版完整盘点，包含差异、问题、照片、录音和Excel导出。"]}]},
 {"v":"9.38","date":"2026-12-26","items":[{"ic":"box","en":["Stock Count: WIP and Raw materials","Choose a task, sample count (odd, even or pick), difference calculation, problem records with photo, voice and place, a problem list, and an Excel report. Works without internet after the first visit."],"km":["រាប់ស្តុក៖ WIP និងវត្ថុធាតុដើម","ជ្រើសរើសភារកិច្ច រាប់សំណាក (សេស គូ ឬជ្រើសខ្លួនឯង) គណនាភាពខុសគ្នា កត់ត្រាបញ្ហាជាមួយរូបថត សំឡេង និងទីតាំង បញ្ជីបញ្ហា និងរបាយការណ៍ Excel។ ដំណើរការដោយគ្មានអ៊ីនធឺណិតបន្ទាប់ពីបើកលើកដំបូង។"],"zh":["库存盘点：在制品和原材料","选择任务、抽样盘点（单号、双号或自选）、差异计算、带照片/录音/位置的问题记录、问题清单和Excel报告。首次打开后可离线使用。"]}]},
 {"v":"9.37","date":"2026-12-25","items":[{"ic":"user","en":["Resigned employees","After the Resigned Date an employee is paused everywhere: hidden in Shift Roster, Daily Attendance and Leave Records, no new data, no annual leave update, and no login. Check Details shows a red banner with the resigned date. Old records stay."],"km":["បុគ្គលិកលាលែង","បន្ទាប់ពីថ្ងៃលាលែង បុគ្គលិកត្រូវផ្អាកទាំងអស់៖ លាក់ក្នុងតារាងវេន វត្តមានប្រចាំថ្ងៃ និងកំណត់ត្រាច្បាប់ មិនអាចបញ្ចូលទិន្នន័យថ្មី មិនធ្វើបច្ចុប្បន្នភាពច្បាប់ប្រចាំឆ្នាំ និងមិនអាចចូលប្រើ។ ព័ត៌មានលម្អិតបង្ហាញបដាក្រហមជាមួយថ្ងៃលាលែង។ កំណត់ត្រាចាស់នៅដដែល។"],"zh":["离职员工","离职日期之后，该员工在所有地方暂停：从排班表、每日考勤和请假记录中隐藏，不能新增数据，年假不再更新，也不能登录。详情窗口显示带离职日期的红色横幅。旧记录保留。"]}]},
 {"v":"9.36","date":"2026-12-24","items":[{"ic":"book","en":["Check Details layout","Months of Service and Months Until AL Renewal changed places in the Check Details window."],"km":["ប្លង់ព័ត៌មានលម្អិត","ចំនួនខែបម្រើការងារ និង ចំនួនខែរហូតដល់បន្តច្បាប់ AL បានប្តូរកន្លែងគ្នា។"],"zh":["详情窗口布局","“服务月数”与“距年假更新月数”在详情窗口中互换了位置。"]}]},
